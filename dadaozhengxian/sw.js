@@ -1,0 +1,62 @@
+// Replaced by tools/build_pwa.py. Never claim URLs or touch caches of sibling games.
+const release = "aac490c6f464d8b6";
+const files = {
+  "app.webmanifest": "sha256-B+ZqLM7wS4lAysaQECWzzWV7JrmzLpdw0QGZU1SpyK4=",
+  "arts.webp": "sha256-FZRXTUkvcxCxFx8c/kjRvWLZmmk/EUd0W8Nrgnl+hWI=",
+  "bai.webp": "sha256-/3EMhUZp+a8ydxaJHqlucGh/QtOWC5v27a8z+0OhGGE=",
+  "chi.webp": "sha256-zFVqKI1zMAiRFpeiyLhWL48B8iDN35Dsp6h6FW3+NH8=",
+  "engine-3afc4756a94efd4c.bin": "sha256-OvxHVqlO/UzmIJ4NI089D4LOC7qlQioNvxQbUZ/Ht58=",
+  "engine-43133c9ec323df2f.bin": "sha256-QxM8nsMj3y9FSjcLMM1qL1UFLZbYiJyUL+vhsAYo2wQ=",
+  "engine-7666280932b09706.bin": "sha256-dmYoCTKwlwaA0/tzHOFiAaZA0y8NxLx0JmBHoRATjww=",
+  "icon-192.png": "sha256-SRFjFwvUp78JxxcXV/xAGJVqy+46GD/KYqcdzMwsJDY=",
+  "icon-512.png": "sha256-XKRM5CMecJHG4fqpPjT608y/mSIsQzYtsZmVtkgrbaM=",
+  "mist.webp": "sha256-0QEQESwze+Uo7KWMsfVC0WfCP3YYQgk6kJ1VcKko03I=",
+  "qing.webp": "sha256-Syg6ZIQ1c2BW/xCMErKf7nbiZcdVo0YgO5qTdOtJzI4=",
+  "index.html": "sha256-9VzhSww4ng0tTNtsqHAe86cVGxtfbW99s3bcdbvMsok="
+};
+const scopeURL = self.registration.scope;
+const family = "dadao-offline:" + scopeURL + ":";
+const cacheName = family + release;
+const urlFor = name => new URL(name, scopeURL).href;
+const known = new Set(Object.keys(files).map(urlFor));
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    // addAll commits the batch only when every file is complete and matches.
+    await cache.addAll(Object.entries(files).map(([name, integrity]) =>
+      new Request(urlFor(name), {cache:"reload", integrity})
+    ));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    await self.clients.claim();
+    const names = await caches.keys();
+    await Promise.all(names.filter(n => n.startsWith(family) && n !== cacheName)
+      .map(n => caches.delete(n)));
+  })());
+});
+
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  url.search = "";
+  url.hash = "";
+  const key = url.href === scopeURL ? urlFor("index.html") : url.href;
+  if (!known.has(key)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    const response = await fetch(key, {cache:"reload", integrity:files[key.slice(scopeURL.length)]});
+    if (response.ok) await cache.put(key, response.clone());
+    return response;
+  })());
+});
+
+self.addEventListener("message", event => {
+  if (event.data === "version") event.source.postMessage({game:"dadao", release});
+});
