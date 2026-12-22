@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e19">
+<title>大道争仙 · 修仙图鉴</title>
+<style>/* The jewel and translucent rim carry grade colour. The gold fittings,
+   the art and the promotion stars keep their original colours. */
+.grade1 { --rim:#f2f9ff; --vein:#dceafb; --inkstone:#273b4b }
+.grade2 { --rim:#97ffd4; --vein:#00de92; --inkstone:#04483c }
+.grade3 { --rim:#e9caff; --vein:#b447ff; --inkstone:#481a6d }
+.grade4 { --rim:#ffed99; --vein:#ffc122; --inkstone:#743e0c }
+.grade5 { --rim:#ffc088; --vein:#ff6b05; --inkstone:#862d06 }
+.grade6 { --rim:#ffaaa2; --vein:#ed1131; --inkstone:#7c1027 }
+.grade7 { --rim:#fff1bc; --vein:#a382fc; --inkstone:#372567 }
+.seal {
+  position:relative; display:block; isolation:isolate; color:var(--rim);
+  container-type:size; --shine:140%; --metal:url('fittings.webp');
+  filter:drop-shadow(0 2px 2px #000c);
+}
+.seal i {
+  position:absolute; inset:5.8% 1.65% 5.1%;
+  clip-path:polygon(13% 1%,50% 0,87% 1%,100% 9%,100% 89%,88% 96%,50% 100%,12% 96%,0 89%,0 9%);
+  background-position:var(--x) var(--y); background-repeat:no-repeat;
+  background-color:var(--inkstone); overflow:hidden;
+  box-shadow:inset 0 0 8cqw 1cqw var(--inkstone);
+}
+.seal i:before,.seal i:after { content:""; position:absolute; inset:0 }
+
+.seal i:after {
+  background:linear-gradient(168deg,transparent 40%,#fffea895,transparent 60%) 50% var(--shine)/100% 230% no-repeat;
+}
+.seal.array i { background-image:url('spells.webp'); background-size:300% 100% }
+.seal.flame i { background-image:url('six.webp'); background-size:300% 200% }
+.seal.atlas i { background-image:url('jade.webp'); background-size:500% 200% }
+.seal:before,.seal:after {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:var(--metal) 0 0 / 233.333333% 100% no-repeat;
+}
+.seal:before {
+  background-color:var(--vein);
+  background-blend-mode:luminosity;
+  -webkit-mask:var(--metal) 0 0 / 233.333333% 100% no-repeat;
+  mask:var(--metal) 0 0 / 233.333333% 100% no-repeat;
+  filter:brightness(1.36);
+}
+.seal.grade1:before { filter:grayscale(.78) brightness(2.1) }
+.seal.grade6:before { filter:brightness(1.13) }
+.seal.grade7:before {
+  background-image:var(--metal),repeating-linear-gradient(180deg,
+    #ff4a8b 0%,#ffbd39 8%,#63ffad 16%,#2ee7ff 25%,#5a76ff 32%,#bd52ff 42%,#ff4a8b 50%);
+  background-size:233.333333% 100%,100% 200%;
+  background-blend-mode:luminosity,normal;
+  animation:immortal-rim 5s linear infinite;
+}
+@keyframes immortal-rim { to { background-position:0 0,0 100% } }
+@media(prefers-reduced-motion:reduce) {
+  .seal.grade7:before { animation:none }
+}
+.seal:after { background-position:75% 0 }
+.seal b,.seal em {
+  position:absolute; writing-mode:vertical-rl; white-space:nowrap; font-style:normal;
+  text-align:center; text-shadow:0 1px 2px #240b02,0 0 .17em #290c01,0 0 .3em #160904;
+}
+.seal b {
+  right:6%; top:44.5%; transform:translateY(-50%); color:#fff1c5;
+  font:min(12cqh,26cqw)/1.1 var(--brush); letter-spacing:.035em;
+  -webkit-text-stroke:.018em #ffe4a7;
+}
+.seal em {
+  display:grid; place-items:center; left:4.3%; top:11%; width:26%; height:46%; z-index:2;
+  padding:0; border:0; background:none; color:#fff1cc;
+  font:600 min(7.8cqh,16.5cqw)/1 var(--brush);
+}
+.seal.grade4 em { height:31% }
+.seal.grade4 em,.seal.grade5 em { font-size:min(9cqh,17cqw) }
+.seal em:before,.seal em:after { content:""; position:absolute; z-index:-1 }
+.seal em:before {
+  inset:6% 8% 6%; border-radius:42% / 14%;
+  background:linear-gradient(90deg,var(--inkstone),#17101d 50%,var(--inkstone));
+}
+.seal em:after { inset:0; background:var(--metal) 100% 0/700% 181.81818% no-repeat }
+
+.seal i:before {
+  background:linear-gradient(90deg,#7c380e,#ffec9b 45%,#b05312) 15.6% 0 / 1.45% 7.8% no-repeat,
+     linear-gradient(transparent 65%,#060f23c9 86%,var(--inkstone)),linear-gradient(90deg,transparent 54%,#05051870);
+}
+.collection { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 4px; margin:10px auto 20px; max-width:380px }
+.collection .seal,.card .seal { height:min(19dvh,37vw,178px); aspect-ratio:.525; margin:0 auto 5px }
+.collection small { display:block; font:14px/1.2 var(--brush); color:#ffe8b5 }
+.cards { margin-bottom:9px }
+.cards .seal { height:min(25dvh,49vw,216px) }
+.minor .seal { height:min(16dvh,32vw,139px) }
+
+#detail.archive.reveal #sheet { justify-content:safe center; padding-block:max(10px,env(safe-area-inset-top)); gap:4px }
+#detail.archive.reveal .headline { margin:0 0 12px }
+#detail.archive.reveal p { margin:2px 0 10px }
+#inspect {
+  position:absolute; z-index:6; inset:0; background:radial-gradient(ellipse,#163e51ee,#051325fa);
+  display:flex; flex-direction:column; justify-content:safe center; align-items:center; overflow:auto; padding:20px 0;
+}
+#inspect .collection { width:92% }
+#inspect .seal { height:min(24dvh,42vw,186px) }
+.duel:has(#inspect:not([hidden])) #back { display:none }
+.tray {
+  position:absolute; bottom:0; width:100%; padding:0 1.6% var(--edge-bottom);
+  background:linear-gradient(transparent,#102b3b9c 30%,#06192bef 78%,#041324);
+}
+.rack {
+  height:clamp(75px,13dvh,145px); position:relative; display:flex; gap:4%;
+  margin-bottom:4px; padding-bottom:9px; border-bottom:1px solid #e7c68699;
+}
+#sheet .deck { display:block; width:48%; padding:0; border:0; height:100%; --aura:#6feafb }
+#sheet .deck[data-side="1"] { --aura:#ffa761 }
+.axis {
+  position:absolute; left:50%; top:8%; bottom:10%; width:1px;
+  background:linear-gradient(transparent,#eedeaf 40% 60%,transparent);
+}
+.axis:after { content:""; position:absolute; left:-3px; top:50%; width:5px; height:5px; transform:rotate(45deg); background:#b68b47; border:1px solid #ffefbc }
+.deck .seal {
+  position:absolute; bottom:0; height:100%; width:34%;
+  transform:translate(var(--shift,0%),var(--lift,0%)); transform-origin:bottom center;
+  right:calc(var(--depth)*13.2%);
+}
+.deck[data-side="1"] .seal { right:auto; left:calc(var(--depth)*13.2%) }
+.deck .seal:not([data-depth="0"]) { height:calc(93% - var(--depth)*2%); filter:drop-shadow(0 2px 1px #001327) }
+.deck .seal:not([data-depth="0"]) i { filter:brightness(.59) saturate(.8) }
+.deck .seal:not([data-depth="0"]) em { display:none }
+.deck .seal:not([data-depth="0"]) b {
+  left:3%; right:auto; width:35%; padding:0; text-align:center; display:grid; place-items:center;
+  font-size:min(13.1cqh,26cqw); color:var(--rim); background:none;
+}
+.deck[data-side="1"] .seal:not([data-depth="0"]) b { left:auto; right:3% }
+.deck .lit { filter:drop-shadow(0 0 2px #fffbda) drop-shadow(0 0 6px var(--aura)) }
+.deck .lit b { color:#fff4ba }
+
+@media(max-height:660px) {
+  #detail.archive.reveal #sheet { gap:0 }
+  .cards .seal { height:min(23dvh,44vw) }
+  .minor .seal { height:min(14.5dvh,29vw) }
+  .rack { padding-bottom:5px }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .tray { right:0; width:36%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:6px; background:linear-gradient(90deg,#06192b99,#071424e6) }
+  .rack { height:76dvh; flex-direction:column; gap:8%; justify-content:center }
+  #sheet .deck { width:100%; height:41%; max-height:130px }
+  .axis { top:50%; left:0; height:1px; width:100%; background:linear-gradient(90deg,transparent,#eee0b6,transparent) }
+  .axis:after { left:49%; top:-3px }
+  .cards .seal { height:38dvh }
+  #inspect .collection { grid-template-columns:repeat(6,1fr); max-width:720px }
+  #inspect .seal { height:min(42dvh,22vw) }
+}
+
+@media(min-height:501px), (orientation:portrait) {
+  .minor .card:nth-child(n+5) { transform:translateX(52%) }
+}
+#detail.duel,#detail.archive { box-shadow:none }
+#sheet .deck:focus-visible { outline-offset:0; outline:1px solid #eed094 }
+
+
+/* One through five gems in a single row above the lower gold filigree. */
+.seal .stars {
+  position:absolute; left:8%; right:8%; bottom:14%; height:min(9cqh,16.6cqw);
+  display:flex; justify-content:center; align-items:center; pointer-events:none; z-index:2;
+  filter:drop-shadow(0 1px 1px #060613) drop-shadow(0 0 2px #050916);
+}
+.stars.white { color:#fff }
+.stars.blue { color:#309aff }
+.stars.violet { color:#bf65ff }
+.stars.red { color:#ff323f }
+.seal .stars svg { width:auto; height:100%; aspect-ratio:1; min-width:0; fill:currentColor; stroke:#15122e; stroke-width:.55 }
+.deck .seal:not([data-depth="0"]) .stars { display:none }
+.best .seal { box-shadow:none }
+@media(max-height:660px) { .cards { margin-bottom:5px } }
+@media(max-height:500px) and (orientation:landscape) {
+  .minor .seal { height:15dvh }
+  .axis { top:51% }
+}
+@font-face{font-family:JadeBrush;src:url('ink.woff') format('woff');font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--brush:JadeBrush,'Kaiti SC',KaiTi,serif;background:#090e19;color:#fff4dc}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 55% 0%,#233550,transparent 82%) fixed;font:16px/1.5 'Noto Serif CJK SC',serif}
+body:has(dialog[open]){overflow:hidden}
+header,main{max-width:1050px;margin:auto;padding:0 max(13px,3vw)}
+header{padding-top:max(18px,env(safe-area-inset-top))}
+.top,.filters,.step,nav,h2,label{display:flex;align-items:center;gap:10px}
+.top,.filters{justify-content:space-between}
+small{font:14px var(--brush);color:#deba81}
+h1{font:38px/1.2 var(--brush);margin:4px 0 14px;letter-spacing:.14em}
+output{color:#e9c890;font-size:15px}
+button,input,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+label,select,nav button,.step button,#close,#clear{background:#111a29c9;border:1px solid #af966a7a;border-radius:5px}
+label,select{padding:0 12px;height:42px;font-size:15px;color:#f0d59c}
+label{flex:1;min-width:0}
+label span{white-space:nowrap;padding-right:10px;border-right:1px solid #77644d}
+input{min-width:0;width:100%;color:#fff6e3;cursor:text}
+input::placeholder{color:#a5abb9}
+nav{gap:6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}
+nav button{font:clamp(15px,4.5vw,20px) var(--brush);height:39px;padding:0}
+nav button[aria-pressed=true]{color:#2f1e0a;background:linear-gradient(#fff1c8,#d6a76a);border-color:#fff1c8}
+h2{font:26px var(--brush);color:#f7d99b;margin:20px 0 12px;letter-spacing:.06em}
+h2 span{font:15px Georgia;letter-spacing:0}
+h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#dfc09387,transparent)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 3vw}
+.grid button{padding:0;display:block;min-width:0}
+main{padding-bottom:60px}
+#clear{padding:8px 15px}
+.seal{width:100%;aspect-ratio:.47}
+.seal i{background-image:var(--art);background-size:var(--grid);background-position:var(--pos)}
+.seal i:after{display:none}
+.seal b{font-weight:400;font-size:22cqw;top:46%;right:5%;text-shadow:0 1px 2px #291500,0 0 .18em #160720,0 0 .28em #17101e}
+.seal em{font-weight:400;font-size:16cqw}
+.seal.grade7 b{top:48%;font-size:19cqw;color:#fff0cd;letter-spacing:.05em}
+.seal.grade7 em{height:39%;width:23%;font-size:14cqw}
+.seal.grade7:before{animation-duration:6s}
+.seal.grade7 i{box-shadow:inset 0 0 4cqw #4a233a}
+.seal.grade7 i:before{background:linear-gradient(90deg,#7c380e,#ffec9b 45%,#b05312) 14% 0/1.55% 8% no-repeat,linear-gradient(transparent 67%,#090d2433 74%,#04091899 87%,transparent)}
+.seal .stars{filter:drop-shadow(0 1px 1px #040211) drop-shadow(0 0 2px #061127)}
+.seal .stars svg{stroke-linejoin:round}
+.seal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.seal.original i{inset:0;background-size:124.166% 100.9%;background-position:47.45% 40%;box-shadow:none;
+ clip-path:polygon(50% 0,57% 3%,62% 2%,66% 4.4%,71% 4%,89% 7%,99% 13%,99% 85%,90% 92%,56% 96%,50% 100%,44% 96%,11% 92%,1% 85%,1% 13%,11% 7%,30% 4%,35% 4.4%,39% 2%,44% 3%)}
+.seal.original i:before{background:linear-gradient(transparent 76%,#0a071750 82%,transparent 87%)}
+.seal.original:after{display:none}
+.seal.original.grade6:before{filter:brightness(1.13);opacity:.95}
+.seal.original.grade7:before{opacity:.9}
+.seal[data-sheet=atlas] i,.seal[data-sheet=flame] i{background-image:var(--art);background-size:var(--grid)}
+[data-sheet=immortal]{--art:url('immortal.webp')}
+[data-sheet=heaven]{--art:url('heaven.webp')}
+[data-sheet=kaitian]{--art:url('kaitian.webp')}
+[data-sheet=zixiao]{--art:url('zixiao.webp')}
+[data-sheet=great]{--art:url('great.webp')}
+[data-sheet=great2]{--art:url('great2.webp')}
+[data-sheet=metal]{--art:url('metal.webp')}
+[data-sheet=water]{--art:url('water.webp')}
+[data-sheet=earth]{--art:url('earth.webp')}
+[data-sheet=low]{--art:url('low.webp')}
+[data-sheet=mid]{--art:url('mid.webp')}
+[data-sheet=high]{--art:url('high.webp')}
+[data-sheet=opening]{--art:url('spells.webp')}
+[data-sheet=flame]{--art:url('six.webp')}
+[data-sheet=atlas]{--art:url('jade.webp')}
+dialog{padding:0;margin:0;border:0;width:100%;max-width:none;height:100dvh;max-height:none;color:inherit;
+ background:radial-gradient(ellipse at 50% 44%,#33324e,#0d1424 69%,#050814)}
+dialog[open]{display:grid;place-content:center;justify-items:center;gap:12px}
+dialog::backdrop{background:#080d19}
+#large{width:min(82vw,calc((100dvh - 105px)*.47),480px);touch-action:pan-y}
+#close{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));width:42px;height:42px;font:28px/1 Georgia;border-radius:50%;z-index:3}
+.step{justify-content:center;min-width:275px;gap:17px;color:#f9deb5}
+.step button{height:44px;min-width:46px;font-size:28px}
+#pause{font-size:16px;padding-inline:12px}
+#page{font:17px Georgia}
+.paused .seal.grade7:before{animation-play-state:paused}
+@media(min-width:650px){.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:21px}nav{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:350px){nav button{font-size:14px}header,main{padding-inline:9px}}
+@media(prefers-reduced-motion:reduce){.playing .seal.grade7:before{animation:immortal-rim 6s linear infinite}}
+.seal b.long{font-size:18.7cqw;top:45%}
+
+/* Portrait frames share the same atlas and grade palette. */
+#categories{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 14px}
+#categories button{font-size:clamp(17px,4.8vw,23px)}
+#grades.short{grid-template-columns:repeat(3,minmax(0,1fr))}
+#grades.short button{height:34px}
+@media(min-width:650px){#grades.short{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.collectible{display:block;container-type:inline-size;text-align:center;width:100%;color:var(--rim)}
+.gem{position:relative;display:block;isolation:isolate;aspect-ratio:63/100;width:100%;
+ --frames:url('frames.webp');--side:0%;--centre:53.4%;--base:74.6%;
+ filter:drop-shadow(0 3px 3px #0009)}
+.shrine{--side:100%;--centre:50%;--base:75.2%}
+.gem:before,.gem:after,.gem i,.gem canvas,.gem b,.gem .stars{position:absolute;display:block;content:""}
+.gem i{left:var(--centre);top:41%;width:79%;height:55%;transform:translate(-50%,-50%);
+ overflow:hidden;background:#030711 var(--art) var(--pos)/var(--grid) no-repeat;
+ box-shadow:inset 0 0 3cqw 1.6cqw var(--vein)}
+.shrine i{top:44.5%;width:74%;height:49%;box-shadow:inset 0 0 5cqw 1.4cqw var(--vein)}
+.gem canvas{inset:0;width:100%;height:100%;mix-blend-mode:screen}
+.gem:before,.gem:after{inset:0;pointer-events:none;z-index:1}
+.gem:before{background:var(--frames) var(--side) 0/200% 100% no-repeat}
+.gem:after{mask:var(--frames) var(--side) 0/200% 100% no-repeat;
+ background:linear-gradient(150deg,var(--rim),var(--vein) 33%,var(--rim) 58%,var(--vein));
+ mix-blend-mode:color;opacity:.69}
+.grade7 .gem:after{background:linear-gradient(#ff9b9c,#ffe86d,#59ffba,#8beeff,#ad92ff,#ff9edf,#ff9b9c,#ffe86d,#59ffba,#8beeff,#ad92ff,#ff9edf,#ff9b9c) 0 0/100% 200%;
+ opacity:.65;animation:frameGlow 6s linear infinite}
+@keyframes frameGlow{to{background-position:0 100%}}
+.paused .grade7 .gem:after{animation-play-state:paused}
+.gem .stars,.gem b{left:var(--centre);transform:translateX(-50%);z-index:2}
+.gem .stars{display:flex;justify-content:center;top:calc(var(--base) + 10%);height:7.2%;width:59%;filter:drop-shadow(0 1px 1px #04010d)}
+.shrine .stars{top:84.7%;height:6.7%}
+.gem .stars svg{width:20%;height:100%;stroke:#130b20;stroke-width:.65;stroke-linejoin:round;fill:currentColor}
+.gem b{top:var(--base);width:77%;font:min(15cqw,calc(75cqw / var(--letters)))/1 var(--brush);
+ white-space:nowrap;color:var(--rim);text-shadow:0 1px 3px #000,0 0 2px #000}
+.gem:not(:has(.stars)) b{top:81%}
+.collectible.grade7 b{color:#fff5ce}
+#large.iconView{width:min(85vw,calc((100dvh - 145px)*.63),420px)}
+#large.iconView small{display:block;position:relative;left:50%;width:max-content;transform:translateX(-50%);font:clamp(14px,5cqw,21px)/1.5 var(--brush);margin-top:.3em;letter-spacing:.04em;white-space:nowrap}
+[data-sheet=heirlooms]{--art:url('heirlooms.webp')}
+[data-sheet=relics]{--art:url('relics.webp')}
+[data-sheet=foundation]{--art:url('foundation.webp')}
+[data-sheet=mysteries]{--art:url('mysteries.webp')}
+[data-sheet=scriptures]{--art:url('scriptures.webp')}
+[data-sheet=steps]{--art:url('steps.webp')}
+[data-sheet=breath]{--art:url('breath.webp')}
+[data-sheet=bodies]{--art:url('bodies.webp')}
+</style>
+</head><body>
+<header><div class="top"><div><small>大 道 争 仙</small><h1>修仙图鉴</h1></div><output id="counter"></output></div>
+<nav id="categories" aria-label="藏品分类"></nav>
+<div class="filters"><label><span>查找</span><input id="query" type="search" placeholder="输入名称" autocomplete="off" aria-label="按名称搜索"></label>
+<select id="level" aria-label="预览星级"></select></div>
+<nav id="grades" aria-label="品阶"></nav></header>
+<main id="library"></main>
+<dialog id="viewer" aria-label="藏品大图">
+<button id="close" aria-label="关闭">×</button>
+<div id="large"></div>
+<div class="step"><button id="prev" aria-label="上一枚">‹</button><button id="pause">暂停</button><span id="page"></span><button id="next" aria-label="下一枚">›</button></div>
+</dialog>
+<script>// One catalogue for the pavilion, formation, battle and reward views.
+// Tier belongs to a spell, never to the slot currently holding it.
+const grades = ['', '下品法术', '中品法术', '上品法术', '神通', '大神通', '无上神通', '真仙神通'];
+const artIndex = {
+  '四象剑阵':['array',0], '青霄引雷诀':['array',1], '剑气化虹':['array',2],
+  '惊雷指':['flame',1], '火弹术':['flame',4], '赤焰指':['flame',5],
+  '扫剑诀':['atlas',0], '走电术':['atlas',1], '刺剑术':['atlas',2],
+  '凝霜诀':['atlas',3], '御剑术':['atlas',4], '流火术':['atlas',5],
+  '冰锥术':['atlas',6], '开山拳':['atlas',7], '飞星剑':['atlas',8], '赤砂指':['atlas',9]
+};
+// Each colour band starts again with one star. The opening fixtures are one-star.
+function starRow(level){
+  const count=(level-1)%5+1;
+  const colour=['white','blue','violet','red'][Math.floor((level-1)/5)];
+  const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 15 8.3 23.2 9 17 14.5 19 22.6 12 18.1 5 22.6 7 14.5.8 9 9 8.3Z"/><path d="M12 1v11L.8 9 9 8.3ZM12 12l7 10.6-2-8.1L23.2 9Z" fill="#fff" opacity=".32"/></svg>';
+  return `<span class="stars ${colour}" aria-hidden="true">${star.repeat(count)}</span>`;
+}
+</script><script>const cards = [
+  {"id":16,"name":"太初元磁神光","grade":7,"element":"金","sheet":"immortal","slot":0},
+  {"id":4,"name":"九霄寂灭罡风","grade":7,"element":"木","sheet":"immortal","slot":1},
+  {"id":2,"name":"万古冰封","grade":7,"element":"水","sheet":"immortal","slot":2},
+  {"id":48,"name":"紫霄灭世神雷","grade":7,"element":"火","sheet":"zixiao","slot":0},
+  {"id":15,"name":"万岳镇天印","grade":7,"element":"土","sheet":"immortal","slot":3},
+  {"id":0,"name":"一剑开天","grade":6,"element":"金","sheet":"kaitian","slot":0},
+  {"id":3,"name":"万木长生界","grade":6,"element":"木","sheet":"heaven","slot":0},
+  {"id":30,"name":"沧海倒悬","grade":6,"element":"水","sheet":"heaven","slot":1},
+  {"id":34,"name":"焚江煮海","grade":6,"element":"火","sheet":"heaven","slot":2},
+  {"id":19,"name":"山河不动","grade":6,"element":"土","sheet":"heaven","slot":3},
+  {"id":8,"name":"一气分光化剑","grade":5,"element":"金","sheet":"great","slot":0},
+  {"id":42,"name":"太虚破妄神光","grade":5,"element":"金","sheet":"great","slot":1},
+  {"id":9,"name":"虚空烙剑痕","grade":5,"element":"金","sheet":"great","slot":2},
+  {"id":41,"name":"万蛊噬心","grade":5,"element":"木","sheet":"great","slot":3},
+  {"id":62,"name":"青冥摄生诀","grade":5,"element":"木","sheet":"great","slot":4},
+  {"id":49,"name":"黄泉断生咒","grade":5,"element":"木","sheet":"great","slot":5},
+  {"id":12,"name":"北冥吞灵","grade":5,"element":"水","sheet":"great","slot":6},
+  {"id":18,"name":"定海凝虚","grade":5,"element":"水","sheet":"great","slot":7},
+  {"id":43,"name":"洞玄破虚指","grade":5,"element":"水","sheet":"great","slot":8},
+  {"id":14,"name":"地火囚天","grade":5,"element":"火","sheet":"great","slot":9},
+  {"id":21,"name":"九幽引煞","grade":5,"element":"火","sheet":"great2","slot":0},
+  {"id":33,"name":"业火焚城","grade":5,"element":"火","sheet":"great2","slot":1},
+  {"id":56,"name":"踏火流光","grade":5,"element":"火","sheet":"great2","slot":2},
+  {"id":44,"name":"掌碎天罡","grade":5,"element":"土","sheet":"great2","slot":3},
+  {"id":60,"name":"镇海平澜","grade":5,"element":"土","sheet":"great2","slot":4},
+  {"id":26,"name":"斗转星移","grade":5,"element":"土","sheet":"great2","slot":5},
+  {"id":54,"name":"负山镇岳印","grade":5,"element":"土","sheet":"great2","slot":6},
+  {"id":1,"name":"四象剑阵","grade":4,"element":"金","sheet":"opening","slot":0},
+  {"id":53,"name":"庚金破甲诀","grade":4,"element":"金","sheet":"great2","slot":7},
+  {"id":46,"name":"养剑藏锋","grade":4,"element":"金","sheet":"great2","slot":8},
+  {"id":27,"name":"斩脉金罡","grade":4,"element":"金","sheet":"great2","slot":9},
+  {"id":17,"name":"太白惊鸿","grade":4,"element":"金","sheet":"metal","slot":0},
+  {"id":7,"name":"剑心通明","grade":4,"element":"金","sheet":"metal","slot":1},
+  {"id":11,"name":"双燕分影","grade":4,"element":"金","sheet":"metal","slot":2},
+  {"id":51,"name":"碧瘴蚀骨","grade":4,"element":"木","sheet":"metal","slot":3},
+  {"id":50,"name":"枯藤缠魂","grade":4,"element":"木","sheet":"metal","slot":4},
+  {"id":28,"name":"枯木逢春","grade":4,"element":"木","sheet":"metal","slot":5},
+  {"id":61,"name":"青木长生息","grade":4,"element":"木","sheet":"metal","slot":6},
+  {"id":52,"name":"血河夺元","grade":4,"element":"木","sheet":"metal","slot":7},
+  {"id":24,"name":"乙木护脉","grade":4,"element":"木","sheet":"metal","slot":8},
+  {"id":29,"name":"残阳回照","grade":4,"element":"木","sheet":"metal","slot":9},
+  {"id":23,"name":"百川归海","grade":4,"element":"水","sheet":"water","slot":0},
+  {"id":20,"name":"沧浪回元","grade":4,"element":"水","sheet":"water","slot":1},
+  {"id":32,"name":"玉泉涤尘","grade":4,"element":"水","sheet":"water","slot":2},
+  {"id":13,"name":"水镜回澜","grade":4,"element":"水","sheet":"water","slot":3},
+  {"id":40,"name":"寒渊锁灵","grade":4,"element":"水","sheet":"water","slot":4},
+  {"id":47,"name":"南明离火","grade":4,"element":"火","sheet":"water","slot":5},
+  {"id":31,"name":"续焰燃灯","grade":4,"element":"火","sheet":"water","slot":6},
+  {"id":38,"name":"燃灵聚势","grade":4,"element":"火","sheet":"water","slot":7},
+  {"id":36,"name":"赤炎焚脉","grade":4,"element":"火","sheet":"water","slot":8},
+  {"id":35,"name":"离火焚锋","grade":4,"element":"火","sheet":"water","slot":9},
+  {"id":55,"name":"丹炉护体","grade":4,"element":"火","sheet":"earth","slot":0},
+  {"id":37,"name":"燎原焚山印","grade":4,"element":"火","sheet":"earth","slot":1},
+  {"id":39,"name":"玄龟负甲","grade":4,"element":"土","sheet":"earth","slot":2},
+  {"id":57,"name":"金身不坏","grade":4,"element":"土","sheet":"earth","slot":3},
+  {"id":5,"name":"伏魔天罡","grade":4,"element":"土","sheet":"earth","slot":4},
+  {"id":45,"name":"磐石崩云","grade":4,"element":"土","sheet":"earth","slot":5},
+  {"id":25,"name":"掌撼五岳","grade":4,"element":"土","sheet":"earth","slot":6},
+  {"id":10,"name":"化劲归元","grade":4,"element":"土","sheet":"earth","slot":7},
+  {"id":59,"name":"镇心守一","grade":4,"element":"土","sheet":"earth","slot":8},
+  {"id":58,"name":"负岳开锋","grade":4,"element":"土","sheet":"earth","slot":9},
+  {"id":"S0301","name":"飞星剑","grade":3,"element":"剑","sheet":"atlas","slot":8},
+  {"id":"S0302","name":"分光剑术","grade":3,"element":"剑","sheet":"mid","slot":3},
+  {"id":"S0303","name":"剑气化虹","grade":3,"element":"剑","sheet":"opening","slot":2},
+  {"id":"S0304","name":"奔雷掌","grade":3,"element":"雷","sheet":"mid","slot":4},
+  {"id":"S0305","name":"霹雳诀","grade":3,"element":"雷","sheet":"mid","slot":5},
+  {"id":"S0306","name":"青霄引雷诀","grade":3,"element":"雷","sheet":"opening","slot":1},
+  {"id":"S0307","name":"烈阳掌","grade":3,"element":"火","sheet":"mid","slot":6},
+  {"id":"S0308","name":"赤练火","grade":3,"element":"火","sheet":"mid","slot":7},
+  {"id":"S0309","name":"流星火雨","grade":3,"element":"火","sheet":"mid","slot":8},
+  {"id":"S0310","name":"霜落术","grade":3,"element":"冰","sheet":"high","slot":0},
+  {"id":"S0311","name":"冰瀑术","grade":3,"element":"冰","sheet":"high","slot":1},
+  {"id":"S0312","name":"寒月轮","grade":3,"element":"冰","sheet":"high","slot":2},
+  {"id":"S0313","name":"撼山拳","grade":3,"element":"体","sheet":"high","slot":3},
+  {"id":"S0314","name":"震地掌","grade":3,"element":"体","sheet":"high","slot":4},
+  {"id":"S0315","name":"破岳劲","grade":3,"element":"体","sheet":"high","slot":5},
+  {"id":"S0316","name":"泣血刃","grade":3,"element":"血","sheet":"high","slot":6},
+  {"id":"S0317","name":"血煞掌","grade":3,"element":"血","sheet":"high","slot":7},
+  {"id":"S0318","name":"赤潮术","grade":3,"element":"血","sheet":"high","slot":8},
+  {"id":"S0201","name":"御剑术","grade":2,"element":"剑","sheet":"atlas","slot":4},
+  {"id":"S0202","name":"回雁剑","grade":2,"element":"剑","sheet":"low","slot":2},
+  {"id":"S0203","name":"落雷术","grade":2,"element":"雷","sheet":"low","slot":3},
+  {"id":"S0204","name":"青电指","grade":2,"element":"雷","sheet":"low","slot":4},
+  {"id":"S0205","name":"流火术","grade":2,"element":"火","sheet":"atlas","slot":5},
+  {"id":"S0206","name":"火鸦术","grade":2,"element":"火","sheet":"low","slot":5},
+  {"id":"S0207","name":"寒刃术","grade":2,"element":"冰","sheet":"low","slot":6},
+  {"id":"S0208","name":"冰刺诀","grade":2,"element":"冰","sheet":"low","slot":7},
+  {"id":"S0209","name":"碎石掌","grade":2,"element":"体","sheet":"low","slot":8},
+  {"id":"S0210","name":"铁山靠","grade":2,"element":"体","sheet":"mid","slot":0},
+  {"id":"S0211","name":"血影掌","grade":2,"element":"血","sheet":"mid","slot":1},
+  {"id":"S0212","name":"赤芒刺","grade":2,"element":"血","sheet":"mid","slot":2},
+  {"id":"S0101","name":"刺剑术","grade":1,"element":"剑","sheet":"atlas","slot":2},
+  {"id":"S0102","name":"扫剑诀","grade":1,"element":"剑","sheet":"atlas","slot":0},
+  {"id":"S0103","name":"惊雷指","grade":1,"element":"雷","sheet":"flame","slot":1},
+  {"id":"S0104","name":"走电术","grade":1,"element":"雷","sheet":"atlas","slot":1},
+  {"id":"S0105","name":"火弹术","grade":1,"element":"火","sheet":"flame","slot":4},
+  {"id":"S0106","name":"赤焰指","grade":1,"element":"火","sheet":"flame","slot":5},
+  {"id":"S0107","name":"凝霜诀","grade":1,"element":"冰","sheet":"atlas","slot":3},
+  {"id":"S0108","name":"冰锥术","grade":1,"element":"冰","sheet":"atlas","slot":6},
+  {"id":"S0109","name":"开山拳","grade":1,"element":"体","sheet":"atlas","slot":7},
+  {"id":"S0110","name":"伏虎掌","grade":1,"element":"体","sheet":"low","slot":0},
+  {"id":"S0111","name":"赤砂指","grade":1,"element":"血","sheet":"atlas","slot":9},
+  {"id":"S0112","name":"血线诀","grade":1,"element":"血","sheet":"low","slot":1}
+];
+const items = [
+  {"id":"R18","name":"青莲还魂灯","kind":"relics","rank":"真仙至宝","grade":7,"part":"防御","sheet":"heirlooms","slot":0,"w":4,"h":4},
+  {"id":"R19","name":"乾坤不动钟","kind":"relics","rank":"真仙至宝","grade":7,"part":"防御","sheet":"heirlooms","slot":1,"w":4,"h":4},
+  {"id":"R20","name":"沧海重光环","kind":"relics","rank":"真仙至宝","grade":7,"part":"辅助","sheet":"heirlooms","slot":2,"w":4,"h":4},
+  {"id":"R21","name":"太虚返照镜","kind":"relics","rank":"真仙至宝","grade":7,"part":"防御","sheet":"heirlooms","slot":3,"w":4,"h":4},
+  {"id":"R22","name":"万魂夺寿幡","kind":"relics","rank":"真仙至宝","grade":7,"part":"攻击","sheet":"heirlooms","slot":4,"w":4,"h":4},
+  {"id":"R23","name":"九天应雷鼓","kind":"relics","rank":"真仙至宝","grade":7,"part":"攻击","sheet":"heirlooms","slot":5,"w":4,"h":4},
+  {"id":"R24","name":"封天绝脉钉","kind":"relics","rank":"真仙至宝","grade":7,"part":"辅助","sheet":"heirlooms","slot":6,"w":4,"h":4},
+  {"id":"M26","name":"太玄周天道经","kind":"manuals","rank":"真仙","grade":7,"sheet":"scriptures","slot":7,"w":4,"h":3},
+  {"id":"M27","name":"两仪参同契","kind":"manuals","rank":"真仙","grade":7,"sheet":"scriptures","slot":8,"w":4,"h":3},
+  {"id":"M28","name":"太虚破界真经","kind":"manuals","rank":"真仙","grade":7,"sheet":"scriptures","slot":9,"w":4,"h":3},
+  {"id":"M29","name":"万象归烬经","kind":"manuals","rank":"真仙","grade":7,"sheet":"scriptures","slot":10,"w":4,"h":3},
+  {"id":"M30","name":"山海藏锋经","kind":"manuals","rank":"真仙","grade":7,"sheet":"scriptures","slot":11,"w":4,"h":3},
+  {"id":"D16","name":"咫尺天涯","kind":"escapes","rank":"真仙","grade":7,"sheet":"steps","slot":15,"w":4,"h":4},
+  {"id":"D17","name":"太虚幻身遁","kind":"escapes","rank":"真仙","grade":7,"sheet":"breath","slot":0,"w":4,"h":4},
+  {"id":"D18","name":"流光分影遁","kind":"escapes","rank":"真仙","grade":7,"sheet":"breath","slot":1,"w":4,"h":4},
+  {"id":"D19","name":"山河缩地遁","kind":"escapes","rank":"真仙","grade":7,"sheet":"breath","slot":2,"w":4,"h":4},
+  {"id":"D20","name":"乘鹤游太虚","kind":"escapes","rank":"真仙","grade":7,"sheet":"breath","slot":3,"w":4,"h":4},
+  {"id":"P19","name":"太初混元经","kind":"passives","rank":"真仙","grade":7,"unlock":"合体1层","sheet":"bodies","slot":7,"w":4,"h":4},
+  {"id":"P20","name":"净世琉璃身","kind":"passives","rank":"真仙","grade":7,"unlock":"合体4层","sheet":"bodies","slot":8,"w":4,"h":4},
+  {"id":"P21","name":"龙象擎天功","kind":"passives","rank":"真仙","grade":7,"unlock":"合体7层","sheet":"bodies","slot":9,"w":4,"h":4},
+  {"id":"P22","name":"周天星斗经","kind":"passives","rank":"真仙","grade":7,"unlock":"大乘1层","sheet":"bodies","slot":10,"w":4,"h":4},
+  {"id":"P23","name":"万岳镇海身","kind":"passives","rank":"真仙","grade":7,"unlock":"大乘4层","sheet":"bodies","slot":11,"w":4,"h":4},
+  {"id":"P24","name":"造化回春经","kind":"passives","rank":"真仙","grade":7,"unlock":"大乘7层","sheet":"bodies","slot":12,"w":4,"h":4},
+  {"id":"P25","name":"紫霄渡劫经","kind":"passives","rank":"真仙","grade":7,"unlock":"渡劫1层","sheet":"bodies","slot":13,"w":4,"h":4},
+  {"id":"P26","name":"不灭金刚身","kind":"passives","rank":"真仙","grade":7,"unlock":"渡劫4层","sheet":"bodies","slot":14,"w":4,"h":4},
+  {"id":"P27","name":"鸿蒙开天经","kind":"passives","rank":"真仙","grade":7,"unlock":"渡劫7层","sheet":"bodies","slot":15,"w":4,"h":4},
+  {"id":"R12","name":"缚仙金索","kind":"relics","rank":"通天灵宝","grade":6,"part":"辅助","sheet":"heirlooms","slot":7,"w":4,"h":4},
+  {"id":"R13","name":"五岳量天尺","kind":"relics","rank":"通天灵宝","grade":6,"part":"攻击","sheet":"heirlooms","slot":8,"w":4,"h":4},
+  {"id":"R14","name":"太虚踏星履","kind":"relics","rank":"通天灵宝","grade":6,"part":"鞋子","sheet":"heirlooms","slot":9,"w":4,"h":4},
+  {"id":"R15","name":"蟠龙镇海印","kind":"relics","rank":"通天灵宝","grade":6,"part":"防御","sheet":"heirlooms","slot":10,"w":4,"h":4},
+  {"id":"R16","name":"太阴照魂幡","kind":"relics","rank":"通天灵宝","grade":6,"part":"防御","sheet":"heirlooms","slot":11,"w":4,"h":4},
+  {"id":"R17","name":"赤霞焚天炉","kind":"relics","rank":"通天灵宝","grade":6,"part":"攻击","sheet":"heirlooms","slot":12,"w":4,"h":4},
+  {"id":"R27","name":"凌霄飞羽履","kind":"relics","rank":"通天灵宝","grade":6,"part":"鞋子","sheet":"heirlooms","slot":13,"w":4,"h":4},
+  {"id":"R32","name":"太阴玉璧","kind":"relics","rank":"通天灵宝","grade":6,"part":"辅助","sheet":"heirlooms","slot":14,"w":4,"h":4},
+  {"id":"R33","name":"无垢辟尘珠","kind":"relics","rank":"通天灵宝","grade":6,"part":"辅助","sheet":"heirlooms","slot":15,"w":4,"h":4},
+  {"id":"M19","name":"太白分光剑典","kind":"manuals","rank":"天阶","grade":6,"sheet":"mysteries","slot":9,"w":4,"h":3},
+  {"id":"M20","name":"九幽锁魂经","kind":"manuals","rank":"天阶","grade":6,"sheet":"mysteries","slot":10,"w":4,"h":3},
+  {"id":"M21","name":"崩山断岳经","kind":"manuals","rank":"天阶","grade":6,"sheet":"mysteries","slot":11,"w":4,"h":3},
+  {"id":"M22","name":"镜影叠剑诀","kind":"manuals","rank":"天阶","grade":6,"sheet":"scriptures","slot":0,"w":4,"h":3},
+  {"id":"M23","name":"沧浪止戈诀","kind":"manuals","rank":"天阶","grade":6,"sheet":"scriptures","slot":1,"w":4,"h":3},
+  {"id":"M24","name":"青冥归命经","kind":"manuals","rank":"天阶","grade":6,"sheet":"scriptures","slot":2,"w":4,"h":3},
+  {"id":"M25","name":"返照玄功","kind":"manuals","rank":"天阶","grade":6,"sheet":"scriptures","slot":3,"w":4,"h":3},
+  {"id":"M31","name":"金阙护心经","kind":"manuals","rank":"天阶","grade":6,"sheet":"scriptures","slot":4,"w":4,"h":3},
+  {"id":"M32","name":"五岳镇身诀","kind":"manuals","rank":"天阶","grade":6,"sheet":"scriptures","slot":5,"w":4,"h":3},
+  {"id":"M33","name":"神霄惊雷典","kind":"manuals","rank":"天阶","grade":6,"sheet":"scriptures","slot":6,"w":4,"h":3},
+  {"id":"D11","name":"步虚登云","kind":"escapes","rank":"天阶","grade":6,"sheet":"steps","slot":10,"w":4,"h":4},
+  {"id":"D12","name":"雾隐千山","kind":"escapes","rank":"天阶","grade":6,"sheet":"steps","slot":11,"w":4,"h":4},
+  {"id":"D13","name":"如影随形","kind":"escapes","rank":"天阶","grade":6,"sheet":"steps","slot":12,"w":4,"h":4},
+  {"id":"D14","name":"盘龙绕身","kind":"escapes","rank":"天阶","grade":6,"sheet":"steps","slot":13,"w":4,"h":4},
+  {"id":"D15","name":"蝉蜕离尘","kind":"escapes","rank":"天阶","grade":6,"sheet":"steps","slot":14,"w":4,"h":4},
+  {"id":"D21","name":"逐星踏斗","kind":"escapes","rank":"天阶","grade":6,"sheet":"breath","slot":4,"w":4,"h":4},
+  {"id":"P13","name":"天河纳灵诀","kind":"passives","rank":"天阶","grade":6,"unlock":"化神1层","sheet":"bodies","slot":1,"w":4,"h":4},
+  {"id":"P14","name":"金阙玉骨诀","kind":"passives","rank":"天阶","grade":6,"unlock":"化神4层","sheet":"bodies","slot":2,"w":4,"h":4},
+  {"id":"P15","name":"青帝长生经","kind":"passives","rank":"天阶","grade":6,"unlock":"化神7层","sheet":"bodies","slot":3,"w":4,"h":4},
+  {"id":"P16","name":"洞虚摘星诀","kind":"passives","rank":"天阶","grade":6,"unlock":"返虚1层","sheet":"bodies","slot":4,"w":4,"h":4},
+  {"id":"P17","name":"不动须弥身","kind":"passives","rank":"天阶","grade":6,"unlock":"返虚4层","sheet":"bodies","slot":5,"w":4,"h":4},
+  {"id":"P18","name":"九转生生诀","kind":"passives","rank":"天阶","grade":6,"unlock":"返虚7层","sheet":"bodies","slot":6,"w":4,"h":4},
+  {"id":"R06","name":"太白流光梭","kind":"relics","rank":"法宝","grade":3,"part":"攻击","sheet":"relics","slot":6,"w":5,"h":3},
+  {"id":"R07","name":"丹凤焚天扇","kind":"relics","rank":"法宝","grade":3,"part":"攻击","sheet":"relics","slot":7,"w":5,"h":3},
+  {"id":"R08","name":"九幽万毒葫","kind":"relics","rank":"法宝","grade":3,"part":"辅助","sheet":"relics","slot":8,"w":5,"h":3},
+  {"id":"R09","name":"破罡银梭","kind":"relics","rank":"法宝","grade":3,"part":"攻击","sheet":"relics","slot":9,"w":5,"h":3},
+  {"id":"R10","name":"沧溟归墟瓶","kind":"relics","rank":"法宝","grade":3,"part":"防御","sheet":"relics","slot":10,"w":5,"h":3},
+  {"id":"R11","name":"凝霜履","kind":"relics","rank":"法宝","grade":3,"part":"鞋子","sheet":"relics","slot":11,"w":5,"h":3},
+  {"id":"R26","name":"沧浪踏潮履","kind":"relics","rank":"法宝","grade":3,"part":"鞋子","sheet":"relics","slot":13,"w":5,"h":3},
+  {"id":"M11","name":"赤霞燃天诀","kind":"manuals","rank":"地阶","grade":3,"sheet":"mysteries","slot":1,"w":4,"h":3},
+  {"id":"M12","name":"碧螭毒经","kind":"manuals","rank":"地阶","grade":3,"sheet":"mysteries","slot":2,"w":4,"h":3},
+  {"id":"M13","name":"血海赤练经","kind":"manuals","rank":"地阶","grade":3,"sheet":"mysteries","slot":3,"w":4,"h":3},
+  {"id":"M14","name":"碎玉破甲诀","kind":"manuals","rank":"地阶","grade":3,"sheet":"mysteries","slot":4,"w":4,"h":3},
+  {"id":"M15","name":"玉髓回元经","kind":"manuals","rank":"地阶","grade":3,"sheet":"mysteries","slot":5,"w":4,"h":3},
+  {"id":"M16","name":"玄龟负甲功","kind":"manuals","rank":"地阶","grade":3,"sheet":"mysteries","slot":6,"w":4,"h":3},
+  {"id":"M17","name":"莲心照神诀","kind":"manuals","rank":"地阶","grade":3,"sheet":"mysteries","slot":7,"w":4,"h":3},
+  {"id":"M18","name":"白虹贯日诀","kind":"manuals","rank":"地阶","grade":3,"sheet":"mysteries","slot":8,"w":4,"h":3},
+  {"id":"D07","name":"扶摇借势","kind":"escapes","rank":"地阶","grade":3,"sheet":"steps","slot":6,"w":4,"h":4},
+  {"id":"D08","name":"凭剑凌空","kind":"escapes","rank":"地阶","grade":3,"sheet":"steps","slot":7,"w":4,"h":4},
+  {"id":"D09","name":"青萝踏叶步","kind":"escapes","rank":"地阶","grade":3,"sheet":"steps","slot":8,"w":4,"h":4},
+  {"id":"D10","name":"拂尘无痕","kind":"escapes","rank":"地阶","grade":3,"sheet":"steps","slot":9,"w":4,"h":4},
+  {"id":"P07","name":"抱丹守一","kind":"passives","rank":"地阶","grade":3,"unlock":"金丹1层","sheet":"breath","slot":11,"w":4,"h":4},
+  {"id":"P08","name":"玉髓锻骨诀","kind":"passives","rank":"地阶","grade":3,"unlock":"金丹4层","sheet":"breath","slot":12,"w":4,"h":4},
+  {"id":"P09","name":"龙血炼形经","kind":"passives","rank":"地阶","grade":3,"unlock":"金丹7层","sheet":"breath","slot":13,"w":4,"h":4},
+  {"id":"P10","name":"灵婴吐纳诀","kind":"passives","rank":"地阶","grade":3,"unlock":"元婴1层","sheet":"breath","slot":14,"w":4,"h":4},
+  {"id":"P11","name":"玄武镇身功","kind":"passives","rank":"地阶","grade":3,"unlock":"元婴4层","sheet":"breath","slot":15,"w":4,"h":4},
+  {"id":"P12","name":"赤阳换血经","kind":"passives","rank":"地阶","grade":3,"unlock":"元婴7层","sheet":"bodies","slot":0,"w":4,"h":4},
+  {"id":"R00","name":"逐风履","kind":"relics","rank":"灵器","grade":2,"part":"鞋子","sheet":"relics","slot":0,"w":5,"h":3},
+  {"id":"R01","name":"藏锋剑匣","kind":"relics","rank":"灵器","grade":2,"part":"攻击","sheet":"relics","slot":1,"w":5,"h":3},
+  {"id":"R02","name":"离火琉璃罩","kind":"relics","rank":"灵器","grade":2,"part":"辅助","sheet":"relics","slot":2,"w":5,"h":3},
+  {"id":"R03","name":"碧瘴葫芦","kind":"relics","rank":"灵器","grade":2,"part":"攻击","sheet":"relics","slot":3,"w":5,"h":3},
+  {"id":"R04","name":"甘霖壶","kind":"relics","rank":"灵器","grade":2,"part":"辅助","sheet":"relics","slot":4,"w":5,"h":3},
+  {"id":"R05","name":"玄水珠","kind":"relics","rank":"灵器","grade":2,"part":"防御","sheet":"relics","slot":5,"w":5,"h":3},
+  {"id":"R25","name":"定心履","kind":"relics","rank":"灵器","grade":2,"part":"鞋子","sheet":"relics","slot":12,"w":5,"h":3},
+  {"id":"M06","name":"青木长生引","kind":"manuals","rank":"玄阶","grade":2,"sheet":"foundation","slot":8,"w":4,"h":3},
+  {"id":"M07","name":"朝霞吐纳功","kind":"manuals","rank":"玄阶","grade":2,"sheet":"foundation","slot":9,"w":4,"h":3},
+  {"id":"M08","name":"铜关铁壁经","kind":"manuals","rank":"玄阶","grade":2,"sheet":"foundation","slot":10,"w":4,"h":3},
+  {"id":"M09","name":"行云心法","kind":"manuals","rank":"玄阶","grade":2,"sheet":"foundation","slot":11,"w":4,"h":3},
+  {"id":"M10","name":"龙虎养气篇","kind":"manuals","rank":"玄阶","grade":2,"sheet":"mysteries","slot":0,"w":4,"h":3},
+  {"id":"D04","name":"清风御气诀","kind":"escapes","rank":"玄阶","grade":2,"sheet":"steps","slot":3,"w":4,"h":4},
+  {"id":"D05","name":"逐电步","kind":"escapes","rank":"玄阶","grade":2,"sheet":"steps","slot":4,"w":4,"h":4},
+  {"id":"D06","name":"游鳞步","kind":"escapes","rank":"玄阶","grade":2,"sheet":"steps","slot":5,"w":4,"h":4},
+  {"id":"P04","name":"紫府行气诀","kind":"passives","rank":"玄阶","grade":2,"unlock":"筑基1层","sheet":"breath","slot":8,"w":4,"h":4},
+  {"id":"P05","name":"白虎淬骨诀","kind":"passives","rank":"玄阶","grade":2,"unlock":"筑基4层","sheet":"breath","slot":9,"w":4,"h":4},
+  {"id":"P06","name":"丹霞养脉经","kind":"passives","rank":"玄阶","grade":2,"unlock":"筑基7层","sheet":"breath","slot":10,"w":4,"h":4},
+  {"id":"R28","name":"青锋佩","kind":"relics","rank":"普通法器","grade":1,"part":"攻击","sheet":"relics","slot":14,"w":5,"h":3},
+  {"id":"R29","name":"流云法衣","kind":"relics","rank":"普通法器","grade":1,"part":"防御","sheet":"foundation","slot":0,"w":4,"h":3},
+  {"id":"R30","name":"踏风履","kind":"relics","rank":"普通法器","grade":1,"part":"鞋子","sheet":"foundation","slot":1,"w":4,"h":3},
+  {"id":"R31","name":"镇山坠","kind":"relics","rank":"普通法器","grade":1,"part":"辅助","sheet":"foundation","slot":2,"w":4,"h":3},
+  {"id":"M01","name":"养元诀","kind":"manuals","rank":"黄阶","grade":1,"sheet":"foundation","slot":3,"w":4,"h":3},
+  {"id":"M02","name":"引灵诀","kind":"manuals","rank":"黄阶","grade":1,"sheet":"foundation","slot":4,"w":4,"h":3},
+  {"id":"M03","name":"磐石诀","kind":"manuals","rank":"黄阶","grade":1,"sheet":"foundation","slot":5,"w":4,"h":3},
+  {"id":"M04","name":"听风诀","kind":"manuals","rank":"黄阶","grade":1,"sheet":"foundation","slot":6,"w":4,"h":3},
+  {"id":"M05","name":"抱朴功","kind":"manuals","rank":"黄阶","grade":1,"sheet":"foundation","slot":7,"w":4,"h":3},
+  {"id":"D01","name":"轻身术","kind":"escapes","rank":"黄阶","grade":1,"sheet":"steps","slot":0,"w":4,"h":4},
+  {"id":"D02","name":"穿林步","kind":"escapes","rank":"黄阶","grade":1,"sheet":"steps","slot":1,"w":4,"h":4},
+  {"id":"D03","name":"踏苇步","kind":"escapes","rank":"黄阶","grade":1,"sheet":"steps","slot":2,"w":4,"h":4},
+  {"id":"P01","name":"引气诀","kind":"passives","rank":"黄阶","grade":1,"unlock":"炼气4层","sheet":"breath","slot":5,"w":4,"h":4},
+  {"id":"P02","name":"铁衣功","kind":"passives","rank":"黄阶","grade":1,"unlock":"炼气6层","sheet":"breath","slot":6,"w":4,"h":4},
+  {"id":"P03","name":"养血经","kind":"passives","rank":"黄阶","grade":1,"unlock":"炼气9层","sheet":"breath","slot":7,"w":4,"h":4}
+];
+</script><script>// Additive light in card coordinates. One cycle is six seconds. No animated
+// transforms of the painting. No battle values or game clock are used.
+function paint(canvas,id,phase){
+ const c=canvas.getContext('2d'),tau=2*Math.PI,{sin,cos,pow,abs}=Math;
+ const u=phase%1,t=tau*u,loop=x=>x-Math.floor(x),noise=i=>loop(sin(i*39.43+8.53)*18231.177);
+ const pulse=(at,width)=>Math.exp(-pow((loop(u-at+.5)-.5)/width,2));
+ const tint=({48:'#c68aff',4:'#7affc2',2:'#79dfff',16:'#ffca49',15:'#ff9d3c'})[id];
+ c.setTransform(canvas.width/400,0,0,canvas.height/760,0,0);
+ c.clearRect(0,0,400,760);c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+ function glow(x,y,r,color,a){
+  if(a<.002)return;
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(.22,color+'94');g.addColorStop(.6,color+'28');g.addColorStop(1,color+'00');
+  c.fillStyle=g;c.globalAlpha=Math.min(a,1);c.fillRect(x-r,y-r,r*2,r*2);
+ }
+ function line(points,w,color,a){
+  if(a<.002)return;
+  c.beginPath();c.lineWidth=w;c.strokeStyle=color;c.globalAlpha=Math.min(1,a);
+  for(const [x,y] of points)c.lineTo(x,y);
+  c.stroke();
+ }
+ function trail(points,w,a){
+  line(points,w*6,tint,a*.085);line(points,w*2.8,tint,a*.24);line(points,w,'#fffcf6',a*.83);
+ }
+ function ring(x,y,rx,ry,rot,w,a){
+  c.strokeStyle=tint;c.globalAlpha=a;c.lineWidth=w;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,tau);c.stroke();
+ }
+ function glint(x,y,r,a){
+  glow(x,y,r*1.1,tint,.5*a);
+  for(let j=0;j<4;j++){
+   let q=j*tau/4;
+   line([[x,y],[x+cos(q)*r,y+sin(q)*r]],.85,'#ffffff',a*.83);
+  }
+  glow(x,y,r*.29,'#ffffff',a);
+ }
+ // Layered glints follow updrafts. Snow has its own gravity.
+ for(let k=0;k<65;k++){
+  let p=loop(u*(1+k%2)+noise(k)),x=400*noise(k+78)+13*sin(t+2*k),y=760*(id===2?p:1-p);
+  let a=sin(Math.PI*p)**2*(.52+.46*sin(k+t*3));
+  if(y<254&&x>86&&x<337)a*=.15;
+  glow(x,y,3+noise(k+5)*6,tint,a*.38);
+  if(k%7===0)glint(x,y,5+noise(k)*5,a);
+  else line([[x,y],[x+.45,y+1]],1.4,'#fffdea',a);
+ }
+ if(id===48){
+  const x=244,y=311,charge=pulse(.27,.12)+pulse(.723,.11);
+  glow(x,y,100,tint,charge*.68+.12);glint(x,y,13+21*charge,.92);
+  for(let k=0;k<6;k++){
+   const at=[.31,.367,.433,.77,.824,.9][k],a=pulse(at,.021)+.28*pulse(at+.018,.046);
+   if(a<.008)continue;
+   const sx=[116,202,270,228,111,186][k],sy=540+noise(k)*50;
+   const pts=[[x,y]],s=k*73+Math.floor(u*90);
+   for(let i=1;i<23;i++){
+    let p=i/23;
+    pts.push([x+(sx-x)*p+sin(p*12+k)*20+(noise(i+s)-.5)*43,y+(sy-y)*p]);
+   }
+   pts.push([sx,sy]);trail(pts,2.4,a);
+   for(let j of [4,9,14]){
+    let [bx,by]=pts[j];const path=[[bx,by]];
+    for(let i=0;i<7;i++)path.push([bx+=(noise(i+s+j)-.5)*27+(j===9?9:-8),by+=10]);
+    trail(path,1,a*.74);
+   }
+   glow(sx,sy,98,tint,a*.65);glow(187,525,255,tint,.18*a);
+  }
+ } else if(id===16){
+  const x=222,y=348,p=pulse(.37,.13)+pulse(.84,.15);
+  glow(x,y,94,tint,.28+.43*p);glint(x,y,13+p*18,.84);
+  for(let i=0;i<4;i++){
+   let rot=i*.82+.38*sin(t),a=t*(i%2+1)+i*1.5,pts=[];
+   for(let j=0;j<=36;j++){
+    const b=a-1.86+j*.052,dx=(105+22*sin(t+i))*cos(b),dy=39*sin(b);
+    pts.push([x+dx*cos(rot)-dy*sin(rot),y+dx*sin(rot)+dy*cos(rot)]);
+   }
+   trail(pts,1.15,.44);glint(...pts[36],8,.9);
+  }
+  for(let i=-2;i<=2;i++)trail([[x+i*3,y+35],[219+i*8,543]],1.9,p*.4);
+  glow(220,545,91,'#ffbe50',.59*p);
+  ring(220,545,55+96*p,12+21*p,0,1.7,.44*p);
+ } else if(id===4){
+  for(let k=0;k<14;k++){
+   let p=loop(u*2+k/14),rad=111*pow(p,.65)+8,y=627-p*251;
+   let pts=[],angle=t*(3+k%2)+k*5;
+   for(let i=0;i<=30;i++){
+    const a=angle-i*.064;
+    pts.push([187+sin(p*7)*21+cos(a)*rad,y+sin(a)*rad*.24+i*.6]);
+   }
+   const alpha=sin(p*Math.PI);
+   trail(pts,1.95,alpha*.75);
+   glow(...pts[0],14,tint,.5*alpha);
+  }
+  for(let k=0;k<35;k++){
+   const p=loop(2*u+noise(k+38)),a=t*3+k*67,rx=32+p*153;
+   c.save();c.translate(184+rx*cos(a),650-351*p+rx*.23*sin(a));c.rotate(a+k);
+   c.globalAlpha=.8*sin(p*Math.PI);c.fillStyle=k%2?'#81ff79':'#d6ff94';
+   c.beginPath();c.moveTo(-7,0);c.quadraticCurveTo(2,-5,7,0);c.quadraticCurveTo(-2,4,-7,0);c.fill();c.restore();
+  }
+  glow(177,431,85,tint,.22+.15*sin(t*2));
+ } else if(id===2){
+  const x=245,y=245;
+  function crystal(x,y,r,a,angle){
+   for(let j=0;j<6;j++){
+    let q=angle+j*tau/6;
+    function pos(l,off=0){return [x+cos(q)*r*l-sin(q)*r*off,y+sin(q)*r*l+cos(q)*r*off]}
+    line([[x,y],pos(1)],2.15,'#ddffff',a);
+    for(let s of [-1,1])line([pos(.47),pos(.7,s*.19)],1.1,'#c6faff',a);
+   }
+  }
+  for(let i=0;i<3;i++){
+   const f=loop(u+i/3);
+   crystal(x,y,15+f*79,sin(f*Math.PI)**2*.62,t+i*2);
+  }
+  glow(x,y,86,tint,.4+.26*cos(3*t));glint(x,y,16,.91);
+  for(let k=0;k<14;k++){
+   const p=loop(u*2+noise(k+2));
+   crystal(12+375*noise(k+42)+16*sin(t+k),65+632*p,4+10*noise(k),.76*sin(Math.PI*p),t+k);
+  }
+  for(let k=0;k<16;k++){
+   let x=50+19*k,y=554+21*sin(k),a=pulse(.24+noise(k)*.54,.12),h=(30+noise(k)*101)*a;
+   if(h>2){line([[x-8,y],[x+3,y-h],[x+7,y]],1.8,'#9cfbff',a*.68);glow(x,y-h,13,tint,.6*a);}
+  }
+ } else if(id===15){
+  // Trace the carapace seams down to the talons, then release a square shock front.
+  const charge=pulse(.235,.1)+pulse(.735,.1),impact=pulse(.32,.04)+pulse(.82,.04);
+  for(const [x,y,r] of [[146,250,27],[197,269,16]]){
+   glow(x,y,r,tint,.34+.64*charge);
+   glow(x,y,r*.28,'#fff2a1',charge);
+  }
+  const seams=[
+   [[217,148],[236,160],[228,183],[271,213],[303,210],[348,243],[379,240]],
+   [[308,324],[296,351],[277,366],[280,393],[256,414],[248,450],[206,515]],
+   [[328,363],[319,378],[350,411],[339,432],[327,475],[296,511]]
+  ];
+  const phase=loop(u*2);
+  for(const [i,path] of seams.entries()){
+   const q=(phase-(i ? .38:.12))/(i ? .26:.29);
+   if(q<=0||q>=1)continue;
+   const pos=q*(path.length-1),k=Math.floor(pos),f=pos-k;
+   const [x,y]=path[k].map((v,j)=>v+(path[k+1][j]-v)*f);
+   const a=sin(q*Math.PI);
+   trail([...path.slice(0,k+1),[x,y]],1.45,a*.81);
+   glow(x,y,31,tint,a*.85);
+  }
+  glow(218,521,151,tint,impact*.65);
+  for(const [x,y] of [[130,499],[206,515],[296,511],[381,508]])glint(x,y,22,impact);
+  for(let k=0;k<2;k++){
+   const p=loop(phase-.64-k*.08),s=.12+2.4*(1-(1-p)**3),a=(1-p)**3;
+   const corners=[[26,526],[220,456],[390,517],[216,592],[26,526]];
+   const wave=corners.map(([x,y])=>[214+(x-214)*s,522+(y-522)*s]);
+   trail(wave,1.8,a*.82);
+   ring(214,522,206*s,80*s,-.03,1.8,a*.58);
+  }
+  // Rock splinters rise with the impact and fall back into the valley.
+  for(let k=0;k<27;k++){
+   const p=loop(phase-.64-noise(k)*.14),q=k+p*5;
+   const x=213+(k%2?-1:1)*(46+noise(k+62)*109+101*p);
+   const y=545+noise(k+15)*55-(206+noise(k)*328)*p+500*p*p;
+   const r=(1+noise(k+9)*6)*sin(p*Math.PI);
+   c.save();c.translate(x,y);c.rotate(q);c.globalAlpha=.92;c.globalCompositeOperation='source-over';
+   c.fillStyle='#48251c';c.beginPath();c.moveTo(-r,-r*.4);c.lineTo(r*.1,-r);c.lineTo(.84*r,-.23*r);c.lineTo(0,r);c.closePath();c.fill();
+   line([[.84*r,-.23*r],[0,r],[-r,-.4*r]],1.3,'#ffbf6c',.86*sin(p*Math.PI));c.restore();
+  }
+ }
+ c.globalAlpha=1;c.globalCompositeOperation='source-over';
+}
+</script><script>// Portrait collectibles use the same star palette and clock as the jade cards.
+function itemFace(item,level,big){
+ const {name,id,grade,kind,rank,part,sheet,slot,w,h}=item;
+ const type=part||({manuals:'主修功法',escapes:'遁术',passives:'被动功法'})[kind];
+ const size=big?520:156;
+ const fx=grade===7?'<canvas data-item="'+id+'" width="'+size+'" height="'+size+'"></canvas>':'';
+ const label=rank+' · '+type+(item.unlock?' · '+item.unlock+'可购':'');
+ const pos=(slot%w)*100/(w-1)+'% '+Math.floor(slot/w)*100/(h-1)+'%';
+ const stars=rank==='普通法器'?'':starRow(level);
+ const detail=big?'<small>'+label+'</small>':'';
+ return '<span class="collectible grade'+grade+'" role="img" aria-label="'+name+' '+label+(stars?' '+level+'星':'')+'">'+
+  '<span class="gem'+(kind==='relics'?' shrine':'')+'" data-sheet="'+sheet+'" data-key="'+id+'" style="--grid:'+w*100+'% '+h*100+'%;--pos:'+pos+'">'+
+  '<i>'+fx+'</i>'+stars+
+  '<b style="--letters:'+name.length+'">'+name+'</b></span>'+detail+'</span>';
+}
+const spirits={
+ R18:['flame','#38ffaf',50,37],R19:['echo','#ffcc69',50,79],R20:['tide','#55ffef',50,50],
+ R21:['star','#d59cff',50,39],R22:['embers','#ff6043',52,55],R23:['storm','#b78aff',55,48],R24:['bolt','#ff544f',48,52],
+ M26:['orbit','#ffdb76',50,40],M27:['yin','#ffe1a4',50,50],M28:['bolt','#db91ff',52,45],
+ M29:['embers','#ff8539',54,40],M30:['tide','#89dcff',47,72],
+ D16:['gate','#ffc558',57,48],D17:['mist','#c497ff',50,42],D18:['trail','#ffe88a',61,41],
+ D19:['mist','#6affcd',62,39],D20:['trail','#b9eaff',59,52],
+ P19:['yin','#d0a6ff',50,47],P20:['shield','#76d9ff',47,54],P21:['orbit','#ffbf55',50,55],
+ P22:['star','#8ebcff',50,48],P23:['tide','#5cd2ff',50,69],P24:['flame','#94ff85',48,52],
+ P25:['storm','#cb8bff',49,51],P26:['shield','#ffca5c',50,44],P27:['rift','#fcd488',52,50]
+};
+function drawArt(canvas,phase){
+ const id=canvas.dataset.item;
+ if(!id)return paint(canvas,+canvas.dataset.fx,phase);
+ const [mode,col,x,y]=spirits[id];
+ const c=canvas.getContext('2d'), k=canvas.width/100;
+ const {sin,cos,PI}=Math, tau=PI*2, u=phase%1,t=tau*u,seed=Number(id.slice(1));
+ c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,100,100);
+ c.globalCompositeOperation='lighter';c.lineCap='round';
+ function glow(a,b,r,opacity,color=col){
+  const g=c.createRadialGradient(a,b,0,a,b,r);
+  g.addColorStop(0,color);g.addColorStop(.34,color+'74');g.addColorStop(1,color+'00');
+  c.fillStyle=g;c.globalAlpha=opacity;c.fillRect(a-r,b-r,r*2,r*2);
+ }
+ function trace(points,width,alpha,color=col){
+  c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha;
+  for(const [a,b] of points)c.lineTo(a,b);
+  c.stroke();
+ }
+ function arc(cx,cy,rx,ry,angle,start,len,alpha){
+  c.beginPath();c.ellipse(cx,cy,rx,ry,angle,start,start+len);
+  c.lineWidth=.46;c.strokeStyle=col;c.globalAlpha=alpha;c.stroke();
+ }
+ const beat=.5+.5*cos(t*3);
+ glow(x,y,14+7*beat,.2+.42*beat);
+ if(['storm','rift'].includes(mode)){
+  for(let j=0;j<4;j++){
+   const a=sin(3*t+j*1.9)**12,dx=j*27+6;
+   if(a<.02)continue;
+   const path=Array.from({length:11},(_,i)=>[dx+(x-dx)*i/10+sin(t*21+i*13+j)*4*sin(i*.314),y*i/10]);
+   trace(path,1.8,.39*a);trace(path,.43,a,'#ffefff');glow(x,y,24,.38*a);
+  }
+ }else if(mode==='bolt'||mode==='trail'){
+  for(let j=0;j<3;j++){
+   const p=(u*2+j/3)%1,dx=p*106-53,dy=-dx*(mode==='bolt'?1:.43)+(j-1)*6;
+   const tip=[x+dx,y+dy];glow(...tip,5,Math.sin(p*PI));
+   trace([[tip[0]-20,tip[1]+(mode==='bolt'?20:8)],tip],.76,.6*sin(p*PI));
+  }
+ }else if(mode==='echo'||mode==='gate'||mode==='shield'){
+  for(let j=0;j<3;j++){
+   const p=(u*2+j/3)%1, r=10+42*p;
+   arc(x,y,r*(mode==='gate'?.52:1),r*(mode==='echo'?.28:1),0,0,tau,.74*sin(p*PI));
+  }
+ }else if(['orbit','yin','star','tide'].includes(mode)){
+  for(let j=0;j<3;j++){
+   const a=t*(j===1?-1:1)+j*2.1,rx=19+j*8,ry=mode==='tide'?rx*.39:mode==='orbit'?rx*.5:rx;
+   const slope=mode==='orbit'?j*.6-.65:0;
+   arc(x,y,rx,ry,slope,a-1.6,1.6,.55);
+   glow(x+rx*cos(a)*cos(slope)-ry*sin(a)*sin(slope),y+ry*sin(a)*cos(slope)+rx*cos(a)*sin(slope),5,.88,j===1?'#fff5cb':col);
+  }
+  if(mode==='star')for(let j=0;j<4;j++){
+   const a=j*PI/2+t*.5,r=9+beat*15;trace([[x,y],[x+r*cos(a),y+r*sin(a)]],.55,.27+.51*beat);
+  }
+ }else{
+  for(let j=0;j<4;j++){
+   const points=Array.from({length:30},(_,i)=>{
+    const p=i/29;
+    return mode==='mist'?[p*100,48+j*8+6*sin(6*p+t+j)]:
+     [x+(4+j*2)*sin(6*p+j+t*2)*(1-p),y+13-p*46];
+   });
+   trace(points,.69,.24+.15*cos(t*2+j));
+  }
+ }
+ for(let i=0;i<19;i++){
+  const p=(u*(1+i%3)+(i*.618+seed*.13))%1;
+  const a=50+40*cos(i*4.2+seed)+4*sin(t+i),b=99-p*97;
+  glow(a,b,(i%3)+1.2,.74*sin(PI*p),i%3?col:'#fffaca');
+ }
+}
+</script><script>const el=id=>document.getElementById(id);
+const viewer=el('viewer'), library=el('library'), select=el('level'), query=el('query');
+let rank=0, results=[], current=0, paused=matchMedia('(prefers-reduced-motion:reduce)').matches,elapsed=0;
+const categories={spells:'玉简',relics:'法宝',manuals:'主修',escapes:'遁术',passives:'被动'};
+let kind='spells',pool=cards,types,labels;
+function choose(k){
+ kind=k;rank=0;query.value='';
+ pool=k==='spells'?cards:items.filter(x=>x.kind===k);
+ types=[...new Set(pool.map(x=>x.grade))].sort((a,b)=>b-a);
+ labels=k==='spells'?grades:Object.fromEntries(pool.map(x=>[x.grade,x.rank]));
+ el('grades').innerHTML=[0,...types].map(n=>'<button value="'+n+'">'+(labels[n]||'全部')+'</button>').join('');
+ el('grades').classList.toggle('short',k!=='spells');
+ for(const b of el('categories').children)b.setAttribute('aria-pressed',b.value===k);
+ render();
+}
+const face=(card,level,big=false)=>{
+ if(card.kind)return itemFace(card,level,big);
+ const {sheet,slot,grade,name,id}=card;
+ const original=sheet==='kaitian'||sheet==='zixiao';
+ const [w,h]=({immortal:[2,2],heaven:[2,2],low:[3,3],mid:[3,3],high:[3,3],opening:[3,1],flame:[3,2]})[sheet]||[5,2];
+ const size=big?480:192;
+ const art=grade===7?'<canvas width="'+size+'" height="'+size*2+'" data-fx="'+id+'"></canvas>':'';
+ const label=original?'':'<em>'+grades[grade]+'</em><b'+(name.length>5?' class="long"':'')+'>'+name+'</b>';
+ return '<span class="seal grade'+grade+(original?' original':'')+'" role="img" aria-label="'+grades[grade]+' '+name+' '+level+'星" data-sheet="'+sheet+'" data-id="'+id+'" style="--grid:'+w*100+'% '+h*100+'%;--pos:'+((slot%w)*100/(w-1))+'% '+Math.floor(slot/w)*100/Math.max(1,h-1)+'%"><i>'+art+'</i>'+label+starRow(level)+'</span>';
+};
+let visible=new Set();
+const monitor=new IntersectionObserver(entries=>{
+ for(const e of entries){
+  if(e.isIntersecting&&e.target.isConnected){visible.add(e.target);drawArt(e.target,elapsed/6000)}
+  else visible.delete(e.target);
+ }
+});
+function render(){
+ const word=query.value.trim();
+ results=pool.filter(x=>(!rank||x.grade===rank)&&(x.name+' '+(x.alias||'')+' '+(x.part||'')).includes(word));
+ el('counter').textContent=results.length+' / '+pool.length+' 枚';
+ for(let b of el('grades').children)b.setAttribute('aria-pressed',Number(b.value)===rank);
+ monitor.disconnect();visible.clear();
+ library.innerHTML=types.map(n=>{
+  const group=results.filter(x=>x.grade===n);
+  if(!group.length)return '';
+  return '<section><h2>'+labels[n]+'<span>'+group.length+'</span></h2><div class="grid">'+group.map(x=>
+   '<button aria-label="查看'+x.name+'" data-n="'+results.indexOf(x)+'">'+face(x,+select.value)+'</button>').join('')+'</div></section>';
+ }).join('')||'<p>本类中没有这件藏品。</p><button id="clear">查看全部</button>';
+ library.querySelectorAll('canvas').forEach(c=>monitor.observe(c));
+}
+function show(index){
+ current=(index+results.length)%results.length;
+ const card=results[current];
+ el('large').classList.toggle('iconView',!!card.kind);
+ el('large').innerHTML=face(card,+select.value,true);
+ el('page').textContent=(current+1)+' / '+results.length;
+ el('pause').hidden=card.grade!==7;
+ if(!viewer.open)viewer.showModal();
+ const canvas=el('large').querySelector('canvas');
+ if(canvas)drawArt(canvas,elapsed/6000);
+}
+function setPause(value){
+ paused=value;
+ el('pause').textContent=value?'播放':'暂停';
+ document.body.classList.toggle('paused',value);
+ document.body.classList.toggle('playing',!value);
+}
+function display(time){
+ const list=viewer.open?viewer.querySelectorAll('canvas'):visible;
+ for(let canvas of list)drawArt(canvas,time/6000);
+}
+let previous=0;
+function tick(now){
+ if(!paused&&!document.hidden&&now-previous>=32){
+  elapsed+=Math.min(now-previous,96);previous=now;
+  display(elapsed);
+ }
+ requestAnimationFrame(tick);
+}
+select.innerHTML=Array.from({length:20},(_,i)=>'<option value="'+(i+1)+'">预览 '+(i+1)+' 星</option>').join('');
+el('categories').innerHTML=Object.entries(categories).map(([k,v])=>'<button value="'+k+'">'+v+'</button>').join('');
+el('categories').onclick=e=>{if(e.target.tagName==='BUTTON')choose(e.target.value)};
+el('grades').onclick=e=>{if(e.target.tagName==='BUTTON'){rank=Number(e.target.value);render()}};
+query.oninput=select.onchange=render;
+library.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='clear'){query.value='';rank=0;render();return}
+ show(+b.dataset.n);
+};
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
+el('close').onclick=()=>viewer.close();
+el('pause').onclick=()=>setPause(!paused);
+el('prev').onclick=()=>show(current-1);
+el('next').onclick=()=>show(current+1);
+viewer.onkeydown=e=>{
+ if(e.key==='ArrowLeft')show(current-1);
+ if(e.key==='ArrowRight')show(current+1);
+};
+let start;
+viewer.ontouchstart=e=>{start=e.touches[0].clientX};
+viewer.ontouchend=e=>{
+ const d=e.changedTouches[0].clientX-start;
+ if(Math.abs(d)>52)show(current+Math.sign(-d));
+};
+viewer.onclose=()=>{el('large').replaceChildren();display(elapsed)};
+setPause(paused);choose(Object.hasOwn(categories,location.hash.slice(1))?location.hash.slice(1):document.body.dataset.start||"spells");requestAnimationFrame(tick);
+</script>
+</body></html>
