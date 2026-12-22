@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#142e47">
+<title>大道争仙 · 清玄宗 · 天门云阙</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:dark; --ink:#112d48; --gold:#f4d59c; --white:#fffaeb }
+body { margin:0; height:100vh; height:100dvh; background:var(--ink); font-family:"Noto Serif CJK SC","Songti SC",serif; color:var(--white); overflow:hidden; user-select:none; -webkit-user-select:none }
+button { position:relative; cursor:pointer; border:none; background:none; color:inherit; font:inherit; padding:0; -webkit-tap-highlight-color:transparent }
+button:focus-visible, #map:focus-visible { outline:3px solid #fff; outline-offset:3px }
+svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+#window { height:100%; width:100%; position:relative; overflow:hidden; isolation:isolate }
+#window::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,#081f4380,transparent 15%,transparent 78%,#132d48bf 100%); z-index:1 }
+#world { position:absolute; inset:0; overflow-x:auto; scrollbar-width:none; overflow-y:hidden; cursor:grab; overscroll-behavior-x:contain; touch-action:pan-x pinch-zoom; outline:none }
+#world:active { cursor:grabbing }
+#world::-webkit-scrollbar { display:none }
+#scene { height:100%; min-width:100%; aspect-ratio:1.5; position:relative; margin:0 }
+#scene img { display:block; width:100%; height:100%; pointer-events:none }
+.pin { position:absolute; top:var(--y); left:var(--x); transform:translate(-50%,-50%); height:var(--h); width:var(--w); display:grid; place-items:center; touch-action:pan-x pinch-zoom }
+.pin span { position:absolute; top:var(--plate,4%); left:50%; transform:translate(-50%,-50%); display:flex; align-items:center; writing-mode:vertical-rl; font-size:clamp(14px,2.05dvh,22px); font-weight:700; line-height:1; letter-spacing:.15em; padding:.86em .55em .65em; background:linear-gradient(90deg,#0b2943,#214a64 55%,#0e324a); border:1px solid #895f32; box-shadow:inset 0 0 0 1px #ffe4a4,inset 0 0 0 4px #13314b,inset 0 0 0 5px #f9db9b70,0 3px 8px #1021366e; border-radius:55% / 15%; text-shadow:0 2px 2px #000; white-space:nowrap }
+.pin span:before,.pin span:after { content:""; position:absolute; left:50%; width:.4em; height:.4em; transform:translateX(-50%) rotate(45deg); background:linear-gradient(130deg,white,#f0b450); border:1px solid #9c7243 }
+.pin span:before { top:-.18em }
+.pin span:after { bottom:-.18em }
+.pin:hover span,.pin:focus-visible span,.pin.active span { color:#fff6cc; background:linear-gradient(90deg,#563415,#95591b,#573112); box-shadow:inset 0 0 0 1px #fff4c9, inset 0 0 0 4px #8e5f2d,inset 0 0 0 5px #ffdf9980,0 0 10px #ffde7e,0 3px 5px #713e09 }
+.pin.active span:after { animation:glow 2s ease-in-out infinite }
+@keyframes glow { 50% { box-shadow:0 0 10px 5px #ffefae } }
+header,footer { position:absolute; left:0; right:0; display:flex; align-items:center; justify-content:space-between; z-index:2; pointer-events:none; padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right)) }
+.round { width:44px; height:44px; color:#ffedc1; background:#0a2945cf; border-radius:50%; border:1px solid #e3c38d; box-shadow:inset 0 0 0 3px #0e2f47,inset 0 0 0 4px #ffe3b541,0 2px 8px #102c4866; display:grid;place-items:center }
+.round:active,.step:active { background:#654525 }
+#map { width:min(52vw,222px); height:clamp(44px,6.4dvh,65px); position:relative; border:1px solid #fce4b0; outline-offset:4px; box-shadow:0 0 0 3px #102e46c9,0 6px 12px #091f3996; border-radius:5px; overflow:hidden; cursor:crosshair; touch-action:none }
+#map img { width:100%; height:100%; object-fit:cover; object-position:50% 51%; display:block; pointer-events:none }
+#lens { height:100%; position:absolute; top:0; left:0; border:2px solid #ffefba; box-shadow:0 0 0 500px #071e40a8,inset 0 0 5px #10273da8; pointer-events:none }
+#lens:before { position:absolute; top:-1px; left:50%; transform:translateX(-50%); content:""; border-top:6px solid #fff1b7; border-inline:6px solid transparent }
+aside { position:absolute; z-index:2; inset:66% 0 auto; display:flex; justify-content:space-between; pointer-events:none }
+.step { width:32px; height:60px; background:linear-gradient(90deg,#102e49cc,#102e4900); filter:drop-shadow(0 1px 2px #102d4a); color:#fff7db }
+.step svg { width:24px;height:30px; stroke-width:2.2 }
+#next { transform:rotate(180deg) }
+.step:disabled { visibility:hidden }
+#window.clean :is(header,footer,.pin,aside),#window.clean::after { visibility:hidden }
+#window.clean #eye { opacity:.48 }
+#window:not(.clean) #eye .reveal,#window.clean #eye .hide { display:none }
+dialog { width:min(344px,89vw); border:1px solid #f0ce89; border-radius:8px; background:linear-gradient(150deg,#224967,#122e48); color:#fff9e8; text-align:center; padding:26px 24px 21px; box-shadow:0 15px 80px #0a243f96,inset 0 0 0 4px #102e48,inset 0 0 0 5px #f4d49c73 }
+dialog::backdrop { background:#071a333f }
+dialog small { color:var(--gold); letter-spacing:.25em }
+h2 { margin:6px 0 10px; font-size:25px; letter-spacing:.15em }
+p { font-size:15px; margin:0 0 18px; line-height:1.8 }
+@media (max-aspect-ratio: 4/9) {
+ #scene { height:225vw; top:50%; transform:translateY(-50%) }
+ #world { background:linear-gradient(#24497e 30%,#142e47 70%) }
+}
+@media (min-aspect-ratio:3/2) {
+ #scene { width:100%; height:auto; top:50%; transform:translateY(-50%) }
+}
+@media (prefers-reduced-motion:reduce) { .pin.active span:after { animation:none } }
+</style>
+<link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon-192.png"><style>@font-face { font-family:Brush; src:url("brush.woff") format("woff"); font-display:swap }
+:root { --brush:Brush,"Kaiti SC",KaiTi,serif; --nav:clamp(68px,9dvh,90px); --edge:max(12px,env(safe-area-inset-top)) }
+[hidden] { display:none!important }
+#window::after { background:linear-gradient(#071d3fbc,transparent 17%,transparent 70%,#0e2037c2 92%) }
+.pin span { font:clamp(19px,2.82dvh,28px)/1 var(--brush); padding:.6em .29em .5em; letter-spacing:.04em; border-radius:45% / 11% }
+#map,aside button,#profile,#wallet,#task,nav button,#eye { pointer-events:auto }
+header { top:var(--edge); align-items:flex-start; text-shadow:0 2px 4px #0d2034 }
+#profile { display:grid; grid-template-columns:auto 1fr; align-items:center; text-align:left; gap:0 6px; text-shadow:inherit; background:linear-gradient(90deg,#0b2535c9 55%,transparent); border-radius:50px 0 0 50px; padding-right:15px }
+.face { grid-row:1 / 3; height:clamp(52px,7.6dvh,74px); aspect-ratio:1; border:2px solid #ffe4ab; border-radius:50%; background: url("bai.webp") 76% 4% / 390% auto no-repeat,radial-gradient(ellipse at 72% 60%,#f0c592,#757493 55%,#243d61); box-shadow:0 0 0 2px #3a2719,0 0 0 3px #ffde98,0 2px 10px #0a142c }
+#profile b { font:clamp(22px,6.3vw,29px)/1 var(--brush) }
+#profile small { font-size:12px; vertical-align:3px; color:#ffedbd; margin-left:6px }
+.power { font:20px/1 var(--brush); color:#ffe3a0; padding-bottom:3px }
+strong { font:700 19px/1 Georgia,serif; font-variant-numeric:tabular-nums; color:#ffda77; letter-spacing:.035em }
+#wealth { display:grid; justify-items:end }
+#wallet { height:42px; display:flex; gap:10px; align-items:center; margin:-4px 0 1px }
+#wallet span { display:flex; align-items:center; border:1px solid #efce918f; background:#081d34d6; border-radius:22px; gap:6px; color:#fff7d9; font:bold 16px Georgia,serif; padding-right:15px }
+#wallet svg { margin:-1px; width:25px; height:25px; color:#ffefb7; stroke-width:1.2 }
+.location { font:23px/1.2 var(--brush); text-shadow:1px 1px 3px #172d43,0 0 6px #172d43 }
+em { display:inline-block; font:16px/1.2 var(--brush); padding:2px 4px; color:#fff4d6; background:linear-gradient(145deg,#c45c38,#90291f); border:1px solid #f5cb8a; border-radius:4px; text-shadow:none }
+.location em { font-size:13px; vertical-align:3px }
+#eye { position:absolute; right:max(9px,env(safe-area-inset-right)); top:calc(var(--edge) + 75px); z-index:3; background:#13304e9e; scale:.86 }
+footer { flex-direction:column; bottom:0; gap:17px; padding:0; padding-bottom:env(safe-area-inset-bottom); background:linear-gradient(0deg,#091d31 0 env(safe-area-inset-bottom),transparent env(safe-area-inset-bottom)) }
+.strip { display:flex; align-items:center; justify-content:space-between; width:min(calc(100% - 26px),540px); gap:10px }
+#task { display:flex; align-items:center; gap:8px; padding:6px 9px; font:clamp(19px,5.7vw,24px)/1 var(--brush); color:#ffeeb9; text-shadow:0 1px 2px #371e05; border-block:1px solid #e5c591; background:linear-gradient(90deg,#0c2137fc,#183f50eb 70%,#09273b85); min-height:46px; white-space:nowrap }
+#task svg { width:18px; color:#ffda81; margin-left:auto; stroke-width:2.5 }
+#map { width:30%; height:44px; flex-shrink:0 }
+nav { display:grid; grid-template-columns:repeat(5,1fr); place-items:center; width:100%; height:var(--nav); padding-inline:max(env(safe-area-inset-left),50% - 320px) max(env(safe-area-inset-right),50% - 320px); position:relative; background:radial-gradient(ellipse at top,#245564f7,#0b2438f7 72%); border-top:2px solid #b48443; box-shadow:inset 0 2px 0 #082336,inset 0 3px 0 #f2da8980,0 -5px 16px #0a223452 }
+nav button { display:grid; justify-items:center; width:100%; font:clamp(19px,2.7dvh,25px)/1 var(--brush); color:#fff6db; text-shadow:0 2px 2px #081e32 }
+nav svg { width:auto; height:calc(var(--nav) * .49); color:#ffe5ae; filter:drop-shadow(0 2px 2px #081a2b); stroke-width:1.65 }
+nav button:active { transform:translateY(2px); color:var(--gold) }
+#shortcut { color:#ffdf8e; margin-top:-16px }
+#shortcut svg { height:calc(var(--nav)*.68); width:calc(var(--nav)*.68); margin-bottom:1px; padding:4px; border-radius:50%; border:1px solid #fff0b2; background:radial-gradient(#8f7139,#273742 70%); box-shadow:0 0 0 3px #1c3b43,0 0 0 4px #d9a664,0 0 21px #fdc5799e }
+#journey { grid-column:4/6; grid-row:1; width:65%; margin-right:32% }
+.mist { grid-area:1/5; opacity:.32; width:80%; pointer-events:none }
+#gain { position:absolute; bottom:110%; font:26px/1.4 var(--brush); color:#fff2a9; text-shadow:0 0 6px #ffa500,0 2px 4px #412000; background:linear-gradient(90deg,transparent,#372305ef 30% 70%,transparent); width:min(95vw,400px); text-align:center }
+#gain:not(:empty) { animation:rise 2s both }
+@keyframes rise { 0% { opacity:0 } 18%,70% {opacity:1} 100% { opacity:0; transform:translateY(-60px) } }
+dialog { padding:0; width:min(92vw,420px); max-width:100vw; max-height:94dvh; overscroll-behavior:contain }
+dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
+#sheet { padding:30px 18px 24px }
+#back { position:absolute; top:max(6px,env(safe-area-inset-top)); right:max(6px,env(safe-area-inset-right)); z-index:4; width:42px; height:42px; border:none; background:#112a42ab; font:28px/1 Georgia; color:#ffe5a0; border-radius:50% }
+#sheet h2 { margin:7px 0 16px; color:#ffdfa1; font:36px/1.1 var(--brush); letter-spacing:.04em; text-shadow:0 2px 4px #271406 }
+#sheet small { letter-spacing:.12em }
+#sheet button { min-height:46px; padding:8px 24px; font:22px/1.2 var(--brush); color:#fff5d4; border-block:1px solid #c9b488 }
+#sheet .primary { background:linear-gradient(#ffefbf,#e7b56b); color:#472513; border:1px solid #ffe4b1; border-radius:3px; box-shadow:inset 0 0 0 2px #a77039,0 3px 8px #101e2a; min-width:170px }
+#sheet .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:18px 0; font-size:15px; color:#b5e1ee }
+.stats span { padding:8px 1px; border-block:1px solid #f5d5954d; background:#0b2c439c }
+#sheet .figure { height:115px; width:115px; margin:10px auto; display:block }
+#sheet .figure.face { background-size:320%,auto }
+#sheet .route { text-align:left; display:grid; gap:14px; padding:8px; margin:10px 0 20px }
+.route li { list-style:none; padding:10px; border-left:2px solid #e0c88e; background:#071a2a75 }
+.route li:first-child { color:#ffdc91; border-color:#ffdb82 }
+.route li span { font:21px var(--brush); margin-inline:10px }
+#detail.archive { width:min(100vw,640px); height:100dvh; max-height:100dvh; border:none; border-radius:0; background:linear-gradient(0deg,#071324fa 0%,#081629c9 17%,transparent 39% 76%,#061529b8),url('archive.webp') center/cover }
+.archive #sheet { min-height:100%; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:calc(7dvh + env(safe-area-inset-top)) 12px calc(6dvh + env(safe-area-inset-bottom)); text-shadow:0 2px 4px #041020 }
+#sheet .headline { font-size:44px; color:#ffffee; text-shadow:0 1px 4px #332314,0 0 12px #201203 }
+.archive #sheet p { color:#ffecc3; margin:8px auto 12px; font-size:14px }
+.archive #sheet .primary { font-size:26px; min-width:195px }
+.archive.reveal #sheet { justify-content:center; background:#071523ab; gap:14px }
+#results { width:100%; max-width:418px }
+.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 14px }
+.card { background:linear-gradient(#1c3144,#193e50); color:#baddff; line-height:1.6; border:1px solid; border-radius:3px; box-shadow:inset 0 0 0 3px #06112261,0 5px 14px #0313207a; overflow:hidden; padding:6px 0 }
+.card i { display:block; background:url('spells.webp') 0 40% / 300% 200%; aspect-ratio:1; margin:-6px 0 4px; mask-image:linear-gradient(black 75%,transparent) }
+.card:nth-child(2) i { background-position:50% 44% }
+.card:nth-child(3) i { background-position:100% 42% }
+.card b { display:block; font:clamp(16px,4.8vw,22px) var(--brush); color:#fffbe6 }
+.card.t4 { color:#ffde96; background:linear-gradient(#694b23,#9d5424 65%,#572513); box-shadow:0 0 13px #f2ac4a }
+.card.t3 { color:#e7ccff; background:linear-gradient(#514262,#442862) }
+.card.t2 { color:#9dfff9; background:#1a594e }
+.card small { font-size:12px }
+.minor { grid-template-columns:repeat(4,1fr); gap:6px }
+.minor b { font-size:16px }
+.minor .card { padding:4px 1px }
+.reveal .card { animation:unseal .44s backwards; animation-delay:var(--delay) }
+@keyframes unseal { from { opacity:0; transform:translateY(15px) rotateY(80deg) } }
+@media (max-height:650px) {
+ :root { --edge:max(5px,env(safe-area-inset-top)); --nav:58px }
+ footer { gap:10px }
+ #eye { top:calc(var(--edge) + 56px); scale:.76 }
+ .pin span { font-size:17px }
+ #profile .face { height:46px }
+ #wallet { margin-bottom:-6px }
+ #task { min-height:40px; font-size:18px }
+ #detail.archive #sheet { gap:4px; padding-block:16px }
+ #sheet .headline { font-size:33px; margin-bottom:10px }
+ .archive #sheet p { margin:4px auto }
+}
+@media (max-width:355px) {
+ #wallet { gap:5px }
+ #wallet span { padding-right:8px; gap:4px }
+ #profile { padding-right:0 }
+ .strip { gap:5px }
+ #task { gap:4px; padding-inline:4px }
+ #map { width:28% }
+ .cards { gap:4px }
+ .card b { font-size:16px }
+}
+@media (min-aspect-ratio:3/2) {
+ #map,aside { display:none }
+ .strip { width:auto }
+}
+@media (max-height:500px) and (orientation:landscape) {
+ .strip { position:absolute; left:max(10px,env(safe-area-inset-left)); bottom:calc(100% + 5px) }
+ #eye { top:calc(var(--edge) + 58px) }
+ .pin span { font-size:16px }
+ #detail.archive #sheet { background-color:#08142670 }
+ #detail.archive.reveal #sheet { background-color:#071523ab }
+}
+@media (prefers-reduced-motion:reduce) {
+ #gain:not(:empty),.reveal .card,.pin span:after { animation:none }
+}
+@media (max-height:500px) and (orientation:landscape) {
+ .archive.reveal #sheet { padding-top:10px; gap:0 }
+ #results { display:flex; max-width:550px; gap:10px; align-items:center }
+ .cards { width:55% }
+ .minor { width:45%; grid-template-columns:repeat(3,1fr) }
+ .minor .card b { font-size:14px }
+ .card b { font-size:16px }
+ .archive #sheet .headline { font-size:28px }
+ #sheet .primary { min-height:40px }
+}
+#returnTrial, #appHint, #appInstall {
+  position:absolute; z-index:3; top:calc(var(--edge) + 77px);
+  padding:8px 10px; border:1px solid #eed08f; border-radius:5px;
+  font:15px/1.2 serif; background:#0b293edb; color:#ffe9b4; text-decoration:none;
+}
+#returnTrial {left:max(10px,env(safe-area-inset-left))}
+#appHint, #appInstall {left:50%; transform:translateX(-50%); white-space:nowrap}
+#appHint:not(:disabled) {top:45%; font-size:17px}
+#appHint:disabled, #window.clean #returnTrial,
+#window.clean #appInstall, #appHint:not(:disabled) ~ #appInstall {display:none}
+@media (max-height:650px) {
+  #returnTrial, #appInstall {top:calc(var(--edge) + 60px); font-size:13px}
+}
+@media (orientation:landscape) and (max-height:510px) {
+  #returnTrial {top:auto; bottom:120px}
+  #appInstall {top:8px; left:35%}
+}
+</style>
+</head>
+<body>
+<div id="window">
+  <main id="world" tabindex="0" aria-label="清玄宗全景，可左右滑动或按方向键移动，按 Home 回到山门">
+    <figure id="scene">
+      <img src="panorama.webp" alt="白玉天门高悬云海，执事堂与藏法阁由云阶相连，西侧是演武台，东侧临水莲池。" draggable="false">
+      <button class="pin" style="--x:13%;--y:49%;--w:16%;--h:21%" data-note="古松下剑光交错。外门弟子在此切磋，试演新学的招式。"><span>演武台</span></button>
+      <button class="pin" style="--x:39%;--y:61%;--w:14%;--h:19%" data-note="外门弟子在此领月俸。今日你刚领到十块灵石，就被赵虎拦在了堂前。"><span>执事堂</span></button>
+      <button class="pin" id="road" style="--x:49%;--y:30%;--w:13%;--h:22%;--plate:45%"><span>历练</span></button>
+      <button class="pin" id="library" style="--x:61%;--y:51%;--w:13%;--h:25%;--plate:5%"><span>藏法阁</span></button>
+      <button class="pin" style="--x:92%;--y:40%;--w:12%;--h:18%" data-note="云桥尽处，白莲映水。阁下有一汪澄澈的莲池，适合静坐观云。"><span>临水阁</span></button>
+    </figure>
+  </main>
+  
+    <button hidden disabled type="button" id="appHint" aria-live="polite"></button>
+    <button hidden type="button" id="appInstall">安装到桌面</button><a id="returnTrial" href="./">‹ 原试玩</a><header>
+    <button id="profile" aria-label="清宁，查看道身">
+      <i class="face"></i>
+      <span><b>清宁</b><small>炼气一层</small></span>
+      <span class="power">战力 <strong id="power">1487</strong></span>
+    </button>
+    <div id="wealth">
+      <button id="wallet" aria-label="储物袋，灵石与仙玉">
+        <span><svg viewBox="0 0 32 32"><path fill="#66dfee" d="M3 18 11 6l13-3 6 12-9 11-13 3Z"/><path fill="#bff" d="m3 18 14-3 7-12-13 3Z"/><path fill="#3781bb" d="m8 29 9-14h13l-9 11Z"/><path d="m3 18 14-3 7-12m-16 26 9-14h13"/></svg>0</span>
+        <span><svg viewBox="0 0 32 32"><path fill="#42bf98" fill-rule="evenodd" d="M16 3a13 13 0 1 0 .1 0M16 12a4 4 0 1 0 .1 0Z"/><path d="M6 16A10 10 0 0 1 16 6M17 26a10 10 0 0 0 9-10"/><path fill="#ffc064" d="m16 0 4 5-4 5-4-5Z"/></svg>0</span>
+      </button>
+      <div class="location">清玄宗 <em>外门</em></div>
+    </div>
+  </header>
+    <button class="round" id="eye" aria-label="隐藏地名与控件" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><g class="hide"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></g><path class="reveal" d="M2 4h20v16H2zM6 8h12M6 12h6M6 16h10"/></svg>
+    </button>
+  <aside>
+    <button id="prev" class="step" aria-label="向左看"><svg viewBox="0 0 24 24"><path d="M16 4L8 12l8 8"/></svg></button>
+    <button id="next" class="step" aria-label="向右看"><svg viewBox="0 0 24 24"><path d="M16 4L8 12l8 8"/></svg></button>
+  </aside>
+  <footer>
+    <div class="strip">
+      <button id="task"><em>主线</em><span id="goal">前往藏法阁</span><svg viewBox="0 0 24 24"><path d="M7 4l8 8-8 8"/></svg></button>
+    <div id="map" tabindex="0" role="slider" aria-label="全景位置" aria-valuemin="0" aria-valuemax="100">
+      <img src="panorama.webp" alt="" draggable="false"><div id="lens"></div>
+    </div>
+    </div>
+    <nav aria-label="常驻导航">
+      <button id="cultivate">
+        <svg viewBox="0 0 60 52"><path d="M6 42q24 11 48 0Q30 58 6 42Zm1-7q3-13 12-17m34 17q-3-13-12-17"/>
+          <g fill="url(#gold)" stroke="none"><path d="M25 14c-3-12 13-12 10 0l-2 5q-3 5-6 0Zm1 5q-9 1-10 7l-5 7-6-1q2 7 10 5l6-6v5q9-6 18 0v-6l6 7q8 1 10-5l-6 1-5-7q-1-6-10-7l-4 6Zm-3 17Q11 35 12 41q18 6 36 0 1-7-11-5-7-4-14 0Z"/></g><path d="M15 20C11 0 49 0 45 20M30 4V1"/></svg>
+        道身
+      </button>
+      <button id="arts">
+        <svg viewBox="0 0 60 52"><g transform="rotate(-15 30 26)"><path fill="#486574" d="M12 10h36v31H12z"/><path stroke-width="2.5" d="M10 6v39m40-39v39M16 11v29m28-29v29M21 11v29m18-29v29M26 11v29m8-29v29"/><path fill="url(#gold)" d="M8 15h44v3H8zm0 17h44v3H8z"/><path d="m16 43-3 5M8 6h5m34 0h5M8 45h5m34 0h5"/></g></svg>
+        神通
+      </button>
+      <button id="shortcut" aria-label="山门，回到中央" aria-current="page">
+        <svg viewBox="0 0 60 52"><path fill="url(#gold)" d="M30 3Q19 16 8 11q3 8 22 8t22-8Q41 16 30 3ZM4 24q11 3 20-5h12q9 8 20 5-6 7-26 6T4 24Z"/>
+        <path stroke-width="2.6" d="M30 2v5M18 18v5m24-5v5M13 29v14m7-13v13m20-13v13m7-14v14M9 44h42M6 48h48M23 44V34h14v10M30 20v4"/></svg>
+        山门
+      </button>
+      <button id="journey">
+        <svg viewBox="0 0 60 52"><path fill="#405968" d="M10 14h39v30H10z"/><path fill="url(#gold)" d="m12 37 11-15 5 7 6-11 13 18-13-9-7 8-6-4Z"/><path d="M7 10h46v5H7zm0 31h46v5H7zM30 3 17 10m26 0L30 3M14 38h20m9 0h3"/><circle cx="18" cy="20" r="2" fill="#fff4bf"/></svg>
+        历练
+      </button>
+      <svg class="mist" viewBox="0 0 60 52" aria-hidden="true"><path d="M66 18q-3-9-18-5c-9-15-29-5-24 4 4 7 15 2 10-3M63 25H19c-16 0-14 14-6 14s8-8 2-7M29 31h36m-40 5h22q7 0 7 6t-10 1M5 17h12m20 25H23"/></svg>
+    </nav>
+    <output id="gain" aria-live="polite"></output>
+  </footer>
+  <dialog id="detail" aria-labelledby="place">
+    <button id="back" aria-label="返回山门">×</button>
+    <div id="sheet"></div>
+  </dialog>
+  <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffada"/><stop offset="1" stop-color="#efb561"/></linearGradient></defs>
+  </svg>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const world = $('world'), scene = $('scene'), map = $('map'), dialog = $('detail');
+const instant = matchMedia('(prefers-reduced-motion: reduce)');
+const home = 773 / 1536;
+let center = home, drag, ignoreClick = false;
+function sync() {
+  const x = world.scrollLeft, w = world.clientWidth, total = world.scrollWidth;
+  center = (x + w/2) / total;
+  $('lens').style.width = w / total * 100 + '%';
+  $('lens').style.left = x / total * 100 + '%';
+  $('prev').disabled = x < 2;
+  $('next').disabled = x+w >= total-2;
+  map.setAttribute('aria-valuenow', Math.round(100*x / Math.max(1,total-w)));
+}
+function seek(ratio, smooth=true) {
+  world.scrollTo({left:ratio*world.scrollWidth - world.clientWidth/2,
+    behavior:smooth && !instant.matches ? 'smooth' : 'instant'});
+}
+function step(dir) {
+  seek(center + dir * .8 * world.clientWidth / world.scrollWidth);
+}
+world.onscroll = sync;
+new ResizeObserver(() => { seek(center,false); sync() }).observe(world);
+seek(home,false); sync();
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('shortcut').onclick = () => { seek(home) };
+$('eye').onclick = () => {
+  const hidden = $('window').classList.toggle('clean');
+  $('eye').setAttribute('aria-pressed',hidden);
+  $('eye').setAttribute('aria-label',hidden?'显示地名与控件':'隐藏地名与控件');
+};
+document.onkeydown = e => {
+  if (dialog.open) return;
+  if (e.key === 'Home') seek(home);
+  else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'Escape') $('eye').click();
+  else return;
+  e.preventDefault();
+};
+function locate(e) {
+  const rect = map.getBoundingClientRect();
+  seek((e.clientX - rect.left) / rect.width,false);
+}
+map.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  map.setPointerCapture(e.pointerId); locate(e);
+};
+map.onpointermove = e => { if (map.hasPointerCapture(e.pointerId)) locate(e) };
+world.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  ignoreClick = false;
+  drag = { id:e.pointerId, x:e.clientX, y:e.clientY, start:world.scrollLeft };
+  e.target.setPointerCapture(e.pointerId);
+};
+world.onpointermove = e => {
+  if (drag?.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x;
+  if (Math.hypot(dx,e.clientY-drag.y) > 6) ignoreClick = true;
+  if (e.pointerType === 'mouse' && ignoreClick) world.scrollLeft = drag.start-dx;
+};
+world.onpointerup = () => { drag = null };
+world.onpointercancel = () => { drag = null; ignoreClick = true };
+world.onclick = e => {
+  if (ignoreClick && e.detail) return;
+  const pin = e.target.closest('.pin');
+  if (!pin) return;
+  if (pin.id==='library') return archive();
+  if (pin.id==='road') return path();
+  panel(pin.textContent, '<p>'+pin.dataset.note+'</p>', '继续游览');
+};
+dialog.onclick = e => {
+  if (e.target !== dialog) return;
+  const box = dialog.getBoundingClientRect();
+  if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close();
+};
+// 这是独立的首败后界面样例，不读写正式角色、抽卡计数或存档。
+const initial = ['扫剑诀','惊雷指','走电术','刺剑术','火弹术','赤焰指'];
+const featured = [['四象剑阵',4],['青霄引雷诀',3],['剑气化虹',3]];
+// 单卡权重尚未定稿，七个展示位固定，不能用作正式卡池。
+const sample = [['凝霜诀',1],['御剑术',2],['流火术',2],['冰锥术',1],['开山拳',1],['飞星剑',3],['赤砂指',1]];
+const stages = {
+  defeated: ['前往藏法阁', 'library'],
+  learned: ['布下六式', 'library'],
+  ready: ['夺回月俸', 'road']
+};
+let phase = 'defeated';
+function refresh() {
+  const [goal,target] = stages[phase];
+  $('goal').textContent = goal;
+  $('power').textContent = phase === 'ready' ? '1665' : '1487';
+  document.querySelectorAll('.pin').forEach(pin=>pin.classList.toggle('active',pin.id===target));
+}
+function show(body, style='') {
+  dialog.className = style;
+  $('sheet').innerHTML = body;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  $('back').focus({preventScroll:true});
+}
+function panel(title,body,button='返回山门',action='close') {
+  show(`<small>清玄宗 · 外门</small><h2 id="place">${title}</h2>${body}
+    <button data-act="${action}" class="${action==='close'?'':'primary'}">${button}</button>`);
+}
+function character() {
+  panel('清宁', `<i class="face figure"></i><p>炼气一层　战力 ${$('power').textContent}</p>
+    <div class="stats"><span>气血 1750</span><span>法力 1400</span><span>攻击 1000</span><span>防御 1000</span><span>聚气 1000</span><span>灵气 0 / 50</span></div>
+    <p>通关主线前三关，攒满灵气后回到道身突破。</p>`);
+}
+function spells() {
+  const names = initial.slice();
+  if (phase==='ready') [names[0],names[2],names[3]] = featured.map(c=>c[0]);
+  panel('神通 · 六式', `<p>当前出招顺序</p><div class="stats">${names.map((s,i)=>`<span>${i+1}　${s}</span>`).join('')}</div>`,
+    phase==='ready'?'查看十连所得':'前往藏法阁','archive');
+}
+function path() {
+  const ready = phase==='ready';
+  const advice = {defeated:'先去藏法阁免费寻法十次。', learned:'先将三门新招装入六式。', ready:'六式已备，下一战对手是赵虎的跟班。'};
+  panel('历练 · 夺回月俸', `<ol class="route">
+    <li>1-1<span>听松阶</span>跟班甲</li><li>1-2<span>云桥</span>跟班乙</li>
+    <li>1-3<span>执事堂前</span>赵虎</li></ol><p>${advice[phase]}</p>`,
+    ready?'返回山门':stages[phase][0],ready?'close':'archive');
+}
+function card([name,tier],i,major) {
+  const rank = ['','下品','中品','上品','神通'][tier];
+  return `<div class="card t${tier}" style="--delay:${i*50}ms">${major?'<i></i>':''}<b>${name}</b><small>${rank} · 一星</small></div>`;
+}
+function archive() {
+  if (phase==='defeated') {
+    show(`<h2 class="headline" id="place">藏法阁</h2>
+      <div><p>必得神通「四象剑阵」<br>另得青霄引雷诀、剑气化虹</p>
+      <button class="primary" data-act="draw">免费十连</button><p>弟子令验印 · 不消耗仙玉</p></div>`,'archive');
+    return;
+  }
+  const ready = phase==='ready';
+  show(`<h2 id="place" class="headline">寻法所得</h2>
+    <div id="results"><div class="cards">${featured.map((c,i)=>card(c,i,true)).join('')}</div>
+    <div class="cards minor">${sample.map((c,i)=>card(c,i+3,false)).join('')}</div></div>
+    <p>${ready?'已布阵 · 三门新招已就位':'替换第一、三、四式，保留招位等级'}</p>
+    <button class="primary" data-act="${ready?'close':'equip'}">${ready?'返回山门':'一键布阵'}</button>`,'archive reveal');
+}
+function task() {
+  seek(home,false);
+  if (phase==='ready') path(); else archive();
+}
+$('task').onclick = task;
+$('journey').onclick = path;
+$('arts').onclick = spells;
+$('profile').onclick = $('cultivate').onclick = character;
+$('wallet').onclick = () => panel('储物袋','<p>弟子令牌</p><div class="stats"><span>灵石 0</span><span>仙玉 0</span></div><p>十块灵石被赵虎夺走了。<br>通关主线 1-3 后可取回月俸。</p>');
+$('back').onclick = () => dialog.close();
+$('sheet').onclick = e => {
+  const action = e.target.closest('button')?.dataset.act;
+  if (action==='close') dialog.close();
+  if (action==='archive') archive();
+  if (action==='draw' && phase==='defeated') {
+    phase='learned';
+    refresh();
+    archive();
+  }
+  if (action==='equip' && phase==='learned') {
+    phase='ready';
+    refresh();
+    dialog.close();
+    seek(home,false);
+    $('gain').textContent='战力 +178';
+    setTimeout(()=>$('gain').textContent='',2200);
+  }
+};
+refresh();
+
+</script>
+<script>(() => {
+  const release = "e52b641b35cea258";
+  const app = document.getElementById("game");
+  const hint = document.getElementById("appHint");
+  const install = document.getElementById("appInstall");
+  let prompted;
+  function message(text, action) {
+    hint.textContent = text;
+    hint.onclick = action || null;
+    hint.disabled = !action;
+    hint.hidden = false;
+  }
+  window.addEventListener("beforeinstallprompt", e => {
+    if (matchMedia("(display-mode: standalone)").matches) return;
+    e.preventDefault();
+    prompted = e;
+    install.hidden = false;
+  });
+  install.onclick = async () => {
+    if (!prompted) return;
+    const request = prompted;
+    install.hidden = true;
+    prompted = null;
+    await request.prompt();
+  };
+  window.addEventListener("appinstalled", () => { install.hidden = true; });
+
+  if (!("serviceWorker" in navigator)) {
+    message("请在 Chrome 打开以启用离线试玩");
+    return;
+  }
+  const sw = navigator.serviceWorker;
+  const workerURL = new URL("sw.js", document.baseURI).href;
+  let announced = false;
+  function checkVersion() {
+    if (sw.controller?.scriptURL === workerURL) sw.controller.postMessage("version");
+  }
+  sw.addEventListener("message", e => {
+    if (e.source?.scriptURL !== workerURL || e.data?.game !== "dadao") return;
+    if (e.data.release !== release) {
+      announced = true;
+      message("新版已就绪 · 点此更新", () => {
+        if (!app?.classList.contains("battle")) location.reload();
+      });
+    } else if (!announced) {
+      announced = true;
+      message("已可离线试玩");
+      setTimeout(() => { if (hint.disabled) hint.hidden = true; }, 3500);
+    }
+  });
+  sw.addEventListener("controllerchange", checkVersion);
+  sw.register("./sw.js", {scope:"./", updateViaCache:"none"}).then(reg => {
+    checkVersion();
+    const update = () => {
+      if (navigator.onLine && !reg.installing) reg.update().catch(() => {});
+    };
+    window.addEventListener("online", update);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) update();
+    });
+    update();
+  }).catch(() => message("本次仅可联网试玩"));
+})();
+</script></body>
+</html>
