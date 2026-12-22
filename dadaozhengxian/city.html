@@ -362,6 +362,8 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #arena .controls button { min-width:0 }
 #sheet .deck .seal { min-width:0 }
 @media(max-width:365px) {
+  .status b { font-size:4.3vw }
+  .status>div:first-child { gap:4px }
   .seal b { font-size:min(4.65vw,2.5dvh) }
   #sheet .best { left:4% }
 }
@@ -370,6 +372,25 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   #arena .gauge strong { font-size:11px }
   #arena .gauge { font-size:10px }
   .heads { padding-top:4px }
+}
+
+/* Keep the complete widescreen shot between the status and the deck. */
+#arena:has(video)::before {
+  content:""; position:absolute; z-index:-2; inset:0; background:#081b30a8;
+  backdrop-filter:blur(7px); opacity:var(--shot,0); pointer-events:none;
+}
+#arena video {
+  position:absolute; top:48%; left:0; transform:translateY(-50%); width:100%; height:auto;
+  max-height:36%; aspect-ratio:848 / 480; object-fit:contain; background:#07192b; z-index:-1;
+  opacity:var(--shot,0); pointer-events:none; border-block:1px solid #f1d59b;
+  box-shadow:0 0 24px #061727aa,0 0 4px #f5e2bb8c;
+}
+#sheet #skipIntro {
+  position:absolute; z-index:1; right:3%; top:67%; font-size:17px; min-height:38px;
+  padding:4px 13px; background:#0b283dbd; border-radius:3px; border:1px solid #ead595;
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #sheet #skipIntro { bottom:3%; right:40% }
 }
 #returnTrial, #appHint, #appInstall {
   position:absolute; z-index:3; top:calc(var(--edge) + 77px);
@@ -652,7 +673,7 @@ function play(i){
   show(`<div id="arena"><div class="heads">${side}</div>
     <div class="caption"><h2 id="place">${encounters[i][0]}</h2><span id="round">剑光入场</span></div>
     <div id="actor0" class="cultivator heroArt"></div><div id="actor1" class="cultivator disciple d${i}"></div>
-    <canvas id="vfx"></canvas><div id="cast" aria-live="polite"></div>
+    <button id="skipIntro">跳过入场</button><canvas id="vfx"></canvas><div id="cast" aria-live="polite"></div>
     <div class="tray"><div class="deck">${skills[0].map((s,j)=>art(j,s)).join('')}</div>
     <div class="controls"><button id="pause">暂停</button><button id="rate">${speed}倍</button>
     <button id="audio">${sound?'有声':'静音'}</button><button id="report" aria-expanded="false">战报</button>
@@ -669,7 +690,35 @@ function play(i){
     gauge(j,0,hp[j],max[j]);gauge(j,1,mana[j],mana[j]);gauge(j,2,0,1);
   }
   let paused=false, reading=false, stopped=false, frame, prev, clock=0, elapsed=0, index=-1, applied=0, started=false;
+  const wide=matchMedia('(max-height:500px) and (orientation:landscape)');
   const reduced=instant.matches, intro=reduced?180:i<cleared?900:2800;
+  // Keep this separate from the combat clock. The public video has no HUD or fighters.
+  let movie, stall=0, lastTime=0;
+  function removeMovie(){
+    if(!movie) return;
+    const old=movie;
+    movie=null;
+    old.pause();
+    old.removeAttribute('src');
+    old.load();
+    old.remove();
+  }
+  function startMovie(){
+    if(!movie || paused || reading) return;
+    movie.playbackRate=speed;
+    movie.muted=!sound;
+    movie.play().catch(err=>{
+      if(err.name!=='AbortError') removeMovie();
+    });
+  }
+  if(!reduced && i===cleared && !wide.matches){
+    movie=document.createElement('video');
+    movie.playsInline=true;
+    movie.setAttribute('aria-hidden','true');
+    movie.src='arrival.webm';
+    arena.prepend(movie);
+    startMovie();
+  }
   function enableSound(){
     if(!sound||!window.AudioContext) return;
     audio??=new AudioContext();
@@ -677,19 +726,31 @@ function play(i){
   }
   enableSound();
   function freeze(){
-    arena.classList.toggle('frozen',paused||reading);
+    if(movie){
+      if(paused||reading) movie.pause(); else startMovie();
+    }
     prev=null;
   }
   $('pause').onclick=()=>{paused=!paused; $('pause').textContent=paused?'继续':'暂停'; freeze();};
-  $('rate').onclick=()=>{speed=3-speed;$('rate').textContent=speed+'倍';};
-  $('audio').onclick=()=>{sound=!sound;$('audio').textContent=sound?'有声':'静音'; enableSound();};
+  $('rate').onclick=()=>{speed=3-speed;if(movie) movie.playbackRate=speed;$('rate').textContent=speed+'倍';};
+  $('audio').onclick=()=>{sound=!sound;if(movie) movie.muted=!sound;$('audio').textContent=sound?'有声':'静音'; enableSound();};
   bindReport(record,open=>{reading=open;freeze();});
-  leaveDuel=()=>{stopped=true;cancelAnimationFrame(frame);leaveDuel=()=>{};};
+  leaveDuel=()=>{stopped=true;removeMovie();cancelAnimationFrame(frame);leaveDuel=()=>{};};
   function finish(){
     if(!stopped) victory(i,record);
   }
   $('finish').onclick=finish;
+  $('skipIntro').onclick=()=>{if(index<0 && !reading) advance();};
   function advance(){
+    if(index<0) {
+      removeMovie();
+      $('skipIntro').hidden=true;
+      actors.forEach(el=>{
+        el.style.opacity=1;
+        el.style.translate='';
+        el.style.top=wide.matches?'72%':'54.8%';
+      });
+    }
     index++;elapsed=0;applied=0;started=false;
     if(index===turns.length) return finish();
     $('round').textContent='第 '+turns[index].round+' 回合';
@@ -708,16 +769,35 @@ function play(i){
       canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     }
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-    const landscape=matchMedia("(max-height:500px) and (orientation:landscape)").matches;
+    const landscape=wide.matches;
+    let fraction=elapsed/intro;
+    if(movie){
+      // Switch immediately on failure or orientation change, including an offline cache miss.
+      const at=movie.currentTime;
+      stall=at===lastTime?stall+dt/speed:0;
+      lastTime=at;
+      if(landscape||movie.error||stall>850){
+        removeMovie();
+        elapsed=0;
+        fraction=0;
+      } else {
+        fraction=movie.ended?1:at/(movie.duration||3);
+        arena.style.setProperty('--shot',Math.max(0,Math.min(1,fraction/.07,(1-fraction)/.24)));
+      }
+    }
     const points=[.225,.775].map((x,j)=>[w*x*(landscape?.64:1),h*(landscape?.72:.548)+(reduced?0:3*Math.sin(clock/590+j*2))]);
     actors.forEach((el,j)=>{
-      el.style.top=points[j][1]+'px';
-      el.style.opacity=index<0?Math.max(0,(elapsed/intro-.68)/.25):1;
+      // The two wisps gather at 32% and 68% of the shot, then disperse.
+      const emerge=movie?Math.min(1,Math.max(0,(fraction-.71)/.27)):1;
+      const blend=1-emerge*emerge*(3-2*emerge);
+      el.style.top=(points[j][1]*(1-blend)+h*.5*blend)+'px';
+      el.style.translate=blend?((j?-.113:.122)*w*blend)+'px':'';
+      el.style.opacity=index>=0?1:movie?emerge:Math.max(0,(fraction-.68)/.21);
     });
     const field=landscape?w*.64:w;
     if(index<0){
-      if(!reduced) arrival(ctx,points,elapsed/intro,field,h);
-      if(elapsed>=intro) advance();
+      if(!movie&&!reduced) arrival(ctx,points,fraction,field,h);
+      if(fraction>=1) advance();
       return;
     }
     const t=turns[index], src=t.side, dst=1-src;
@@ -1066,7 +1146,7 @@ refresh();
 
 </script>
 <script>(() => {
-  const release = "acfca37760effbc6";
+  const release = "749ee14ecb8b96d9";
   const app = document.getElementById("game");
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
