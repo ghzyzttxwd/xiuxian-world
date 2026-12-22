@@ -72,7 +72,7 @@ header { top:var(--edge); align-items:flex-start; text-shadow:0 2px 4px #0d2034 
 strong { font:700 19px/1 Georgia,serif; font-variant-numeric:tabular-nums; color:#ffda77; letter-spacing:.035em }
 #wealth { display:grid; justify-items:end }
 #wallet { height:42px; display:flex; gap:10px; align-items:center; margin:-4px 0 1px }
-#wallet span { display:flex; align-items:center; border:1px solid #efce918f; background:#081d34d6; border-radius:22px; gap:6px; color:#fff7d9; font:bold 16px Georgia,serif; padding-right:15px }
+#wallet > span { display:flex; align-items:center; border:1px solid #efce918f; background:#081d34d6; border-radius:22px; gap:6px; color:#fff7d9; font:bold 16px Georgia,serif; padding-right:15px }
 #wallet svg { margin:-1px; width:25px; height:25px; color:#ffefb7; stroke-width:1.2 }
 .location { font:23px/1.2 var(--brush); text-shadow:1px 1px 3px #172d43,0 0 6px #172d43 }
 em { display:inline-block; font:16px/1.2 var(--brush); padding:2px 4px; color:#fff4d6; background:linear-gradient(145deg,#c45c38,#90291f); border:1px solid #f5cb8a; border-radius:4px; text-shadow:none }
@@ -106,10 +106,6 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 .stats span { padding:8px 1px; border-block:1px solid #f5d5954d; background:#0b2c439c }
 #sheet .figure { height:115px; width:115px; margin:10px auto; display:block }
 #sheet .figure.face { background-size:320%,auto }
-#sheet .route { text-align:left; display:grid; gap:14px; padding:8px; margin:10px 0 20px }
-.route li { list-style:none; padding:10px; border-left:2px solid #e0c88e; background:#071a2a75 }
-.route li:first-child { color:#ffdc91; border-color:#ffdb82 }
-.route li span { font:21px var(--brush); margin-inline:10px }
 #detail.archive { width:min(100vw,640px); height:100dvh; max-height:100dvh; border:none; border-radius:0; background:linear-gradient(0deg,#071324fa 0%,#081629c9 17%,transparent 39% 76%,#061529b8),url('archive.webp') center/cover }
 .archive #sheet { min-height:100%; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:calc(7dvh + env(safe-area-inset-top)) 12px calc(6dvh + env(safe-area-inset-bottom)); text-shadow:0 2px 4px #041020 }
 #sheet .headline { font-size:44px; color:#ffffee; text-shadow:0 1px 4px #332314,0 0 12px #201203 }
@@ -146,7 +142,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 }
 @media (max-width:355px) {
  #wallet { gap:5px }
- #wallet span { padding-right:8px; gap:4px }
+ #wallet > span { padding-right:8px; gap:4px }
  #profile { padding-right:0 }
  .strip { gap:5px }
  #task { gap:4px; padding-inline:4px }
@@ -178,6 +174,84 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  .archive #sheet .headline { font-size:28px }
  #sheet .primary { min-height:40px }
 }
+
+/* The terrain scrolls independently of the encounter controls. */
+#detail.campaign {
+  width:min(100vw,520px); height:100dvh; max-height:100dvh; border:0;
+  border-radius:0; background:#102e40; overflow:hidden;
+}
+.campaign #sheet { display:flex; flex-direction:column; height:100%; padding:0 }
+.range { position:relative; padding:var(--edge) 0 6px; background:linear-gradient(#102836,#1e4554); border-bottom:1px solid #d5b36c }
+#sheet .range h2 { font-size:26px; margin:0; color:#fff1c7 }
+#sheet .range button { position:absolute; top:var(--edge); left:4px; padding:0 10px; border:none; font-size:18px }
+#climb { overflow:auto; flex:auto; scrollbar-width:none; overscroll-behavior:contain; touch-action:pan-y }
+#mountains {
+  position:relative; width:100%; aspect-ratio:426/922; min-height:max(100%,755px);
+  background:url('seasons.webp') var(--scene) center/400% 100% no-repeat;
+}
+#mountains svg { position:absolute; inset:0; width:100%; height:100%; stroke:#51391488; stroke-width:.8 }
+#mountains .thread { stroke:#fff0ae; stroke-width:.45; stroke-linecap:round; stroke-dasharray:2.5 1.45 }
+#sheet .point { position:absolute; padding:0; transform:translate(-50%,-50%); border:none; width:85px }
+.point span {
+  display:inline-block; min-width:60px; padding:3px 10px; background:#152c39ed; color:#fff4d6;
+  border:1px solid #eed39b; box-shadow:0 1px 6px #10202d,inset 0 0 0 2px #11262d;
+  border-radius:16px 4px; font:600 16px/1.3 Georgia,serif;
+}
+.point.won span { background:#952d20 }
+.point[aria-pressed=true] span { background:#ffdf8a; color:#492312; box-shadow:0 0 16px #fff6a0,inset 0 0 0 2px #b77c24 }
+.point[aria-pressed=true]::before { content:"◆"; position:absolute; top:-14px; left:0; right:0; font-size:17px; color:#fff4a6; text-shadow:0 1px 4px #683c08 }
+#camp {
+  position:relative; border-top:2px solid #e7c58a; padding:0 16px max(12px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at center top,#285362,#0d283d 80%); box-shadow:0 -8px 28px #18232d88;
+}
+.route { display:flex; list-style:none; margin:0 0 9px; padding:0; border-bottom:1px solid #98b6b65e }
+.route li { flex:1 }
+#sheet .route button { width:100%; padding:0; border:none; color:#cedee1; font:600 17px Georgia,serif }
+#sheet .route [aria-pressed=true] { color:#ffdf92; box-shadow:inset 0 -2px #ffdc94; background:linear-gradient(transparent,#c8974429) }
+.talk { display:flex; gap:12px; text-align:left; align-items:center; margin:13px 0 0 }
+.talk b,.future b,.pair b,.best b { display:block; font:24px/1.3 var(--brush) }
+.rival { display:block; width:70px; aspect-ratio:1; border:2px solid #f9d992; border-radius:50%; background:url('rivals.webp') 0 50%/300% auto; box-shadow:0 0 0 2px #322215,0 0 0 3px #c7a059 }
+.r1 { background-position:50% 50% }
+.r2 { background-position:100% 50%; box-shadow:0 0 0 3px #ae5129,0 0 18px #f5983fbd }
+.speech { position:relative; color:#2b3431; font:clamp(17px,4.9vw,21px)/1.35 var(--brush); background:linear-gradient(105deg,#fef2cc,#e7d7b5); border-radius:4px; padding:9px 6px; margin:6px 0 13px }
+.speech::after { content:""; position:absolute; bottom:-8px; left:28px; border:9px solid transparent; border-top-color:#fcf0cc; border-bottom:0 }
+.commands,.pair,.best { display:flex; align-items:center; justify-content:space-around; gap:6px }
+.commands { margin-top:10px; color:#c7ebe7 }
+#camp .primary { min-width:140px; padding:6px 12px }
+.future { padding:9px 0; min-height:180px }
+.future p { margin:8px 0 }
+#detail.duel { background:linear-gradient(#071d34c7,#072030b8,#061827f2),url("panorama.webp") 51% 65%/cover }
+.pair,.best { margin:26px 0 20px }
+.pair i,.best .face { display:block; height:clamp(80px,12dvh,118px); width:auto; margin:0 auto 10px }
+.pair i { transition:transform .25s }
+.pair .casting i { transform:translateY(-5px); box-shadow:0 0 17px #ffe692 }
+.pair meter,.pair span { display:block; width:100%; font:14px/1.6 Georgia,serif }
+#cast { min-height:60px; color:#ffdf9b; font:22px/1.4 var(--brush) }
+.duel #sheet button:not(.primary) { border:none; font-size:19px }
+#sheet .best .face { margin:0 }
+.best>div { background:#291f14af; padding:12px; border:1px solid #ffdf9b }
+.best b { color:#ffe7a6; margin:6px 0 }
+.victory #sheet h2 { font-size:56px; text-shadow:0 0 14px #ec941f }
+#log { font-size:14px; line-height:1.8; color:#ffe6ba }
+@media(max-height:640px) {
+  .range { padding-block:6px }
+  #camp { padding-inline:12px }
+  .future { min-height:150px }
+  .talk .rival { width:51px }
+  .talk { margin-top:6px }
+  .talk b { font-size:20px }
+  .speech { padding:6px; margin-bottom:8px }
+  .commands { margin-top:6px }
+  #sheet .route button { min-height:40px }
+  #camp .primary { min-height:42px }
+}
+@media(max-height:490px) and (orientation:landscape) {
+  #detail.campaign { width:min(100vw,900px) }
+  .campaign #sheet { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto minmax(0,1fr) }
+  .range { grid-column:1/3 }
+  #camp { overflow:auto }
+}
+@media(prefers-reduced-motion:reduce) { .pair i { transition:none } }
 #returnTrial, #appHint, #appInstall {
   position:absolute; z-index:3; top:calc(var(--edge) + 77px);
   padding:8px 10px; border:1px solid #eed08f; border-radius:5px;
@@ -219,7 +293,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
     </button>
     <div id="wealth">
       <button id="wallet" aria-label="储物袋，灵石与仙玉">
-        <span><svg viewBox="0 0 32 32"><path fill="#66dfee" d="M3 18 11 6l13-3 6 12-9 11-13 3Z"/><path fill="#bff" d="m3 18 14-3 7-12-13 3Z"/><path fill="#3781bb" d="m8 29 9-14h13l-9 11Z"/><path d="m3 18 14-3 7-12m-16 26 9-14h13"/></svg>0</span>
+        <span><svg viewBox="0 0 32 32"><path fill="#66dfee" d="M3 18 11 6l13-3 6 12-9 11-13 3Z"/><path fill="#bff" d="m3 18 14-3 7-12-13 3Z"/><path fill="#3781bb" d="m8 29 9-14h13l-9 11Z"/><path d="m3 18 14-3 7-12m-16 26 9-14h13"/></svg><span id="stones">0</span></span>
         <span><svg viewBox="0 0 32 32"><path fill="#42bf98" fill-rule="evenodd" d="M16 3a13 13 0 1 0 .1 0M16 12a4 4 0 1 0 .1 0Z"/><path d="M6 16A10 10 0 0 1 16 6M17 26a10 10 0 0 0 9-10"/><path fill="#ffc064" d="m16 0 4 5-4 5-4-5Z"/></svg>0</span>
       </button>
       <div class="location">清玄宗 <em>外门</em></div>
@@ -270,6 +344,155 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
     <defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffada"/><stop offset="1" stop-color="#efb561"/></linearGradient></defs>
   </svg>
 </div>
+<script>// Generated by TestQingxuanOpening.
+const opening = {"scenes":[[{"round":1,"side":1,"slot":1,"hp":[1379,1750]},{"round":1,"side":0,"slot":1,"hp":[1379,654]},{"round":2,"side":1,"slot":2,"hp":[1036,654]},{"round":2,"side":0,"slot":2,"hp":[1036,311]},{"round":3,"side":1,"slot":3,"hp":[665,311]},{"round":3,"side":0,"slot":3,"hp":[665,0]}],[{"round":1,"side":1,"slot":1,"hp":[1193,1750]},{"round":1,"side":0,"slot":1,"hp":[1193,1018]},{"round":2,"side":1,"slot":2,"hp":[850,1018]},{"round":2,"side":0,"slot":2,"hp":[850,675]},{"round":3,"side":1,"slot":3,"hp":[479,675]},{"round":3,"side":0,"slot":3,"hp":[479,0]}],[{"round":1,"side":1,"slot":1,"hp":[1350,1855]},{"round":1,"side":0,"slot":1,"hp":[1350,1195]},{"round":2,"side":1,"slot":2,"hp":[980,1195]},{"round":2,"side":0,"slot":2,"hp":[980,988]},{"round":3,"side":1,"slot":3,"hp":[580,988]},{"round":3,"side":0,"slot":3,"hp":[580,368]},{"round":4,"side":1,"slot":4,"hp":[210,368]},{"round":4,"side":0,"slot":4,"hp":[210,0]}]],"nextPower":1755};
+</script>
+<script>// Display groups only. Neither the original trial save nor its stage IDs change.
+const landmarks = [[50,92],[31,78],[69,68],[34,61],[65,54],[25,46],[65,36],[31,27],[69,19],[57,10]];
+const seasons = ['春山','秋枫','雪夜','紫霞'];
+const encounters = [
+  ['听松阶','赵虎的跟班','想找赵师兄？先过我这一关！',15],
+  ['云桥','守桥弟子','侥幸赢了一场，就敢来闯云桥？',15],
+  ['执事堂前','赵虎','又是你？还惦记那十块灵石？',20]
+];
+let cleared = 0, advanced = false, season = 0, timer;
+const spirit = () => advanced ? 0 : encounters.slice(0,cleared).reduce((n,e)=>n+e[3],0);
+const formation = () => {
+  const names = initial.slice();
+  if (phase==='ready') [names[0],names[2],names[3]] = featured.map(c=>c[0]);
+  return names;
+};
+
+function path() {
+  const group = advanced ? 2 : 1;
+  const route = landmarks.map(([x,y],i)=>{
+    if (!i) return `M${x} ${y}`;
+    const [px,py]=landmarks[i-1];
+    return `C${px} ${(py+y)/2} ${x} ${(py+y)/2} ${x} ${y}`;
+  }).join(' ');
+  const marks = landmarks.map(([x,y],i)=>`<button class="point" data-node="${i+1}"
+    style="left:${x}%;top:${y}%" aria-label="清玄宗 1-${i+1}"><span>1-${i+1}</span></button>`).join('');
+  show(`<div class="range">
+      <button data-act="season" aria-label="切换地图景色">${seasons[season]} ›</button>
+      <h2 id="place">清玄宗 · 历练</h2><small>主线　${cleared} / 30</small></div>
+    <div id="climb"><div id="mountains" style="--scene:${season*100/3}%">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${route}"/><path d="${route}" class="thread"/>
+      </svg>${marks}</div></div>
+    <section id="camp" aria-live="polite"></section>`,'campaign');
+  selectGroup(group);
+  $('climb').scrollTop=$('climb').scrollHeight;
+}
+function selectGroup(g, slot = g===1 ? Math.min(cleared,2) : 0) {
+  document.querySelectorAll('.point').forEach((p,i)=>{
+    p.setAttribute('aria-pressed',i+1===g);
+    p.classList.toggle('won',cleared>=(i+1)*3);
+  });
+  const list = [0,1,2].map(i=>`<li><button data-group="${g}" data-slot="${i}"
+    aria-pressed="${i===slot}">${(g-1)*3+i<cleared?'✓ ':''}1-${g}-${i+1}</button></li>`).join('');
+  let content;
+  if (g===1) {
+    const [site,name,speech] = encounters[slot];
+    const replay = slot<cleared;
+    let action = 'play', label = replay?'回看斗法':slot===2?'再战赵虎':'开始斗法';
+    if (slot>cleared) { action='current';label='回到当前关'; }
+    else if (phase!=='ready') { action='archive';label=stages[phase][0]; }
+    content = `<div class="speech">${speech}</div><div class="talk"><div class="rival r${slot}"></div>
+      <div><small>${site} · 炼气${slot===2?'二':'一'}层</small><b>${name}</b></div></div>
+      <div class="commands"><span>灵气 ${spirit()} / ${advanced?150:50}</span>
+      <button class="primary" data-act="${action}" data-fight="${slot}">${label}</button></div>`;
+  } else {
+    const n=(g-1)*3+slot+1;
+    const area=n<=10?'外门':n<=20?'后山':'宗门大比';
+    content=`<div class="future"><b>${area} · 第${n}战</b>
+      <p>${n===8?'首通可得四件法器':n===10?'首通开放洞府管理':'此处仅预览路线，尚未开放斗法'}</p>
+      <button data-act="current">返回首段</button></div>`;
+  }
+  $('camp').innerHTML=`<ol class="route">${list}</ol>${content}`;
+}
+function goFirst(){
+  selectGroup(1);
+  $('climb').scrollTop=$('climb').scrollHeight;
+}
+function command(act,button){
+  if(button.dataset.node) selectGroup(+button.dataset.node);
+  if(button.dataset.group) selectGroup(+button.dataset.group,+button.dataset.slot);
+  if(act==='current') goFirst();
+  if(act==='season'){
+    season=(season+1)%seasons.length;
+    $('mountains').style.setProperty('--scene',season*100/3+'%');
+    button.textContent=seasons[season]+' ›';
+  }
+  if(act==='play') play(+button.dataset.fight);
+  if(act==='path') {
+    path();
+    if(button.dataset.returnTo) goFirst();
+  }
+  if(act==='cultivate') character();
+  if(act==='advance' && cleared===3 && !advanced){
+    const before=Number($('power').textContent);
+    advanced=true;
+    refresh();
+    dialog.close();
+    gain(opening.nextPower-before);
+  }
+}
+function play(i){
+  if(phase!=='ready'||i>cleared||!opening.scenes[i]) return;
+  const [site,name,,reward]=encounters[i];
+  const max=[1750,i===2?1855:1750], names=['清宁',name], skills=[formation(),initial];
+  const turns=opening.scenes[i], damage=Array(6).fill(0);
+  const log=turns.map((t,j)=>{
+    const target=1-t.side;
+    const loss=(j?turns[j-1].hp:max)[target]-t.hp[target];
+    if(!t.side) damage[t.slot-1]+=loss;
+    return `${names[t.side]} · ${skills[t.side][t.slot-1]}　−${loss}`;
+  });
+  const fighters=names.map((n,j)=>`<div><i class="${j?'rival r'+i:'face'}"></i>
+    <b>${n}</b><meter min="0" max="${max[j]}" value="${max[j]}"></meter><span>${max[j]}</span></div>`).join('');
+  show(`<small>清玄宗　1-1-${i+1}</small><h2 id="place">${site}</h2>
+    <div class="pair">${fighters}</div><p id="cast" aria-live="polite">双方入场</p>
+    <button id="finish">跳过演出</button>`,'duel');
+  let index=0;
+  function step(){
+    if(index===turns.length) return finish();
+    const t=turns[index];
+    $('cast').innerHTML=`第 ${t.round} 回合<br>${log[index]}`;
+    document.querySelectorAll('.pair meter').forEach((m,j)=>{
+      m.value=t.hp[j];
+      m.nextElementSibling.textContent=t.hp[j]+' / '+max[j];
+      m.parentElement.classList.toggle('casting',t.side===j);
+    });
+    index++;
+    timer=setTimeout(step,900);
+  }
+  function finish(){
+    clearTimeout(timer);
+    if(!dialog.open||!$('finish')) return;
+    const first=cleared===i;
+    if(first){ cleared++; refresh(); }
+    const top=damage.indexOf(Math.max(...damage));
+    const proceed=first && cleared===3 && !advanced;
+    show(`<small>清玄宗 · ${site}　1-1-${i+1}</small><h2 id="place">胜利</h2>
+      <div class="best"><div><small>伤害最高</small><b>${skills[0][top]}</b>
+      ${damage[top]}　${(damage[top]/max[1]*100).toFixed(1)}%</div><i class="face"></i></div>
+      <p>制胜一击 · ${skills[0][turns.at(-1).slot-1]}</p>
+      <p>${first?'灵气 +'+reward+(i===2?'　追回灵石 ×10':''):'回看 · 首通奖励已领取'}<br>
+      灵气 ${spirit()} / ${advanced?150:50}</p>
+      <button class="primary" data-return-to="1" data-act="${proceed?'cultivate':'path'}">${proceed?'前往道身':first?'下一关':'返回地图'}</button>
+      <div><button data-act="play" data-fight="${i}">回看</button>
+      <button id="report" aria-expanded="false">战报</button></div>
+      <div id="log" hidden>${log.join('<br>')}</div>`,'duel victory');
+    $('report').onclick=()=>{
+      $('log').hidden=!$('log').hidden;
+      $('report').setAttribute('aria-expanded',!$('log').hidden);
+      if(!$('log').hidden) $('log').scrollIntoView({block:'nearest'});
+    };
+  }
+  $('finish').onclick=finish;
+  timer=setTimeout(step,500);
+}
+</script>
 <script>
 const $ = id => document.getElementById(id);
 const world = $('world'), scene = $('scene'), map = $('map'), dialog = $('detail');
@@ -361,11 +584,14 @@ const stages = {
 let phase = 'defeated';
 function refresh() {
   const [goal,target] = stages[phase];
-  $('goal').textContent = goal;
-  $('power').textContent = phase === 'ready' ? '1665' : '1487';
-  document.querySelectorAll('.pin').forEach(pin=>pin.classList.toggle('active',pin.id===target));
+  $('goal').textContent = advanced?'继续历练':cleared===3?'道身突破':goal;
+  $('power').textContent = advanced ? opening.nextPower : phase === 'ready' ? '1665' : '1487';
+  $('stones').textContent = cleared===3 ? 10 : 0;
+  document.querySelector('#profile small').textContent = advanced?'炼气二层':'炼气一层';
+  document.querySelectorAll('.pin').forEach(pin=>pin.classList.toggle('active',pin.id===target && (cleared!==3 || advanced)));
 }
 function show(body, style='') {
+  clearTimeout(timer);
   dialog.className = style;
   $('sheet').innerHTML = body;
   if (!dialog.open) dialog.showModal();
@@ -376,24 +602,25 @@ function panel(title,body,button='返回山门',action='close') {
   show(`<small>清玄宗 · 外门</small><h2 id="place">${title}</h2>${body}
     <button data-act="${action}" class="${action==='close'?'':'primary'}">${button}</button>`);
 }
+let gainTimer;
+function gain(amount) {
+  clearTimeout(gainTimer);
+  $('gain').textContent='战力 +'+amount;
+  gainTimer=setTimeout(()=>$('gain').textContent='',2200);
+}
 function character() {
-  panel('清宁', `<i class="face figure"></i><p>炼气一层　战力 ${$('power').textContent}</p>
-    <div class="stats"><span>气血 1750</span><span>法力 1400</span><span>攻击 1000</span><span>防御 1000</span><span>聚气 1000</span><span>灵气 0 / 50</span></div>
-    <p>通关主线前三关，攒满灵气后回到道身突破。</p>`);
+  const ready = cleared===3 && !advanced;
+  const stats = advanced ? [1855,1484,1060,1040,1020] : [1750,1400,1000,1000,1000];
+  panel('清宁', `<i class="face figure"></i><p>炼气${advanced?'二':'一'}层　战力 ${$('power').textContent}</p>
+    <div class="stats">${['气血','法力','攻击','防御','聚气'].map((v,i)=>`<span>${v} ${stats[i]}</span>`).join('')}
+      <span>灵气 ${spirit()} / ${advanced?150:50}</span></div>
+    <p>${advanced?'已突破炼气二层。':ready?'灵气已满，可突破至炼气二层。':'通关主线前三战，攒满灵气后回到道身突破。'}</p>`,
+    ready?'突破':advanced?'继续历练':'返回山门',ready?'advance':advanced?'path':'close');
 }
 function spells() {
-  const names = initial.slice();
-  if (phase==='ready') [names[0],names[2],names[3]] = featured.map(c=>c[0]);
+  const names = formation();
   panel('神通 · 六式', `<p>当前出招顺序</p><div class="stats">${names.map((s,i)=>`<span>${i+1}　${s}</span>`).join('')}</div>`,
     phase==='ready'?'查看十连所得':'前往藏法阁','archive');
-}
-function path() {
-  const ready = phase==='ready';
-  const advice = {defeated:'先去藏法阁免费寻法十次。', learned:'先将三门新招装入六式。', ready:'六式已备，下一战对手是赵虎的跟班。'};
-  panel('历练 · 夺回月俸', `<ol class="route">
-    <li>1-1<span>听松阶</span>跟班甲</li><li>1-2<span>云桥</span>跟班乙</li>
-    <li>1-3<span>执事堂前</span>赵虎</li></ol><p>${advice[phase]}</p>`,
-    ready?'返回山门':stages[phase][0],ready?'close':'archive');
 }
 function card([name,tier],i,major) {
   const rank = ['','下品','中品','上品','神通'][tier];
@@ -415,16 +642,21 @@ function archive() {
 }
 function task() {
   seek(home,false);
-  if (phase==='ready') path(); else archive();
+  if (cleared===3 && !advanced) character();
+  else if (phase==='ready') path(); else archive();
 }
 $('task').onclick = task;
 $('journey').onclick = path;
 $('arts').onclick = spells;
 $('profile').onclick = $('cultivate').onclick = character;
-$('wallet').onclick = () => panel('储物袋','<p>弟子令牌</p><div class="stats"><span>灵石 0</span><span>仙玉 0</span></div><p>十块灵石被赵虎夺走了。<br>通关主线 1-3 后可取回月俸。</p>');
+$('wallet').onclick = () => panel('储物袋',`<p>弟子令牌</p><div class="stats"><span>灵石 ${cleared===3?10:0}</span><span>仙玉 0</span></div><p>${cleared===3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p>`);
+dialog.addEventListener('close',()=>clearTimeout(timer));
 $('back').onclick = () => dialog.close();
 $('sheet').onclick = e => {
-  const action = e.target.closest('button')?.dataset.act;
+  const button=e.target.closest('button');
+  if(!button) return;
+  const action=button.dataset.act;
+  command(action,button);
   if (action==='close') dialog.close();
   if (action==='archive') archive();
   if (action==='draw' && phase==='defeated') {
@@ -437,15 +669,14 @@ $('sheet').onclick = e => {
     refresh();
     dialog.close();
     seek(home,false);
-    $('gain').textContent='战力 +178';
-    setTimeout(()=>$('gain').textContent='',2200);
+    gain(178);
   }
 };
 refresh();
 
 </script>
 <script>(() => {
-  const release = "e52b641b35cea258";
+  const release = "ebdf0b7d17d66102";
   const app = document.getElementById("game");
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
