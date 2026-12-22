@@ -209,30 +209,17 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet .route button { width:100%; padding:0; border:none; color:#cedee1; font:600 17px Georgia,serif }
 #sheet .route [aria-pressed=true] { color:#ffdf92; box-shadow:inset 0 -2px #ffdc94; background:linear-gradient(transparent,#c8974429) }
 .talk { display:flex; gap:12px; text-align:left; align-items:center; margin:13px 0 0 }
-.talk b,.future b,.pair b,.best b { display:block; font:24px/1.3 var(--brush) }
+.talk b,.future b { display:block; font:24px/1.3 var(--brush) }
 .rival { display:block; width:70px; aspect-ratio:1; border:2px solid #f9d992; border-radius:50%; background:url('rivals.webp') 0 50%/300% auto; box-shadow:0 0 0 2px #322215,0 0 0 3px #c7a059 }
 .r1 { background-position:50% 50% }
 .r2 { background-position:100% 50%; box-shadow:0 0 0 3px #ae5129,0 0 18px #f5983fbd }
 .speech { position:relative; color:#2b3431; font:clamp(17px,4.9vw,21px)/1.35 var(--brush); background:linear-gradient(105deg,#fef2cc,#e7d7b5); border-radius:4px; padding:9px 6px; margin:6px 0 13px }
 .speech::after { content:""; position:absolute; bottom:-8px; left:28px; border:9px solid transparent; border-top-color:#fcf0cc; border-bottom:0 }
-.commands,.pair,.best { display:flex; align-items:center; justify-content:space-around; gap:6px }
+.commands { display:flex; align-items:center; justify-content:space-around; gap:6px }
 .commands { margin-top:10px; color:#c7ebe7 }
 #camp .primary { min-width:140px; padding:6px 12px }
 .future { padding:9px 0; min-height:180px }
 .future p { margin:8px 0 }
-#detail.duel { background:linear-gradient(#071d34c7,#072030b8,#061827f2),url("panorama.webp") 51% 65%/cover }
-.pair,.best { margin:26px 0 20px }
-.pair i,.best .face { display:block; height:clamp(80px,12dvh,118px); width:auto; margin:0 auto 10px }
-.pair i { transition:transform .25s }
-.pair .casting i { transform:translateY(-5px); box-shadow:0 0 17px #ffe692 }
-.pair meter,.pair span { display:block; width:100%; font:14px/1.6 Georgia,serif }
-#cast { min-height:60px; color:#ffdf9b; font:22px/1.4 var(--brush) }
-.duel #sheet button:not(.primary) { border:none; font-size:19px }
-#sheet .best .face { margin:0 }
-.best>div { background:#291f14af; padding:12px; border:1px solid #ffdf9b }
-.best b { color:#ffe7a6; margin:6px 0 }
-.victory #sheet h2 { font-size:56px; text-shadow:0 0 14px #ec941f }
-#log { font-size:14px; line-height:1.8; color:#ffe6ba }
 @media(max-height:640px) {
   .range { padding-block:6px }
   #camp { padding-inline:12px }
@@ -251,7 +238,139 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   .range { grid-column:1/3 }
   #camp { overflow:auto }
 }
-@media(prefers-reduced-motion:reduce) { .pair i { transition:none } }
+#detail.duel {
+  width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
+  background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
+  --edge-bottom:max(8px,env(safe-area-inset-bottom));
+}
+#detail.duel #sheet { height:100%; padding:0 }
+.duel #back { top:calc(var(--edge) + 3px); left:50%; transform:translateX(-50%); border:1px solid #c7ac76; font-size:0; width:39px; height:39px; background:#0d2238aa }
+.duel #back::before { content:"‹"; font:30px/.8 Georgia; vertical-align:middle }
+.duel:has(#log:not([hidden])) #back { display:none }
+#arena,.faceoff,.triumph { position:relative; height:100%; isolation:isolate }
+#arena { background:linear-gradient(#081727ef, #0d2439b8 12%,transparent 25% 72%,#0616246e 80%,#08182cf5) }
+.heads { display:flex; justify-content:space-between; padding:var(--edge) 2.4% 0; text-shadow:0 1px 3px #010916 }
+.status { width:43%; min-width:0 }
+.status>div:first-child { display:flex; align-items:center; gap:9px; padding:1px 0 6px 3px; text-align:left }
+.status:last-child>div:first-child { flex-direction:row-reverse; text-align:right; padding-right:3px }
+.status .face,.status .rival { display:block; height:clamp(38px,5.8dvh,58px); width:auto; flex:none }
+.status b { display:block; font:clamp(16px,4.6vw,22px)/1.1 var(--brush) }
+.status small { display:block; padding-top:3px; font:600 12px Georgia,serif }
+.gauge {
+  position:relative; isolation:isolate; display:flex; justify-content:space-between;
+  margin:2px 0; padding:0 5px; font:600 clamp(10px,2.8vw,13px)/1.29 Georgia,serif;
+  color:#fffeea; text-shadow:0 1px 2px black; background:#07192dcc;
+  border-radius:2px 8px; box-shadow:0 0 0 1px #c1a16b99; overflow:hidden;
+}
+.gauge i { position:absolute; left:0; top:0; height:100%; z-index:-1; background:linear-gradient(#54bb90,#146250) }
+.status:last-child .gauge i { right:0; left:auto }
+.status:last-child .g0 i { background:linear-gradient(#ec7651,#962b26) }
+.status .g1 i { background:linear-gradient(#449dd2,#1a497e) }
+.status .g2 i { background:linear-gradient(#e3bb69,#8a5a24) }
+.caption { margin:1vh auto 0; text-shadow:0 1px 4px #032639,0 2px 5px #072130; width:max-content; padding:6px 32px; background:linear-gradient(90deg,transparent,#162f41b5 26% 74%,transparent) }
+#sheet .caption h2 { margin:0; font-size:24px; color:#fff3c7 }
+#round { font:15px var(--brush); color:#fff }
+#vfx,.cultivator { position:absolute; pointer-events:none }
+#vfx { inset:0; width:100%; height:100% }
+.heroArt { background:url('bai.webp') center/contain no-repeat; aspect-ratio:645/860 }
+.disciple { aspect-ratio:.65; background:url('disciples.webp') left center/308% 100% no-repeat }
+.disciple.d1 { background-position:49% center }
+.disciple.d2 { aspect-ratio:.704; background-size:284% 100%; background-position:right center }
+.cultivator { height:10.5%; opacity:0; transform:translate(-50%,-50%); filter:drop-shadow(1px 3px 3px #0723378a) }
+#actor0 { left:19.8% }
+#actor1 { left:79.3% }
+#cast { position:absolute; top:28%; padding:10px 6px 17px; color:#fbfbff; writing-mode:vertical-rl; letter-spacing:.06em; font:clamp(20px,3.45dvh,35px)/1.1 var(--brush); text-shadow:0 1px 6px #0a2139; background:linear-gradient(#05315718,#0a4268d6 19% 77%,transparent); border-inline-start:1px solid #f7dfa9 }
+#cast.self { left:14% }
+#cast.enemy { right:14%; color:#ffedc5; background:linear-gradient(#673a2718,#642c1cda 19% 77%,transparent) }
+#cast:empty { display:none }
+.tray { position:absolute; bottom:0; width:100%; padding:8px 3% var(--edge-bottom); background:linear-gradient(#132c37a8,#102e3de8 50%,#081620); border-top:2px solid #d8bd88; box-shadow:0 -5px 12px #11233057,inset 0 2px #4d6059 }
+.deck,.controls { display:flex; justify-content:space-between; gap:4px }
+.deck { margin:3px 0 7px; border-bottom:2px solid #c9ac6c; padding-bottom:9px }
+.seal {
+  position:relative; display:grid; place-items:center; flex:1; height:clamp(73px,12.8dvh,138px);
+  color:white; background:linear-gradient(#02051826,#04102482),url('six.webp') var(--col) var(--row)/auto 201%;
+  border:1px solid #84c9d0; border-radius:6px 2px; box-shadow:0 0 0 1px #19242a,inset 0 0 0 2px #00182488;
+}
+.seal.s0 { border-color:#ffe192 }
+.seal.s2,.seal.s3 { border-color:#ceaeff }
+.seal b { writing-mode:vertical-rl; text-shadow:0 1px 3px black,0 0 5px black; font:clamp(15px,2.36dvh,23px)/1 var(--brush); letter-spacing:.06em }
+.seal.lit { transform:translateY(-10%); border-color:#fff3ab; box-shadow:0 0 13px #ffc442,inset 0 0 12px #ffb42b }
+#sheet .controls button { padding:0; min-height:42px; flex:1; font-size:clamp(17px,4.8vw,21px); border:none }
+#sheet #finish { background:linear-gradient(100deg,#69513388,#efce83aa,#69513388); border-block:1px solid #dfb165 }
+#log { position:absolute; z-index:6; inset:0; padding:var(--edge) 7% 24px; overflow:auto; background:#0b2236f7; text-align:left; overscroll-behavior:contain }
+#log h3 { color:#ffdc90; font:26px var(--brush) }
+#log table { border-collapse:collapse; width:100%; line-height:2; font-size:14px }
+#log td,#log th,#log p { border-bottom:1px solid #9ebbc44f }
+#log p { padding-bottom:10px; font-size:14px }
+#sheet #collapse { position:sticky; top:0; float:right; background:#11293c; font-size:18px; padding:8px }
+.triumph,.faceoff { background:linear-gradient(155deg,#52311366,transparent 44%),linear-gradient(transparent 40%,#28190dde 78%) }
+.triumph .heroArt { position:absolute; height:66%; right:-14%; top:9%; filter:drop-shadow(-5px 3px 8px #212128a6) }
+.best { position:absolute; left:6%; top:13%; width:35%; display:grid; justify-items:center; padding-bottom:13px; background:linear-gradient(transparent,#512a0dd9 33%,#51300fea); border-radius:60% 60% 6px 6px; text-shadow:0 1px 3px #201304; color:#fff1bd }
+#sheet .best h2 { font-size:clamp(45px,14vw,73px); color:#fff6ae; text-shadow:0 2px 5px #793611,0 0 24px #fd9d18 }
+.best .seal { width:62%; height:16dvh; margin:8px 0; box-shadow:0 0 9px #edb035 }
+.best strong { font:600 clamp(13px,3.6vw,18px) Georgia,serif }
+.triumph section,.faceoff section { position:absolute; bottom:0; width:100%; padding:20px 6% var(--edge-bottom); background:linear-gradient(#25160c80,#33200af7 28%,#1a140e); border-top:1px solid #f1c988; text-shadow:0 1px 3px #231805 }
+.triumph section p { margin:5px auto 10px; line-height:1.4 }
+.triumph section b { font:22px var(--brush); color:#ffd794 }
+#sheet .triumph section div button { border:none; font-size:19px }
+.faceoff { padding-top:12dvh; text-shadow:0 1px 4px #071522 }
+.faceoff .disciple { height:46%; margin:auto }
+.faceoff section { background:linear-gradient(#122c3ac7,#0b1c2c); padding-bottom:max(22px,var(--edge-bottom)) }
+.faceoff .talk { margin-bottom:12px }
+.faceoff .speech { text-shadow:none }
+.powerUp { position:absolute; left:0; right:0; bottom:125px; background:linear-gradient(90deg,transparent,#462601d9 20% 80%,transparent); color:#ffe485; font:24px/2 var(--brush); pointer-events:none }
+@media(max-height:660px) {
+ .caption { margin-top:3px; padding:2px 30px }
+ #sheet .caption h2 { font-size:20px }
+ #cast { top:29% }
+ .best { top:10% }
+ .best .seal { height:14dvh }
+ .triumph section { padding-top:8px }
+ .triumph section p { margin:3px auto }
+ .triumph section b { font-size:18px }
+ .triumph .heroArt { right:-6% }
+ .tray { padding-top:3px; padding-bottom:4px }
+ .deck { margin-bottom:0; padding-bottom:4px }
+}
+@media(max-height:500px) and (orientation:landscape) {
+ #detail.duel { width:100%; background-size:100% 140%; background-position:center 55% }
+ .heads { width:63%; padding:6px 1.5% }
+ .status { width:42% }
+ .status>div:first-child { gap:6px }
+ #arena { width:100% }
+ .tray { right:0; width:35%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:6px }
+ .deck { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
+ .deck .seal { height:29dvh }
+ #sheet .controls button { font-size:15px }
+ .caption { position:absolute; top:30%; left:32%; transform:translateX(-50%) }
+ #actor0 { left:12% }
+ #actor1 { left:51% }
+ #cast { top:32%; font-size:16px }
+ #cast.enemy { right:43% }
+ .cultivator { height:15% }
+ .best { top:5%; left:1%; width:20% }
+ #sheet .best h2 { font-size:37px }
+ .best .seal { height:90px }
+ .triumph .heroArt,.faceoff .disciple { position:absolute; top:11%; left:22%; right:auto; height:79% }
+ .faceoff { padding:22dvh 78% 0 1% }
+ .faceoff section,.triumph section { width:47%; right:0; padding:10px }
+ .duel #back { left:32% }
+}
+.gauge strong { font:700 clamp(11px,3.1vw,14px)/1.25 Georgia,serif; color:#fff5ce }
+#arena .gauge { align-items:center }
+#arena .status small { letter-spacing:.05em }
+#arena .controls button { min-width:0 }
+#sheet .deck .seal { min-width:0 }
+@media(max-width:365px) {
+  .seal b { font-size:min(4.65vw,2.5dvh) }
+  #sheet .best { left:4% }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #detail.duel { background:url('mist.webp') center/cover }
+  #arena .gauge strong { font-size:11px }
+  #arena .gauge { font-size:10px }
+  .heads { padding-top:4px }
+}
 #returnTrial, #appHint, #appInstall {
   position:absolute; z-index:3; top:calc(var(--edge) + 77px);
   padding:8px 10px; border:1px solid #eed08f; border-radius:5px;
@@ -270,6 +389,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   #appInstall {top:8px; left:35%}
 }
 </style>
+
 </head>
 <body>
 <div id="window">
@@ -345,7 +465,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   </svg>
 </div>
 <script>// Generated by TestQingxuanOpening.
-const opening = {"scenes":[[{"round":1,"side":1,"slot":1,"hp":[1379,1750]},{"round":1,"side":0,"slot":1,"hp":[1379,654]},{"round":2,"side":1,"slot":2,"hp":[1036,654]},{"round":2,"side":0,"slot":2,"hp":[1036,311]},{"round":3,"side":1,"slot":3,"hp":[665,311]},{"round":3,"side":0,"slot":3,"hp":[665,0]}],[{"round":1,"side":1,"slot":1,"hp":[1193,1750]},{"round":1,"side":0,"slot":1,"hp":[1193,1018]},{"round":2,"side":1,"slot":2,"hp":[850,1018]},{"round":2,"side":0,"slot":2,"hp":[850,675]},{"round":3,"side":1,"slot":3,"hp":[479,675]},{"round":3,"side":0,"slot":3,"hp":[479,0]}],[{"round":1,"side":1,"slot":1,"hp":[1350,1855]},{"round":1,"side":0,"slot":1,"hp":[1350,1195]},{"round":2,"side":1,"slot":2,"hp":[980,1195]},{"round":2,"side":0,"slot":2,"hp":[980,988]},{"round":3,"side":1,"slot":3,"hp":[580,988]},{"round":3,"side":0,"slot":3,"hp":[580,368]},{"round":4,"side":1,"slot":4,"hp":[210,368]},{"round":4,"side":0,"slot":4,"hp":[210,0]}]],"nextPower":1755};
+const opening = {"scenes":[[{"mana":[1400,1386],"charge":[1,1],"hits":[{"lost":371}],"round":1,"side":1,"slot":1,"hp":[1379,1750]},{"mana":[1386,1386],"charge":[1,0],"hits":[{"lost":274,"crit":true},{"lost":274,"crit":true},{"lost":274,"crit":true},{"lost":274,"crit":true}],"round":1,"side":0,"slot":1,"hp":[1379,654]},{"mana":[1386,1372],"charge":[1,1],"hits":[{"lost":343}],"round":2,"side":1,"slot":2,"hp":[1036,654]},{"mana":[1372,1372],"charge":[1,0],"hits":[{"lost":343}],"round":2,"side":0,"slot":2,"hp":[1036,311]},{"mana":[1372,1358],"charge":[1,1],"hits":[{"lost":371}],"round":3,"side":1,"slot":3,"hp":[665,311]},{"mana":[1358,1358],"charge":[1,0],"hits":[{"lost":311,"crit":true}],"round":3,"side":0,"slot":3,"hp":[665,0]}],[{"mana":[1400,1386],"charge":[1,1],"hits":[{"lost":557,"crit":true}],"round":1,"side":1,"slot":1,"hp":[1193,1750]},{"mana":[1386,1386],"charge":[1,0],"hits":[{"lost":183},{"lost":183},{"lost":183},{"lost":183}],"round":1,"side":0,"slot":1,"hp":[1193,1018]},{"mana":[1386,1372],"charge":[1,1],"hits":[{"lost":343}],"round":2,"side":1,"slot":2,"hp":[850,1018]},{"mana":[1372,1372],"charge":[1,0],"hits":[{"lost":343}],"round":2,"side":0,"slot":2,"hp":[850,675]},{"mana":[1372,1358],"charge":[1,1],"hits":[{"lost":371}],"round":3,"side":1,"slot":3,"hp":[479,675]},{"mana":[1358,1358],"charge":[1,0],"hits":[{"lost":675}],"round":3,"side":0,"slot":3,"hp":[479,0]}],[{"mana":[1400,1469],"charge":[0.9876543209876543,1],"hits":[{"lost":400}],"round":1,"side":1,"slot":1,"hp":[1350,1855]},{"mana":[1386,1469],"charge":[1,0.0125],"hits":[{"lost":165,"crit":true},{"lost":165,"crit":true},{"lost":165,"crit":true},{"lost":165,"crit":true}],"round":1,"side":0,"slot":1,"hp":[1350,1195]},{"mana":[1386,1454],"charge":[0.9753086419753086,1],"hits":[{"lost":370}],"round":2,"side":1,"slot":2,"hp":[980,1195]},{"mana":[1372,1454],"charge":[1,0.025],"hits":[{"lost":207}],"round":2,"side":0,"slot":2,"hp":[980,988]},{"mana":[1372,1439],"charge":[0.9629629629629629,1],"hits":[{"lost":400}],"round":3,"side":1,"slot":3,"hp":[580,988]},{"mana":[1358,1439],"charge":[1,0.0375],"hits":[{"lost":620,"crit":true}],"round":3,"side":0,"slot":3,"hp":[580,368]},{"mana":[1358,1424],"charge":[0.9506172839506173,1],"hits":[{"lost":370}],"round":4,"side":1,"slot":4,"hp":[210,368]},{"mana":[1344,1424],"charge":[1,0.05],"hits":[{"lost":368}],"round":4,"side":0,"slot":4,"hp":[210,0]}]],"nextPower":1755};
 </script>
 <script>// Display groups only. Neither the original trial save nor its stage IDs change.
 const landmarks = [[50,92],[31,78],[69,68],[34,61],[65,54],[25,46],[65,36],[31,27],[69,19],[57,10]];
@@ -355,7 +475,7 @@ const encounters = [
   ['云桥','守桥弟子','侥幸赢了一场，就敢来闯云桥？',15],
   ['执事堂前','赵虎','又是你？还惦记那十块灵石？',20]
 ];
-let cleared = 0, advanced = false, season = 0, timer;
+let cleared = 0, advanced = false, season = 0;
 const spirit = () => advanced ? 0 : encounters.slice(0,cleared).reduce((n,e)=>n+e[3],0);
 const formation = () => {
   const names = initial.slice();
@@ -423,6 +543,7 @@ function command(act,button){
     $('mountains').style.setProperty('--scene',season*100/3+'%');
     button.textContent=seasons[season]+' ›';
   }
+  if(act==='next') encounter(cleared);
   if(act==='play') play(+button.dataset.fight);
   if(act==='path') {
     path();
@@ -433,64 +554,315 @@ function command(act,button){
     const before=Number($('power').textContent);
     advanced=true;
     refresh();
-    dialog.close();
-    gain(opening.nextPower-before);
+    path();
+    const msg=document.createElement('div');
+    msg.className='powerUp';
+    msg.textContent='炼气二层　战力 +'+(opening.nextPower-before);
+    $('sheet').append(msg);
+    setTimeout(()=>msg.remove(),2300);
   }
+}
+</script>
+<script>// Playback consumes a compact, ordered recording. Combat never depends on frame rate.
+let leaveDuel=()=>{}, speed=1, sound=true, audio;
+function chime(kind) {
+  if(!sound || !audio || audio.state!=='running') return;
+  const t=audio.currentTime;
+  const tones=kind==='thunder'?[142,91,62]:kind==='hit'?[294,102]:[660,992,1320];
+  tones.forEach((hz,j)=>{
+    const wave=audio.createOscillator(), gain=audio.createGain();
+    const end=t+(kind==='cast'?0.45:0.21);
+    wave.type=kind==='thunder'?'sawtooth':'sine';
+    wave.frequency.setValueAtTime(hz,t);
+    wave.frequency.exponentialRampToValueAtTime(hz*(kind==='cast'?1.3:0.3),end);
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(0.036/(1+j),t+.009);
+    gain.gain.exponentialRampToValueAtTime(.0001,end);
+    wave.connect(gain).connect(audio.destination);
+    wave.start(t);wave.stop(end);
+  });
+}
+function encounter(i){
+  if(i>2 || i!==cleared) return path();
+  const [site,name,speech]=encounters[i];
+  show(`<div class="faceoff"><small>清玄宗　1-1-${i+1}</small>
+    <h2 id="place">${site}</h2><div class="disciple d${i}"></div>
+    <section><div class="speech">${speech}</div>
+    <div class="talk"><i class="rival r${i}"></i><div><b>${name}</b>
+    炼气${i===2?'二':'一'}层　战力 ${i===2?2015:1487}</div></div>
+    <button class="primary" data-act="play" data-fight="${i}">${i===2?'再战赵虎':'开始斗法'}</button></section></div>`,'duel');
+}
+function art(slot,spell) {
+  return `<span class="seal s${slot}" style="--col:${[10,50,90][slot%3]}%;--row:${slot<3?0:100}%"><b>${spell}</b></span>`;
+}
+function battleRecord(i) {
+  const names=['清宁',encounters[i][1]], skills=[formation(),initial];
+  const damage=Array(6).fill(0), casts=Array(6).fill(0);
+  const turns=opening.scenes[i].map(t=>{
+    const total=t.hits.reduce((a,h)=>a+h.lost,0);
+    if(!t.side){damage[t.slot-1]+=total;casts[t.slot-1]++;}
+    return {...t, name:names[t.side], spell:skills[t.side][t.slot-1], total};
+  });
+  const top=damage.indexOf(Math.max(...damage)), sum=damage.reduce((a,b)=>a+b,0);
+  const share=j=>sum?(damage[j]/sum*100).toFixed(1)+'%':'—';
+  return {names,skills,turns,damage,casts,share,top};
+}
+function bindReport(record,freeze=()=>{}) {
+  const {turns,skills,casts,damage,share}=record;
+  $('log').innerHTML=`<button id="collapse">收起战报</button><h3>本场六式</h3>
+    <table><thead><tr><th>招式</th><th>次数</th><th>伤害</th><th>占比</th></tr></thead>
+    <tbody>${skills[0].map((s,j)=>`<tr><td>${s}</td><td>${casts[j]}</td><td>${damage[j]}</td><td>${share(j)}</td></tr>`).join('')}</tbody></table>
+    <h3>逐招详录</h3>${turns.map(t=>`<p>第${t.round}回合　${t.name} · ${t.spell}<br>
+    ${t.hits.map(h=>(h.combo?'连击 ':'')+(h.crit?'暴击 ':'')+h.lost).join(' ＋ ')}　余血 ${t.hp[1-t.side]}</p>`).join('')}`;
+  $('collapse').onclick=$('report').onclick=()=>{
+    const open=$('log').hidden;
+    $('log').hidden=!open;
+    $('report').setAttribute('aria-expanded',open);
+    freeze(open);
+    if(open) $('log').scrollTop=0;
+    $(open?'collapse':'report').focus({preventScroll:true});
+  };
+}
+function victory(i,record) {
+  const {skills,damage,turns,top,share}=record;
+  const first=cleared===i;
+  if(first){ cleared++; refresh(); }
+  const next=i+1===cleared && !advanced;
+  const action=next?(i===2?'cultivate':'next'):'path';
+  const message=first?('灵气 +'+encounters[i][3]+(i===2?'　追回灵石 ×10':'')):'回看 · 首通奖励已领取';
+  show(`<div class="triumph"><div class="heroArt"></div>
+    <div class="best"><h2 id="place">胜利</h2><small>伤害最高</small>
+      ${art(top,skills[0][top])}<strong>${damage[top]}　${share(top)}</strong></div>
+    <section><small>清玄宗 · ${encounters[i][0]}　1-1-${i+1}</small>
+      <p>制胜一击 · ${turns.at(-1).spell}</p>
+      <b>${message}</b><p>灵气 ${spirit()} / ${advanced?150:50}</p>
+      <button class="primary" data-act="${action}">${{cultivate:'前往道身',next:'下一关',path:'返回地图'}[action]}</button>
+      <div><button data-act="play" data-fight="${i}">回看</button><button id="report" aria-expanded="false">战报</button></div>
+    </section></div><section hidden id="log"></section>`,'duel victory');
+  bindReport(record);
 }
 function play(i){
   if(phase!=='ready'||i>cleared||!opening.scenes[i]) return;
-  const [site,name,,reward]=encounters[i];
-  const max=[1750,i===2?1855:1750], names=['清宁',name], skills=[formation(),initial];
-  const turns=opening.scenes[i], damage=Array(6).fill(0);
-  const log=turns.map((t,j)=>{
-    const target=1-t.side;
-    const loss=(j?turns[j-1].hp:max)[target]-t.hp[target];
-    if(!t.side) damage[t.slot-1]+=loss;
-    return `${names[t.side]} · ${skills[t.side][t.slot-1]}　−${loss}`;
-  });
-  const fighters=names.map((n,j)=>`<div><i class="${j?'rival r'+i:'face'}"></i>
-    <b>${n}</b><meter min="0" max="${max[j]}" value="${max[j]}"></meter><span>${max[j]}</span></div>`).join('');
-  show(`<small>清玄宗　1-1-${i+1}</small><h2 id="place">${site}</h2>
-    <div class="pair">${fighters}</div><p id="cast" aria-live="polite">双方入场</p>
-    <button id="finish">跳过演出</button>`,'duel');
-  let index=0;
-  function step(){
-    if(index===turns.length) return finish();
-    const t=turns[index];
-    $('cast').innerHTML=`第 ${t.round} 回合<br>${log[index]}`;
-    document.querySelectorAll('.pair meter').forEach((m,j)=>{
-      m.value=t.hp[j];
-      m.nextElementSibling.textContent=t.hp[j]+' / '+max[j];
-      m.parentElement.classList.toggle('casting',t.side===j);
-    });
-    index++;
-    timer=setTimeout(step,900);
+  const record=battleRecord(i), {names,skills,turns}=record;
+  const max=[1750,i===2?1855:1750], mana=[1400,i===2?1484:1400];
+  const side=names.map((n,j)=>`<div class="status">
+    <div><i class="${j?'rival r'+i:'face'}"></i><div><b>${n}</b><small>战力 ${j?(i===2?2015:1487):1665}</small></div></div>
+    ${['气血','法力','聚气'].map((label,k)=>`<div class="gauge g${k}"><i></i><span>${label}</span><strong></strong></div>`).join('')}
+    </div>`).join('');
+  show(`<div id="arena"><div class="heads">${side}</div>
+    <div class="caption"><h2 id="place">${encounters[i][0]}</h2><span id="round">剑光入场</span></div>
+    <div id="actor0" class="cultivator heroArt"></div><div id="actor1" class="cultivator disciple d${i}"></div>
+    <canvas id="vfx"></canvas><div id="cast" aria-live="polite"></div>
+    <div class="tray"><div class="deck">${skills[0].map((s,j)=>art(j,s)).join('')}</div>
+    <div class="controls"><button id="pause">暂停</button><button id="rate">${speed}倍</button>
+    <button id="audio">${sound?'有声':'静音'}</button><button id="report" aria-expanded="false">战报</button>
+    <button id="finish">跳过</button></div></div></div><section hidden id="log"></section>`,'duel');
+  const arena=$('arena'), canvas=$('vfx'), ctx=canvas.getContext('2d');
+  const actors=[$('actor0'),$('actor1')], cards=arena.querySelectorAll('.seal');
+  const gauges=arena.querySelectorAll('.gauge'), hp=max.slice();
+  function gauge(j,k,v,limit){
+    const el=gauges[j*3+k];
+    el.firstElementChild.style.width=(100*v/limit)+'%';
+    el.lastElementChild.textContent=k===2?Math.floor(v*100)+'%':v+' / '+limit;
   }
+  for(let j=0;j<2;j++){
+    gauge(j,0,hp[j],max[j]);gauge(j,1,mana[j],mana[j]);gauge(j,2,0,1);
+  }
+  let paused=false, reading=false, stopped=false, frame, prev, clock=0, elapsed=0, index=-1, applied=0, started=false;
+  const reduced=instant.matches, intro=reduced?180:i<cleared?900:2800;
+  function enableSound(){
+    if(!sound||!window.AudioContext) return;
+    audio??=new AudioContext();
+    audio.resume().catch(()=>{});
+  }
+  enableSound();
+  function freeze(){
+    arena.classList.toggle('frozen',paused||reading);
+    prev=null;
+  }
+  $('pause').onclick=()=>{paused=!paused; $('pause').textContent=paused?'继续':'暂停'; freeze();};
+  $('rate').onclick=()=>{speed=3-speed;$('rate').textContent=speed+'倍';};
+  $('audio').onclick=()=>{sound=!sound;$('audio').textContent=sound?'有声':'静音'; enableSound();};
+  bindReport(record,open=>{reading=open;freeze();});
+  leaveDuel=()=>{stopped=true;cancelAnimationFrame(frame);leaveDuel=()=>{};};
   function finish(){
-    clearTimeout(timer);
-    if(!dialog.open||!$('finish')) return;
-    const first=cleared===i;
-    if(first){ cleared++; refresh(); }
-    const top=damage.indexOf(Math.max(...damage));
-    const proceed=first && cleared===3 && !advanced;
-    show(`<small>清玄宗 · ${site}　1-1-${i+1}</small><h2 id="place">胜利</h2>
-      <div class="best"><div><small>伤害最高</small><b>${skills[0][top]}</b>
-      ${damage[top]}　${(damage[top]/max[1]*100).toFixed(1)}%</div><i class="face"></i></div>
-      <p>制胜一击 · ${skills[0][turns.at(-1).slot-1]}</p>
-      <p>${first?'灵气 +'+reward+(i===2?'　追回灵石 ×10':''):'回看 · 首通奖励已领取'}<br>
-      灵气 ${spirit()} / ${advanced?150:50}</p>
-      <button class="primary" data-return-to="1" data-act="${proceed?'cultivate':'path'}">${proceed?'前往道身':first?'下一关':'返回地图'}</button>
-      <div><button data-act="play" data-fight="${i}">回看</button>
-      <button id="report" aria-expanded="false">战报</button></div>
-      <div id="log" hidden>${log.join('<br>')}</div>`,'duel victory');
-    $('report').onclick=()=>{
-      $('log').hidden=!$('log').hidden;
-      $('report').setAttribute('aria-expanded',!$('log').hidden);
-      if(!$('log').hidden) $('log').scrollIntoView({block:'nearest'});
-    };
+    if(!stopped) victory(i,record);
   }
   $('finish').onclick=finish;
-  timer=setTimeout(step,500);
+  function advance(){
+    index++;elapsed=0;applied=0;started=false;
+    if(index===turns.length) return finish();
+    $('round').textContent='第 '+turns[index].round+' 回合';
+    $('cast').textContent='';
+    cards.forEach(c=>c.classList.remove('lit'));
+  }
+  function tick(now){
+    if(stopped) return;
+    frame=requestAnimationFrame(tick);
+    const dt=prev===null||prev===undefined?0:Math.min(80,now-prev)*speed;
+    prev=now;
+    if(paused||reading) return;
+    elapsed+=dt;clock+=dt;
+    const w=arena.clientWidth,h=arena.clientHeight, ratio=Math.min(devicePixelRatio,2);
+    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    }
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+    const landscape=matchMedia("(max-height:500px) and (orientation:landscape)").matches;
+    const points=[.225,.775].map((x,j)=>[w*x*(landscape?.64:1),h*(landscape?.72:.548)+(reduced?0:3*Math.sin(clock/590+j*2))]);
+    actors.forEach((el,j)=>{
+      el.style.top=points[j][1]+'px';
+      el.style.opacity=index<0?Math.max(0,(elapsed/intro-.68)/.25):1;
+    });
+    const field=landscape?w*.64:w;
+    if(index<0){
+      if(!reduced) arrival(ctx,points,elapsed/intro,field,h);
+      if(elapsed>=intro) advance();
+      return;
+    }
+    const t=turns[index], src=t.side, dst=1-src;
+    const last=turns[index-1];
+    const fill=!last||last.round!==t.round?360:60;
+    const ms=elapsed-fill, end=640+(t.hits.length-1)*175;
+    if(!started){
+      t.charge.forEach((q,j)=>{
+        const from=!last||last.side===j?0:last.charge[j];
+        gauge(j,2,from+(q-from)*Math.min(1,elapsed/fill),1);
+      });
+      if(ms>=0) {
+        started=true;
+        gauge(src,1,t.mana[src],mana[src]);gauge(src,2,0,1);
+        $('cast').textContent=t.spell;
+        $('cast').className=src?'enemy':'self';
+        if(!src) cards[t.slot-1].classList.add('lit');
+        chime('cast');
+      }
+    }
+    const lightning=t.slot===2||t.slot===3;
+    while(applied<t.hits.length && ms>=640+applied*175){
+      hp[dst]-=t.hits[applied++].lost;
+      gauge(dst,0,hp[dst],max[dst]);
+      chime(lightning?'thunder':'hit');
+    }
+    if(!reduced) effects(ctx,points,t,ms,clock,field,h,lightning);
+    t.hits.forEach((hit,k)=>{
+      const p=(ms-640-175*k)/590;
+      if(p>=0&&p<1) floatLoss(ctx,hit,points[dst],k,p,Math.min(field,h*.69),reduced);
+    });
+    if(ms>=end+570) advance();
+  }
+  frame=requestAnimationFrame(tick);
+}
+
+// Luminous curves are drawn in scene coordinates so the endpoints track both sprites.
+function stroke(c,points,color,width=2,glow=8) {
+  c.beginPath();points.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));
+  c.strokeStyle=color;c.shadowColor=color;c.shadowBlur=glow;c.lineWidth=width;
+  c.lineCap='round';c.stroke();c.shadowBlur=0;
+}
+function shine(c,[x,y],r,color){
+  const light=c.createRadialGradient(x,y,0,x,y,r);
+  light.addColorStop(0,'#fff');light.addColorStop(.14,color);light.addColorStop(1,'transparent');
+  c.fillStyle=light;c.fillRect(x-r,y-r,2*r,2*r);
+}
+function ribbon(c,curve,p,color,length){
+  const tail=Array.from({length:26},(_,i)=>curve(Math.max(0,p-length*(1-i/25))));
+  c.save();
+  for(let j=0;j<5;j++){
+    c.globalAlpha*=(j===0?.32:1);
+    stroke(c,tail.slice(j*5,j*5+6),color,1+j*1.8);
+    c.globalAlpha=1;
+  }
+  stroke(c,tail.slice(10),'#fffff1',1.8);
+  shine(c,tail.at(-1),16,color);
+  c.restore();
+}
+function arrival(c,pts,p,w,h){
+  pts.forEach(([x,y],j)=>{
+    const q=Math.min(1,p/.79), sign=j?1:-1, col=j?'#ffb845':'#53deff';
+    c.save();
+    if(q<1) ribbon(c,u=>[w*.5+sign*w*(.07+.26*Math.sin(u*4.1)+.418*u),
+      h*.21+(y-h*.21)*u-h*.065*Math.sin(u*6.28)],q,col,.32);
+    if(p>.65){
+      const u=(p-.65)/.35;
+      c.globalAlpha=Math.sin(u*Math.PI);
+      shine(c,[x,y],w*.21,col);
+      for(let k=0;k<2;k++){
+        const arc=Array.from({length:40},(_,n)=>{
+          const a=u*11+n/6+k*Math.PI;
+          return [x+w*.11*Math.cos(a),y+h*(.07-n*.0036)+9*Math.sin(a)];
+        });
+        stroke(c,arc,col,2);
+      }
+    }
+    c.restore();
+  });
+}
+function effects(c,pts,t,ms,clock,w,h,lightning){
+  const [x,y]=pts[t.side], [tx,ty]=pts[1-t.side];
+  const color=lightning?'#9866ff':t.side?'#ff9b38':t.slot===4?'#ff7464':'#38cffa';
+  c.save();
+  pts.forEach(([a,b],j)=>{
+    const active=j===t.side && ms>=0;
+    c.save();c.translate(a,b+h*(w>h?.077:.057));c.scale(1,.24);c.rotate(clock*.0015);
+    const r=Math.min(w,h*.62)*(active?.126:.085);
+    for(const s of [1,.86]){
+      c.beginPath();c.arc(0,0,r*s,0,Math.PI*2);c.lineWidth=active?3:1.6;
+      c.strokeStyle=j?'#ffe3a4':'#afffff';c.shadowColor=j?'#ff971c':'#13b6ff';c.shadowBlur=6;c.stroke();
+    }
+    c.setLineDash([5,6]);c.beginPath();c.arc(0,0,r*.7,0,Math.PI*2);c.stroke();c.restore();
+  });
+  if(ms<0){c.restore();return;}
+  if(ms<370 && !t.side){
+    const q=ms/370;
+    ribbon(c,u=>[(t.slot-.5)*w/6*(1-u)+x*u,h*.839+(y-h*.839)*u],q,color,.2);
+  }
+  if(ms<460) shine(c,[x,y],w*.105*Math.sin(ms/460*Math.PI),color);
+  t.hits.forEach((hit,k)=>{
+    const dt=ms-640-k*175;
+    if(dt>=-510&&dt<0){
+      const p=1+dt/510;
+      if(lightning){
+        const a=t.slot===3?tx-w*.17:x,b=t.slot===3?h*.215:y;
+        const bolt=Array.from({length:27},(_,n)=>{
+          const f=n/26, noise=Math.sin(n*137+Math.floor(ms/58)*22)*Math.sin(f*Math.PI);
+          return [a+(tx-a)*p*f+noise*14,b+(ty-b)*p*f+noise*19];
+        });
+        stroke(c,bolt,color,5,13);stroke(c,bolt,'#fff9ff',1.5);
+        for(let z=6;z<23;z+=7){
+          const [a,b]=bolt[z];
+          stroke(c,[[a,b],[a-18,b+4],[a-14,b+14],[a-32,b+23]],'#ddd6ff',1);
+        }
+      } else {
+        const lift=t.hits.length>1?.19-k*.064:t.slot===4?.12:.06;
+        const curve=u=>[x+u*(tx-x),y+(ty-y)*u-h*lift*Math.sin(Math.PI*u)];
+        ribbon(c,curve,p*p,color,.35);
+        if(t.hits.length>1) {
+          const [a,b]=curve(p*p);
+          stroke(c,[[a-13,b-17],[a-8,b-12],[a+7,b-12]],'#bcf9ff',2);
+        }
+      }
+    }
+    if(dt>=0&&dt<350){
+      const p=dt/350;c.save();c.globalAlpha=1-p;
+      shine(c,[tx,ty],w*.17,color);
+      for(let n=0;n<19;n++){
+        const a=n*2.4, r=(.06+.14*p)*w*(.6+.4*Math.sin(n*5));
+        const ray=f=>[tx+Math.cos(a)*r*f,ty+Math.sin(a)*r*f];
+        stroke(c,[ray(.53),ray(1)],n%2?color:'#fff',1.6);
+      }
+      c.restore();
+    }
+  });
+  c.restore();
+}
+function floatLoss(c,hit,[x,y],k,p,w,reduced){
+  c.save();c.translate(x,y-w*.17-(reduced?k*22:p*Math.min(115,w*.28)));
+  c.globalAlpha=Math.min(1,(1-p)*4);c.textAlign='center';
+  c.font='bold '+Math.min(24,w*.055)+'px serif';
+  const label=(hit.combo?'连击':'')+(hit.crit?'暴击 ':'')+'−'+hit.lost;
+  c.strokeStyle='#4b2019';c.lineWidth=3.5;c.strokeText(label,0,0);
+  c.fillStyle=hit.crit?'#ffe98d':'white';c.fillText(label,0,0);c.restore();
 }
 </script>
 <script>
@@ -567,7 +939,7 @@ world.onclick = e => {
   panel(pin.textContent, '<p>'+pin.dataset.note+'</p>', '继续游览');
 };
 dialog.onclick = e => {
-  if (e.target !== dialog) return;
+  if (e.target !== dialog || inJourney()) return;
   const box = dialog.getBoundingClientRect();
   if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close();
 };
@@ -591,7 +963,8 @@ function refresh() {
   document.querySelectorAll('.pin').forEach(pin=>pin.classList.toggle('active',pin.id===target && (cleared!==3 || advanced)));
 }
 function show(body, style='') {
-  clearTimeout(timer);
+  leaveDuel();
+  $('back').setAttribute('aria-label',style.includes('duel')?'返回历练':'返回山门');
   dialog.className = style;
   $('sheet').innerHTML = body;
   if (!dialog.open) dialog.showModal();
@@ -616,6 +989,10 @@ function character() {
       <span>灵气 ${spirit()} / ${advanced?150:50}</span></div>
     <p>${advanced?'已突破炼气二层。':ready?'灵气已满，可突破至炼气二层。':'通关主线前三战，攒满灵气后回到道身突破。'}</p>`,
     ready?'突破':advanced?'继续历练':'返回山门',ready?'advance':advanced?'path':'close');
+  if(ready) {
+    dialog.classList.add('promotion');
+    $('back').setAttribute('aria-label','返回历练');
+  }
 }
 function spells() {
   const names = formation();
@@ -650,8 +1027,21 @@ $('journey').onclick = path;
 $('arts').onclick = spells;
 $('profile').onclick = $('cultivate').onclick = character;
 $('wallet').onclick = () => panel('储物袋',`<p>弟子令牌</p><div class="stats"><span>灵石 ${cleared===3?10:0}</span><span>仙玉 0</span></div><p>${cleared===3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p>`);
-dialog.addEventListener('close',()=>clearTimeout(timer));
-$('back').onclick = () => dialog.close();
+function inJourney(){
+  return dialog.matches('.duel,.promotion');
+}
+dialog.addEventListener('close',()=>{ if(!dialog.open) leaveDuel(); });
+dialog.addEventListener('cancel',e=>{
+  if(inJourney()){
+    e.preventDefault();
+    $('back').click();
+  }
+});
+$('back').onclick = () => {
+  if($('log') && !$('log').hidden) return $('report').click();
+  if(inJourney()) return path();
+  dialog.close();
+};
 $('sheet').onclick = e => {
   const button=e.target.closest('button');
   if(!button) return;
@@ -676,7 +1066,7 @@ refresh();
 
 </script>
 <script>(() => {
-  const release = "ebdf0b7d17d66102";
+  const release = "acfca37760effbc6";
   const app = document.getElementById("game");
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");

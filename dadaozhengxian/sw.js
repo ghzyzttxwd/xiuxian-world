@@ -1,13 +1,14 @@
 // Replaced by tools/build_pwa.py. Never claim URLs or touch caches of sibling games.
-const release = "ebdf0b7d17d66102";
+const release = "acfca37760effbc6";
 const files = {
   "OFL.txt": "sha256-VBB1OeQVzCHZd1K3sXOMPRUkUYY/ZeLE5RVW086rGrk=",
   "app.webmanifest": "sha256-B+ZqLM7wS4lAysaQECWzzWV7JrmzLpdw0QGZU1SpyK4=",
   "archive.webp": "sha256-hVu1edxdXNZ2zBhb+6ECPvy7hIzZFn8eIxBHHtPB3XY=",
   "arts.webp": "sha256-FZRXTUkvcxCxFx8c/kjRvWLZmmk/EUd0W8Nrgnl+hWI=",
   "bai.webp": "sha256-/3EMhUZp+a8ydxaJHqlucGh/QtOWC5v27a8z+0OhGGE=",
-  "brush.woff": "sha256-0pw04fE06sJ9xnPcVET4M6CnNaCNVcMiWHUTmSmSEr0=",
+  "brush.woff": "sha256-5n8kIQigxJnJKT2m6hkqk+jieAn6jqt+VaAkNhOoQuY=",
   "chi.webp": "sha256-zFVqKI1zMAiRFpeiyLhWL48B8iDN35Dsp6h6FW3+NH8=",
+  "disciples.webp": "sha256-GfF7rbU1/pJ3MTEBmcx55f16Ke6+YY2MQN4aMznE2Ss=",
   "engine-3afc4756a94efd4c.bin": "sha256-OvxHVqlO/UzmIJ4NI089D4LOC7qlQioNvxQbUZ/Ht58=",
   "engine-43133c9ec323df2f.bin": "sha256-QxM8nsMj3y9FSjcLMM1qL1UFLZbYiJyUL+vhsAYo2wQ=",
   "engine-7666280932b09706.bin": "sha256-dmYoCTKwlwaA0/tzHOFiAaZA0y8NxLx0JmBHoRATjww=",
@@ -18,9 +19,11 @@ const files = {
   "qing.webp": "sha256-Syg6ZIQ1c2BW/xCMErKf7nbiZcdVo0YgO5qTdOtJzI4=",
   "rivals.webp": "sha256-Hj9G9n0ScH/zNACKVhO9MVwKRM3QP1K3o1l4jkYsdbg=",
   "seasons.webp": "sha256-ZnC1sKCrXzcp6di8TcVhDz5bLhDtnFZTuNj++2vvvZU=",
+  "six.webp": "sha256-TM5aJY7tnscCyc4MffSkhVopZtYyQdvQZ/alDGHEf78=",
   "spells.webp": "sha256-C4+JmTP+v8Wb27pZMH/B+LdRDj73eK7RdB8wEnHyH+8=",
-  "index.html": "sha256-VcgzgZq0Ej5ZUQo7ZoF5MypoZCMpXM4ayF/WM5vTf04=",
-  "city.html": "sha256-X08vgEnP0MQ5u1djtYbWtvLZl8RChHXTe3mkc4BNX+g="
+  "summit.webp": "sha256-t16VmnzenOTFj+V6ChRolbQIGz5ulGg1Tu/nsjwrrVA=",
+  "index.html": "sha256-qyvCWSNRNjEDlpVw33308udw0rpVEIFN32UGhnAXyLw=",
+  "city.html": "sha256-+JXuHla5iH/beB33zJUCDJAy/y55iikFdwQVsqtu3GA="
 };
 const scopeURL = self.registration.scope;
 const family = "dadao-offline:" + scopeURL + ":";
