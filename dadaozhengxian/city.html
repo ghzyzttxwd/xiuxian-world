@@ -366,59 +366,93 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 @media(max-height:500px) and (orientation:landscape) {
   #arena .caption { position:absolute }
 }
-/* Jade inlays. Position the illustration inside the rim so a neighbouring
-   tile never shows through. Cards have the same face on both sides. */
-.grade1 { --rim:#f2f9ff; --vein:#9fb6c8; --inkstone:#273b4b }
-.grade2 { --rim:#97ffd4; --vein:#25bf88; --inkstone:#04483c }
-.grade3 { --rim:#e9caff; --vein:#ab69f1; --inkstone:#481a6d }
-.grade4 { --rim:#ffed99; --vein:#f5b436; --inkstone:#743e0c }
-.grade5 { --rim:#ffc088; --vein:#fa691d; --inkstone:#862d06 }
-.grade6 { --rim:#ffaaa2; --vein:#ed2943; --inkstone:#7c1027 }
+/* The jewel and translucent rim carry grade colour. The gold fittings,
+   the art and the promotion stars keep their original colours. */
+.grade1 { --rim:#f2f9ff; --vein:#dceafb; --inkstone:#273b4b }
+.grade2 { --rim:#97ffd4; --vein:#00de92; --inkstone:#04483c }
+.grade3 { --rim:#e9caff; --vein:#b447ff; --inkstone:#481a6d }
+.grade4 { --rim:#ffed99; --vein:#ffc122; --inkstone:#743e0c }
+.grade5 { --rim:#ffc088; --vein:#ff6b05; --inkstone:#862d06 }
+.grade6 { --rim:#ffaaa2; --vein:#ed1131; --inkstone:#7c1027 }
 .grade7 { --rim:#fff1bc; --vein:#a382fc; --inkstone:#372567 }
 .seal {
   position:relative; display:block; isolation:isolate; color:var(--rim);
-  border-radius:10% / 6%; border:1px solid var(--rim);
-  background:linear-gradient(117deg,var(--rim),var(--vein) 15%,var(--inkstone) 38%,var(--vein) 72%,var(--rim));
-  box-shadow:0 0 0 1px var(--inkstone),inset 0 0 0 1px #fffffc8c,0 3px 7px #020c18ba;
-  container-type:size; --shine:140%;
+  container-type:size; --shine:140%; --metal:url('fittings.webp');
+  filter:drop-shadow(0 2px 2px #000c);
 }
 .seal i {
-  position:absolute; inset:3px 2px; border-radius:8% / 4%;
+  position:absolute; inset:5.8% 1.65% 5.1%;
+  clip-path:polygon(13% 1%,50% 0,87% 1%,100% 9%,100% 89%,88% 96%,50% 100%,12% 96%,0 89%,0 9%);
   background-position:var(--x) var(--y); background-repeat:no-repeat;
-  box-shadow:inset 0 0 0 1px var(--inkstone),inset 0 -10px 16px var(--inkstone);
-  overflow:hidden;
+  background-color:var(--inkstone); overflow:hidden;
+  box-shadow:inset 0 0 8cqw 1cqw var(--inkstone);
 }
+.seal i:before,.seal i:after { content:""; position:absolute; inset:0 }
+
 .seal i:after {
-  content:""; position:absolute; inset:0;
   background:linear-gradient(168deg,transparent 40%,#fffea895,transparent 60%) 50% var(--shine)/100% 230% no-repeat;
 }
 .seal.array i { background-image:url('spells.webp'); background-size:300% 100% }
 .seal.flame i { background-image:url('six.webp'); background-size:300% 200% }
 .seal.atlas i { background-image:url('jade.webp'); background-size:500% 200% }
 .seal:before,.seal:after {
-  content:""; position:absolute; z-index:1; height:6.6%; left:7%; right:7%; top:-1px;
-  background:linear-gradient(90deg,#96612e,#ffe8aa 24%,#c88c39 40%,#fffad7 50%,#c88c39 60%,#ffe8aa 76%,#96612e);
-  clip-path:polygon(0 0,100% 0,94% 82%,94% 35%,77% 28%,71% 63%,65% 34%,60% 34%,50% 100%,40% 34%,35% 34%,29% 63%,23% 28%,6% 35%,6% 82%);
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:var(--metal) 0 0 / 233.333333% 100% no-repeat;
 }
-.seal:after { top:auto; bottom:-1px; transform:scaleY(-1) }
-.seal b,.seal em { position:absolute; writing-mode:vertical-rl; white-space:nowrap; font-style:normal }
+.seal:before {
+  background-color:var(--vein);
+  background-blend-mode:luminosity;
+  -webkit-mask:var(--metal) 0 0 / 233.333333% 100% no-repeat;
+  mask:var(--metal) 0 0 / 233.333333% 100% no-repeat;
+  filter:brightness(1.36);
+}
+.seal.grade1:before { filter:grayscale(.78) brightness(2.1) }
+.seal.grade6:before { filter:brightness(1.13) }
+.seal.grade7:before {
+  background-image:var(--metal),repeating-linear-gradient(180deg,
+    #ff4a8b 0%,#ffbd39 8%,#63ffad 16%,#2ee7ff 25%,#5a76ff 32%,#bd52ff 42%,#ff4a8b 50%);
+  background-size:233.333333% 100%,100% 200%;
+  background-blend-mode:luminosity,normal;
+  animation:immortal-rim 5s linear infinite;
+}
+@keyframes immortal-rim { to { background-position:0 0,0 100% } }
+@media(prefers-reduced-motion:reduce) {
+  .seal.grade7:before { animation:none }
+}
+.seal:after { background-position:75% 0 }
+.seal b,.seal em {
+  position:absolute; writing-mode:vertical-rl; white-space:nowrap; font-style:normal;
+  text-align:center; text-shadow:0 1px 2px #240b02,0 0 .17em #290c01,0 0 .3em #160904;
+}
 .seal b {
-  right:5%; top:50%; transform:translateY(-50%); text-shadow:0 1px 2px black,0 0 4px #000;
-  padding:.4em .06em; color:#fffce8; letter-spacing:.02em;
-  font:min(16cqh,29cqw,26px)/1.06 var(--brush);
-  background:linear-gradient(transparent,#061425a6 15% 85%,transparent);
+  right:6%; top:44.5%; transform:translateY(-50%); color:#fff1c5;
+  font:min(12cqh,26cqw)/1.1 var(--brush); letter-spacing:.035em;
+  -webkit-text-stroke:.018em #ffe4a7;
 }
 .seal em {
-  left:6%; top:5%; color:var(--inkstone); font:700 min(11cqh,20cqw,15px)/1.15 serif;
-  padding:.35em .08em .65em; text-shadow:none; background:linear-gradient(var(--rim),var(--vein));
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);
+  display:grid; place-items:center; left:4.3%; top:11%; width:26%; height:46%; z-index:2;
+  padding:0; border:0; background:none; color:#fff1cc;
+  font:600 min(7.8cqh,16.5cqw)/1 var(--brush);
+}
+.seal.grade4 em { height:31% }
+.seal.grade4 em,.seal.grade5 em { font-size:min(9cqh,17cqw) }
+.seal em:before,.seal em:after { content:""; position:absolute; z-index:-1 }
+.seal em:before {
+  inset:6% 8% 6%; border-radius:42% / 14%;
+  background:linear-gradient(90deg,var(--inkstone),#17101d 50%,var(--inkstone));
+}
+.seal em:after { inset:0; background:var(--metal) 100% 0/700% 181.81818% no-repeat }
+
+.seal i:before {
+  background:linear-gradient(90deg,#7c380e,#ffec9b 45%,#b05312) 15.6% 0 / 1.45% 7.8% no-repeat,
+     linear-gradient(transparent 65%,#060f23c9 86%,var(--inkstone)),linear-gradient(90deg,transparent 54%,#05051870);
 }
 .collection { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 4px; margin:10px auto 20px; max-width:380px }
-.collection .seal,.card .seal { height:min(19dvh,37vw,178px); aspect-ratio:.59; margin:0 auto 5px }
+.collection .seal,.card .seal { height:min(19dvh,37vw,178px); aspect-ratio:.525; margin:0 auto 5px }
 .collection small { display:block; font:14px/1.2 var(--brush); color:#ffe8b5 }
 .cards { margin-bottom:9px }
-.cards .seal { height:min(24dvh,44vw,200px) }
-.minor .seal { height:min(15dvh,28vw,127px) }
+.cards .seal { height:min(25dvh,49vw,216px) }
+.minor .seal { height:min(16dvh,32vw,139px) }
 
 #detail.archive.reveal #sheet { justify-content:safe center; padding-block:max(10px,env(safe-area-inset-top)); gap:4px }
 #detail.archive.reveal .headline { margin:0 0 12px }
@@ -451,24 +485,21 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   right:calc(var(--depth)*13.2%);
 }
 .deck[data-side="1"] .seal { right:auto; left:calc(var(--depth)*13.2%) }
-.deck .seal:not([data-depth="0"]) { height:calc(93% - var(--depth)*2%); box-shadow:0 2px 4px #031a28fa }
+.deck .seal:not([data-depth="0"]) { height:calc(93% - var(--depth)*2%); filter:drop-shadow(0 2px 1px #001327) }
 .deck .seal:not([data-depth="0"]) i { filter:brightness(.59) saturate(.8) }
 .deck .seal:not([data-depth="0"]) em { display:none }
 .deck .seal:not([data-depth="0"]) b {
-  left:0; right:auto; width:39%; padding:0; text-align:center; display:grid; place-items:center;
-  font-size:min(16cqh,26cqw); color:var(--rim); background:none;
+  left:3%; right:auto; width:35%; padding:0; text-align:center; display:grid; place-items:center;
+  font-size:min(13.1cqh,26cqw); color:var(--rim); background:none;
 }
-.deck[data-side="1"] .seal:not([data-depth="0"]) b { left:auto; right:0 }
-.deck .lit {
-  box-shadow:0 0 2px 2px #fff6ce,0 0 11px 4px var(--aura),0 -8px 23px var(--aura);
-  border-color:#fffce0;
-}
+.deck[data-side="1"] .seal:not([data-depth="0"]) b { left:auto; right:3% }
+.deck .lit { filter:drop-shadow(0 0 2px #fffbda) drop-shadow(0 0 6px var(--aura)) }
 .deck .lit b { color:#fff4ba }
 
 @media(max-height:660px) {
   #detail.archive.reveal #sheet { gap:0 }
-  .cards .seal { height:min(21dvh,37vw) }
-  .minor .seal { height:min(13.5dvh,24vw) }
+  .cards .seal { height:min(23dvh,44vw) }
+  .minor .seal { height:min(14.5dvh,29vw) }
   .rack { padding-bottom:5px }
 }
 @media(max-height:500px) and (orientation:landscape) {
@@ -478,8 +509,6 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   .axis { top:50%; left:0; height:1px; width:100%; background:linear-gradient(90deg,transparent,#eee0b6,transparent) }
   .axis:after { left:49%; top:-3px }
   .cards .seal { height:38dvh }
-  .minor .seal { height:15dvh }
-
   #inspect .collection { grid-template-columns:repeat(6,1fr); max-width:720px }
   #inspect .seal { height:min(42dvh,22vw) }
 }
@@ -490,33 +519,23 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #detail.duel,#detail.archive { box-shadow:none }
 #sheet .deck:focus-visible { outline-offset:0; outline:1px solid #eed094 }
 
-/* The star colour is independent of the grade ribbon. */
-.stars {
-  position:absolute; left:0; top:calc(100% + 3px); width:100%; height:var(--star,17px);
-  display:flex; justify-content:center; pointer-events:none;
-  filter:drop-shadow(0 1px 1px #001322) drop-shadow(0 0 2px #04101d);
+
+/* One through five gems in a single row above the lower gold filigree. */
+.seal .stars {
+  position:absolute; left:8%; right:8%; bottom:14%; height:min(9cqh,16.6cqw);
+  display:flex; justify-content:center; align-items:center; pointer-events:none; z-index:2;
+  filter:drop-shadow(0 1px 1px #060613) drop-shadow(0 0 2px #050916);
 }
 .stars.white { color:#fff }
-.stars.blue { color:#369aff }
-.stars.violet { color:#bb66ff }
-.stars.red { color:#ff363f }
-.stars svg { width:var(--star,17px); height:100%; min-width:0; fill:currentColor; stroke:#172639; stroke-width:.65 }
-.card .seal,.collection .seal { margin-bottom:calc(var(--star,17px) + 5px) }
-.minor,.collection { --star:14px }
-.best .seal { margin-bottom:24px }
-.deck { --star:12px }
+.stars.blue { color:#309aff }
+.stars.violet { color:#bf65ff }
+.stars.red { color:#ff323f }
+.seal .stars svg { width:auto; height:100%; aspect-ratio:1; min-width:0; fill:currentColor; stroke:#15122e; stroke-width:.55 }
 .deck .seal:not([data-depth="0"]) .stars { display:none }
-.rack { padding-bottom:16px; height:clamp(83px,14dvh,156px) }
-@media(max-height:660px){
-  .cards,.collection { --star:13px }
-  .minor { --star:11px }
-  .cards { margin-bottom:5px }
-  .best .seal { --star:13px; margin-bottom:18px }
-}
+.best .seal { box-shadow:none }
+@media(max-height:660px) { .cards { margin-bottom:5px } }
 @media(max-height:500px) and (orientation:landscape) {
-  .rack { height:76dvh; gap:12% }
-  .minor .seal { height:13dvh }
-  .minor { --star:9px }
+  .minor .seal { height:15dvh }
   .axis { top:51% }
 }
 #returnTrial, #appHint, #appInstall {
@@ -1453,7 +1472,7 @@ refresh();
 
 </script>
 <script>(() => {
-  const release = "53064ace8a73a186";
+  const release = "654655c58fd9bc66";
   const app = document.getElementById("game");
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
