@@ -1,5 +1,5 @@
 // Replaced by tools/build_pwa.py. Never claim URLs or touch caches of sibling games.
-const release = "749ee14ecb8b96d9";
+const release = "3af54edea8632413";
 const files = {
   "OFL.txt": "sha256-VBB1OeQVzCHZd1K3sXOMPRUkUYY/ZeLE5RVW086rGrk=",
   "app.webmanifest": "sha256-B+ZqLM7wS4lAysaQECWzzWV7JrmzLpdw0QGZU1SpyK4=",
@@ -15,6 +15,7 @@ const files = {
   "engine-7666280932b09706.bin": "sha256-dmYoCTKwlwaA0/tzHOFiAaZA0y8NxLx0JmBHoRATjww=",
   "icon-192.png": "sha256-SRFjFwvUp78JxxcXV/xAGJVqy+46GD/KYqcdzMwsJDY=",
   "icon-512.png": "sha256-XKRM5CMecJHG4fqpPjT608y/mSIsQzYtsZmVtkgrbaM=",
+  "jade.webp": "sha256-//es99HUIS6VQJ1Rxd+MFFjmSDdV2hXS4Hgtxn2+RfI=",
   "mist.webp": "sha256-0QEQESwze+Uo7KWMsfVC0WfCP3YYQgk6kJ1VcKko03I=",
   "panorama.webp": "sha256-ZdBMtKD4uNOr+uLSG6+CgF9Mn7hJ8eG/VvSgXd9B3gE=",
   "qing.webp": "sha256-Syg6ZIQ1c2BW/xCMErKf7nbiZcdVo0YgO5qTdOtJzI4=",
@@ -23,8 +24,8 @@ const files = {
   "six.webp": "sha256-TM5aJY7tnscCyc4MffSkhVopZtYyQdvQZ/alDGHEf78=",
   "spells.webp": "sha256-C4+JmTP+v8Wb27pZMH/B+LdRDj73eK7RdB8wEnHyH+8=",
   "summit.webp": "sha256-t16VmnzenOTFj+V6ChRolbQIGz5ulGg1Tu/nsjwrrVA=",
-  "index.html": "sha256-xcH5VYoEhc9+VMvbfbEgNqo0O8wv8ksL2SqIBIiIEcI=",
-  "city.html": "sha256-s1WzaQ1kX/tg+okFn6pVOpkTivZ/Iwwz3CXA5pmD9GU="
+  "index.html": "sha256-dmBe4K52Jl7Rf4m4DWmDK+KryBc/JisP1MEPeThX9R4=",
+  "city.html": "sha256-sOw79d9VhOLN5omdNmYB4fka7NTusrd7hEU4aNmbEu0="
 };
 const scopeURL = self.registration.scope;
 const family = "dadao-offline:" + scopeURL + ":";

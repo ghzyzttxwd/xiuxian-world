@@ -114,18 +114,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 .archive.reveal #sheet { justify-content:center; background:#071523ab; gap:14px }
 #results { width:100%; max-width:418px }
 .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 14px }
-.card { background:linear-gradient(#1c3144,#193e50); color:#baddff; line-height:1.6; border:1px solid; border-radius:3px; box-shadow:inset 0 0 0 3px #06112261,0 5px 14px #0313207a; overflow:hidden; padding:6px 0 }
-.card i { display:block; background:url('spells.webp') 0 40% / 300% 200%; aspect-ratio:1; margin:-6px 0 4px; mask-image:linear-gradient(black 75%,transparent) }
-.card:nth-child(2) i { background-position:50% 44% }
-.card:nth-child(3) i { background-position:100% 42% }
-.card b { display:block; font:clamp(16px,4.8vw,22px) var(--brush); color:#fffbe6 }
-.card.t4 { color:#ffde96; background:linear-gradient(#694b23,#9d5424 65%,#572513); box-shadow:0 0 13px #f2ac4a }
-.card.t3 { color:#e7ccff; background:linear-gradient(#514262,#442862) }
-.card.t2 { color:#9dfff9; background:#1a594e }
-.card small { font-size:12px }
 .minor { grid-template-columns:repeat(4,1fr); gap:6px }
-.minor b { font-size:16px }
-.minor .card { padding:4px 1px }
 .reveal .card { animation:unseal .44s backwards; animation-delay:var(--delay) }
 @keyframes unseal { from { opacity:0; transform:translateY(15px) rotateY(80deg) } }
 @media (max-height:650px) {
@@ -148,7 +137,6 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  #task { gap:4px; padding-inline:4px }
  #map { width:28% }
  .cards { gap:4px }
- .card b { font-size:16px }
 }
 @media (min-aspect-ratio:3/2) {
  #map,aside { display:none }
@@ -169,8 +157,6 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  #results { display:flex; max-width:550px; gap:10px; align-items:center }
  .cards { width:55% }
  .minor { width:45%; grid-template-columns:repeat(3,1fr) }
- .minor .card b { font-size:14px }
- .card b { font-size:16px }
  .archive #sheet .headline { font-size:28px }
  #sheet .primary { min-height:40px }
 }
@@ -283,18 +269,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #cast.self { left:14% }
 #cast.enemy { right:14%; color:#ffedc5; background:linear-gradient(#673a2718,#642c1cda 19% 77%,transparent) }
 #cast:empty { display:none }
-.tray { position:absolute; bottom:0; width:100%; padding:8px 3% var(--edge-bottom); background:linear-gradient(#132c37a8,#102e3de8 50%,#081620); border-top:2px solid #d8bd88; box-shadow:0 -5px 12px #11233057,inset 0 2px #4d6059 }
-.deck,.controls { display:flex; justify-content:space-between; gap:4px }
-.deck { margin:3px 0 7px; border-bottom:2px solid #c9ac6c; padding-bottom:9px }
-.seal {
-  position:relative; display:grid; place-items:center; flex:1; height:clamp(73px,12.8dvh,138px);
-  color:white; background:linear-gradient(#02051826,#04102482),url('six.webp') var(--col) var(--row)/auto 201%;
-  border:1px solid #84c9d0; border-radius:6px 2px; box-shadow:0 0 0 1px #19242a,inset 0 0 0 2px #00182488;
-}
-.seal.s0 { border-color:#ffe192 }
-.seal.s2,.seal.s3 { border-color:#ceaeff }
-.seal b { writing-mode:vertical-rl; text-shadow:0 1px 3px black,0 0 5px black; font:clamp(15px,2.36dvh,23px)/1 var(--brush); letter-spacing:.06em }
-.seal.lit { transform:translateY(-10%); border-color:#fff3ab; box-shadow:0 0 13px #ffc442,inset 0 0 12px #ffb42b }
+.controls { display:flex; justify-content:space-between; gap:4px }
 #sheet .controls button { padding:0; min-height:42px; flex:1; font-size:clamp(17px,4.8vw,21px); border:none }
 #sheet #finish { background:linear-gradient(100deg,#69513388,#efce83aa,#69513388); border-block:1px solid #dfb165 }
 #log { position:absolute; z-index:6; inset:0; padding:var(--edge) 7% 24px; overflow:auto; background:#0b2236f7; text-align:left; overscroll-behavior:contain }
@@ -329,8 +304,6 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  .triumph section p { margin:3px auto }
  .triumph section b { font-size:18px }
  .triumph .heroArt { right:-6% }
- .tray { padding-top:3px; padding-bottom:4px }
- .deck { margin-bottom:0; padding-bottom:4px }
 }
 @media(max-height:500px) and (orientation:landscape) {
  #detail.duel { width:100%; background-size:100% 140%; background-position:center 55% }
@@ -338,9 +311,6 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  .status { width:42% }
  .status>div:first-child { gap:6px }
  #arena { width:100% }
- .tray { right:0; width:35%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:6px }
- .deck { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
- .deck .seal { height:29dvh }
  #sheet .controls button { font-size:15px }
  .caption { position:absolute; top:30%; left:32%; transform:translateX(-50%) }
  #actor0 { left:12% }
@@ -360,11 +330,9 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #arena .gauge { align-items:center }
 #arena .status small { letter-spacing:.05em }
 #arena .controls button { min-width:0 }
-#sheet .deck .seal { min-width:0 }
 @media(max-width:365px) {
   .status b { font-size:4.3vw }
   .status>div:first-child { gap:4px }
-  .seal b { font-size:min(4.65vw,2.5dvh) }
   #sheet .best { left:4% }
 }
 @media(max-height:500px) and (orientation:landscape) {
@@ -392,6 +360,129 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 @media(max-height:500px) and (orientation:landscape) {
   #sheet #skipIntro { bottom:3%; right:40% }
 }
+/* Jade inlays. Position the illustration inside the rim so a neighbouring
+   tile never shows through. Cards have the same face on both sides. */
+.grade1 { --rim:#f2f9ff; --vein:#9fb6c8; --inkstone:#273b4b }
+.grade2 { --rim:#97ffd4; --vein:#25bf88; --inkstone:#04483c }
+.grade3 { --rim:#e9caff; --vein:#ab69f1; --inkstone:#481a6d }
+.grade4 { --rim:#ffed99; --vein:#f5b436; --inkstone:#743e0c }
+.grade5 { --rim:#ffc088; --vein:#fa691d; --inkstone:#862d06 }
+.grade6 { --rim:#ffaaa2; --vein:#ed2943; --inkstone:#7c1027 }
+.grade7 { --rim:#fff1bc; --vein:#a382fc; --inkstone:#372567 }
+.seal {
+  position:relative; display:block; isolation:isolate; color:var(--rim);
+  border-radius:10% / 6%; border:1px solid var(--rim);
+  background:linear-gradient(117deg,var(--rim),var(--vein) 15%,var(--inkstone) 38%,var(--vein) 72%,var(--rim));
+  box-shadow:0 0 0 1px var(--inkstone),inset 0 0 0 1px #fffffc8c,0 3px 7px #020c18ba;
+  container-type:size; --shine:140%;
+}
+.seal i {
+  position:absolute; inset:3px 2px; border-radius:8% / 4%;
+  background-position:var(--x) var(--y); background-repeat:no-repeat;
+  box-shadow:inset 0 0 0 1px var(--inkstone),inset 0 -10px 16px var(--inkstone);
+  overflow:hidden;
+}
+.seal i:after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(168deg,transparent 40%,#fffea895,transparent 60%) 50% var(--shine)/100% 230% no-repeat;
+}
+.seal.array i { background-image:url('spells.webp'); background-size:300% 100% }
+.seal.flame i { background-image:url('six.webp'); background-size:300% 200% }
+.seal.atlas i { background-image:url('jade.webp'); background-size:500% 200% }
+.seal:before,.seal:after {
+  content:""; position:absolute; z-index:1; height:6.6%; left:7%; right:7%; top:-1px;
+  background:linear-gradient(90deg,#96612e,#ffe8aa 24%,#c88c39 40%,#fffad7 50%,#c88c39 60%,#ffe8aa 76%,#96612e);
+  clip-path:polygon(0 0,100% 0,94% 82%,94% 35%,77% 28%,71% 63%,65% 34%,60% 34%,50% 100%,40% 34%,35% 34%,29% 63%,23% 28%,6% 35%,6% 82%);
+}
+.seal:after { top:auto; bottom:-1px; transform:scaleY(-1) }
+.seal b,.seal em { position:absolute; writing-mode:vertical-rl; white-space:nowrap; font-style:normal }
+.seal b {
+  right:5%; top:50%; transform:translateY(-50%); text-shadow:0 1px 2px black,0 0 4px #000;
+  padding:.4em .06em; color:#fffce8; letter-spacing:.02em;
+  font:min(16cqh,29cqw,26px)/1.06 var(--brush);
+  background:linear-gradient(transparent,#061425a6 15% 85%,transparent);
+}
+.seal em {
+  left:6%; top:5%; color:var(--inkstone); font:700 min(12cqh,19cqw,15px)/1.15 serif;
+  padding:.35em .08em .65em; text-shadow:none; background:linear-gradient(var(--rim),var(--vein));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);
+}
+.collection { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 4px; margin:10px auto 20px; max-width:380px }
+.collection .seal,.card .seal { height:min(19dvh,37vw,178px); aspect-ratio:.59; margin:0 auto 5px }
+.collection small,.card small { display:block; font:14px/1.2 var(--brush); color:#ffe8b5 }
+.cards { margin-bottom:9px }
+.cards .seal { height:min(24dvh,44vw,200px) }
+.minor .seal { height:min(15dvh,28vw,127px) }
+.minor small { font-size:12px }
+#detail.archive.reveal #sheet { justify-content:safe center; padding-block:max(10px,env(safe-area-inset-top)); gap:4px }
+#detail.archive.reveal .headline { margin:0 0 12px }
+#detail.archive.reveal p { margin:2px 0 10px }
+#inspect {
+  position:absolute; z-index:6; inset:0; background:radial-gradient(ellipse,#163e51ee,#051325fa);
+  display:flex; flex-direction:column; justify-content:safe center; align-items:center; overflow:auto; padding:20px 0;
+}
+#inspect .collection { width:92% }
+#inspect .seal { height:min(24dvh,42vw,186px) }
+.duel:has(#inspect:not([hidden])) #back { display:none }
+.tray {
+  position:absolute; bottom:0; width:100%; padding:0 1.6% var(--edge-bottom);
+  background:linear-gradient(transparent,#102b3b9c 30%,#06192bef 78%,#041324);
+}
+.rack {
+  height:clamp(75px,13dvh,145px); position:relative; display:flex; gap:4%;
+  margin-bottom:4px; padding-bottom:9px; border-bottom:1px solid #e7c68699;
+}
+#sheet .deck { display:block; width:48%; padding:0; border:0; height:100%; --aura:#6feafb }
+#sheet .deck[data-side="1"] { --aura:#ffa761 }
+.axis {
+  position:absolute; left:50%; top:8%; bottom:10%; width:1px;
+  background:linear-gradient(transparent,#eedeaf 40% 60%,transparent);
+}
+.axis:after { content:""; position:absolute; left:-3px; top:50%; width:5px; height:5px; transform:rotate(45deg); background:#b68b47; border:1px solid #ffefbc }
+.deck .seal {
+  position:absolute; bottom:0; height:100%; width:34%;
+  transform:translate(var(--shift,0%),var(--lift,0%)); transform-origin:bottom center;
+  right:calc(var(--depth)*13.2%);
+}
+.deck[data-side="1"] .seal { right:auto; left:calc(var(--depth)*13.2%) }
+.deck .seal:not([data-depth="0"]) { height:calc(93% - var(--depth)*2%); box-shadow:0 2px 4px #031a28fa }
+.deck .seal:not([data-depth="0"]) i { filter:brightness(.59) saturate(.8) }
+.deck .seal:not([data-depth="0"]) em { display:none }
+.deck .seal:not([data-depth="0"]) b {
+  left:0; right:auto; width:39%; padding:0; text-align:center; display:grid; place-items:center;
+  font-size:min(16cqh,26cqw); color:var(--rim); background:none;
+}
+.deck[data-side="1"] .seal:not([data-depth="0"]) b { left:auto; right:0 }
+.deck .lit {
+  box-shadow:0 0 2px 2px #fff6ce,0 0 11px 4px var(--aura),0 -8px 23px var(--aura);
+  border-color:#fffce0;
+}
+.deck .lit b { color:#fff4ba }
+
+@media(max-height:660px) {
+  #detail.archive.reveal #sheet { gap:0 }
+  .cards .seal { height:min(21dvh,37vw) }
+  .minor .seal { height:min(13.5dvh,24vw) }
+  .rack { padding-bottom:5px }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .tray { right:0; width:36%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:6px; background:linear-gradient(90deg,#06192b99,#071424e6) }
+  .rack { height:76dvh; flex-direction:column; gap:8%; justify-content:center }
+  #sheet .deck { width:100%; height:41%; max-height:130px }
+  .axis { top:50%; left:0; height:1px; width:100%; background:linear-gradient(90deg,transparent,#eee0b6,transparent) }
+  .axis:after { left:49%; top:-3px }
+  .cards .seal { height:38dvh }
+  .minor .seal { height:15dvh }
+  .minor small { display:none }
+  #inspect .collection { grid-template-columns:repeat(6,1fr); max-width:720px }
+  #inspect .seal { height:min(42dvh,22vw) }
+}
+
+@media(min-height:501px), (orientation:portrait) {
+  .minor .card:nth-child(n+5) { transform:translateX(52%) }
+}
+#detail.duel,#detail.archive { box-shadow:none }
+#sheet .deck:focus-visible { outline-offset:0; outline:1px solid #eed094 }
 #returnTrial, #appHint, #appInstall {
   position:absolute; z-index:3; top:calc(var(--edge) + 77px);
   padding:8px 10px; border:1px solid #eed08f; border-radius:5px;
@@ -410,6 +501,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   #appInstall {top:8px; left:35%}
 }
 </style>
+
 
 </head>
 <body>
@@ -584,6 +676,121 @@ function command(act,button){
   }
 }
 </script>
+<script>// One catalogue for the pavilion, formation, battle and reward views.
+// Tier belongs to a spell, never to the slot currently holding it.
+const grades = ['', '下品', '中品', '上品', '神通', '大神通', '无上', '真仙'];
+const artIndex = {
+  '四象剑阵':['array',0], '青霄引雷诀':['array',1], '剑气化虹':['array',2],
+  '惊雷指':['flame',1], '火弹术':['flame',4], '赤焰指':['flame',5],
+  '扫剑诀':['atlas',0], '走电术':['atlas',1], '刺剑术':['atlas',2],
+  '凝霜诀':['atlas',3], '御剑术':['atlas',4], '流火术':['atlas',5],
+  '冰锥术':['atlas',6], '开山拳':['atlas',7], '飞星剑':['atlas',8], '赤砂指':['atlas',9]
+};
+function jade(name) {
+  const tier = featured.concat(sample).find(([spell])=>spell===name)?.[1] || 1;
+  const [sheet, n] = artIndex[name], cols = sheet==='atlas'?5:3;
+  const x = (n%cols)*100/(cols-1), y = n>=cols?100:0;
+  return `<span class="seal ${sheet} grade${tier}" data-spell="${name}" data-grade="${tier}"
+    style="--x:${x}%;--y:${y}%" aria-label="${grades[tier]} · ${name}">
+    <i aria-hidden="true"></i><em>${grades[tier]}</em><b>${name}</b></span>`;
+}
+function collection(names, first=0) {
+  return `<div class="collection">${names.map((_,n)=>{
+    const slot=(first+n)%names.length;
+    return `<div>${jade(names[slot])}<small>第${'一二三四五六'[slot]}式</small></div>`;
+  }).join('')}</div>`;
+}
+function rack(names, skills) {
+  return `<div class="rack">${skills.map((list,j)=>
+    `<button class="deck" data-side="${j}" aria-label="查看${names[j]}六式">
+      ${list.map(jade).join('')}</button>`).join('')}<span class="axis" aria-hidden="true"></span></div>`;
+}
+// A turn advances once after the last damage segment. The recorded slot is
+// authoritative, including a repeated slot after an immobilized turn.
+function jadeQueue(arena, record, reduced) {
+  const decks = [...arena.querySelectorAll('.deck')];
+  const items = decks.map(d=>[...d.querySelectorAll('.seal')]);
+  const first = [0,0], moves = [];
+  function order(side, slot) {
+    const list = items[side];
+    first[side] = slot;
+    list.forEach((el,k)=>{
+      const depth = (k-slot+list.length)%list.length;
+      el.dataset.depth = depth;
+      el.style.setProperty('--depth',depth);
+      el.style.zIndex = list.length-depth;
+    });
+  }
+  order(0,0); order(1,0);
+  function cast(t) {
+    if(t.skipped) return;
+    order(t.side,t.slot-1);
+    items[t.side][t.slot-1].classList.add('lit');
+  }
+  function settle(index,clock) {
+    const t=record.turns[index];
+    if(t.skipped) return;
+    const el=items[t.side][t.slot-1];
+    el.classList.remove('lit');
+    el.style.removeProperty('--lift');
+    el.style.removeProperty('--shine');
+    const next=record.turns.slice(index+1).find(a=>a.side===t.side);
+    const side=t.side, target=next?next.slot-1:t.slot%items[side].length;
+    const old=items[side].map(card=>Number(card.dataset.depth));
+    order(side,target);
+    if(!reduced) items[side].forEach((card,k)=>{
+      const delta=(old[k]-Number(card.dataset.depth))*(side?1:-1);
+      if(delta){
+        moves.push({card,clock,delta});
+        card.style.setProperty('--shift',delta*13.2/34*100+'%');
+      }
+    });
+  }
+  function slide(now) {
+    for(let k=moves.length-1;k>=0;k--){
+      const {card,clock,delta}=moves[k];
+      const p=Math.min(1,(now-clock)/220);
+      if(p===1){
+        card.style.removeProperty('--shift');
+        moves.splice(k,1);
+      } else {
+        card.style.setProperty('--shift',delta*13.2/34*100*(1-p)**3+'%');
+      }
+    }
+  }
+  function animate(t,ms) {
+    if(reduced || ms<0 || t.skipped) return;
+    const el=items[t.side][t.slot-1];
+    const lift=Math.min(1,ms/175);
+    el.style.setProperty('--lift',(-lift*(12+1.6*Math.sin(ms/165)))+'%');
+    el.style.setProperty('--shine',(140-180*Math.min(1,ms/660))+'%');
+  }
+  function origin(t) {
+    const bounds=arena.getBoundingClientRect(), r=items[t.side][t.slot-1].getBoundingClientRect();
+    return [r.left+r.width/2-bounds.left,r.top-bounds.top+6];
+  }
+  function inspect(toggle) {
+    decks.forEach((deck,side)=>{
+      deck.onclick=()=>{
+        const viewer=$('inspect');
+        viewer.innerHTML=`<h2>${record.names[side]} · 六式</h2>${collection(record.skills[side],first[side])}
+          <button class="primary" id="dismiss">收起玉简</button>`;
+        viewer.hidden=false;
+        arena.inert=true;
+        toggle(true);
+        $('dismiss').onclick=()=>{
+          viewer.hidden=true;
+          arena.inert=false;
+          toggle(false);
+          deck.focus({preventScroll:true});
+        };
+        $('dismiss').focus({preventScroll:true});
+      };
+    });
+  }
+  return {cast,settle,slide,animate,origin,inspect};
+}
+</script>
 <script>// Playback consumes a compact, ordered recording. Combat never depends on frame rate.
 let leaveDuel=()=>{}, speed=1, sound=true, audio;
 function chime(kind) {
@@ -613,16 +820,13 @@ function encounter(i){
     炼气${i===2?'二':'一'}层　战力 ${i===2?2015:1487}</div></div>
     <button class="primary" data-act="play" data-fight="${i}">${i===2?'再战赵虎':'开始斗法'}</button></section></div>`,'duel');
 }
-function art(slot,spell) {
-  return `<span class="seal s${slot}" style="--col:${[10,50,90][slot%3]}%;--row:${slot<3?0:100}%"><b>${spell}</b></span>`;
-}
 function battleRecord(i) {
   const names=['清宁',encounters[i][1]], skills=[formation(),initial];
   const damage=Array(6).fill(0), casts=Array(6).fill(0);
   const turns=opening.scenes[i].map(t=>{
     const total=t.hits.reduce((a,h)=>a+h.lost,0);
-    if(!t.side){damage[t.slot-1]+=total;casts[t.slot-1]++;}
-    return {...t, name:names[t.side], spell:skills[t.side][t.slot-1], total};
+    if(!t.side && !t.skipped){damage[t.slot-1]+=total;casts[t.slot-1]++;}
+    return {...t, name:names[t.side], spell:t.skipped?"定身 · 停招":skills[t.side][t.slot-1], total};
   });
   const top=damage.indexOf(Math.max(...damage)), sum=damage.reduce((a,b)=>a+b,0);
   const share=j=>sum?(damage[j]/sum*100).toFixed(1)+'%':'—';
@@ -653,7 +857,7 @@ function victory(i,record) {
   const message=first?('灵气 +'+encounters[i][3]+(i===2?'　追回灵石 ×10':'')):'回看 · 首通奖励已领取';
   show(`<div class="triumph"><div class="heroArt"></div>
     <div class="best"><h2 id="place">胜利</h2><small>伤害最高</small>
-      ${art(top,skills[0][top])}<strong>${damage[top]}　${share(top)}</strong></div>
+      ${jade(skills[0][top])}<strong>${damage[top]}　${share(top)}</strong></div>
     <section><small>清玄宗 · ${encounters[i][0]}　1-1-${i+1}</small>
       <p>制胜一击 · ${turns.at(-1).spell}</p>
       <b>${message}</b><p>灵气 ${spirit()} / ${advanced?150:50}</p>
@@ -674,12 +878,12 @@ function play(i){
     <div class="caption"><h2 id="place">${encounters[i][0]}</h2><span id="round">剑光入场</span></div>
     <div id="actor0" class="cultivator heroArt"></div><div id="actor1" class="cultivator disciple d${i}"></div>
     <button id="skipIntro">跳过入场</button><canvas id="vfx"></canvas><div id="cast" aria-live="polite"></div>
-    <div class="tray"><div class="deck">${skills[0].map((s,j)=>art(j,s)).join('')}</div>
+    <div class="tray">${rack(names,skills)}
     <div class="controls"><button id="pause">暂停</button><button id="rate">${speed}倍</button>
     <button id="audio">${sound?'有声':'静音'}</button><button id="report" aria-expanded="false">战报</button>
-    <button id="finish">跳过</button></div></div></div><section hidden id="log"></section>`,'duel');
+    <button id="finish">跳过</button></div></div></div><section hidden id="inspect"></section><section hidden id="log"></section>`,'duel');
   const arena=$('arena'), canvas=$('vfx'), ctx=canvas.getContext('2d');
-  const actors=[$('actor0'),$('actor1')], cards=arena.querySelectorAll('.seal');
+  const actors=[$('actor0'),$('actor1')];
   const gauges=arena.querySelectorAll('.gauge'), hp=max.slice();
   function gauge(j,k,v,limit){
     const el=gauges[j*3+k];
@@ -693,6 +897,7 @@ function play(i){
   const wide=matchMedia('(max-height:500px) and (orientation:landscape)');
   const reduced=instant.matches, intro=reduced?180:i<cleared?900:2800;
   // Keep this separate from the combat clock. The public video has no HUD or fighters.
+  const queue=jadeQueue(arena,record,reduced);
   let movie, stall=0, lastTime=0;
   function removeMovie(){
     if(!movie) return;
@@ -734,7 +939,9 @@ function play(i){
   $('pause').onclick=()=>{paused=!paused; $('pause').textContent=paused?'继续':'暂停'; freeze();};
   $('rate').onclick=()=>{speed=3-speed;if(movie) movie.playbackRate=speed;$('rate').textContent=speed+'倍';};
   $('audio').onclick=()=>{sound=!sound;if(movie) movie.muted=!sound;$('audio').textContent=sound?'有声':'静音'; enableSound();};
-  bindReport(record,open=>{reading=open;freeze();});
+  const overlay=open=>{reading=open;freeze();};
+  bindReport(record,overlay);
+  queue.inspect(overlay);
   leaveDuel=()=>{stopped=true;removeMovie();cancelAnimationFrame(frame);leaveDuel=()=>{};};
   function finish(){
     if(!stopped) victory(i,record);
@@ -751,11 +958,11 @@ function play(i){
         el.style.top=wide.matches?'72%':'54.8%';
       });
     }
+    if(index>=0) queue.settle(index,clock);
     index++;elapsed=0;applied=0;started=false;
     if(index===turns.length) return finish();
     $('round').textContent='第 '+turns[index].round+' 回合';
     $('cast').textContent='';
-    cards.forEach(c=>c.classList.remove('lit'));
   }
   function tick(now){
     if(stopped) return;
@@ -801,6 +1008,13 @@ function play(i){
       return;
     }
     const t=turns[index], src=t.side, dst=1-src;
+    queue.slide(clock);
+    if(t.skipped){
+      $('cast').textContent='定身';
+      $('cast').className=src?'enemy':'self';
+      if(elapsed>=640) advance();
+      return;
+    }
     const last=turns[index-1];
     const fill=!last||last.round!==t.round?360:60;
     const ms=elapsed-fill, end=640+(t.hits.length-1)*175;
@@ -814,17 +1028,18 @@ function play(i){
         gauge(src,1,t.mana[src],mana[src]);gauge(src,2,0,1);
         $('cast').textContent=t.spell;
         $('cast').className=src?'enemy':'self';
-        if(!src) cards[t.slot-1].classList.add('lit');
+        queue.cast(t);
         chime('cast');
       }
     }
+    queue.animate(t,ms);
     const lightning=t.slot===2||t.slot===3;
     while(applied<t.hits.length && ms>=640+applied*175){
       hp[dst]-=t.hits[applied++].lost;
       gauge(dst,0,hp[dst],max[dst]);
       chime(lightning?'thunder':'hit');
     }
-    if(!reduced) effects(ctx,points,t,ms,clock,field,h,lightning);
+    if(!reduced) effects(ctx,points,t,ms,clock,field,h,lightning,ms>=0&&ms<370?queue.origin(t):null);
     t.hits.forEach((hit,k)=>{
       const p=(ms-640-175*k)/590;
       if(p>=0&&p<1) floatLoss(ctx,hit,points[dst],k,p,Math.min(field,h*.69),reduced);
@@ -878,7 +1093,7 @@ function arrival(c,pts,p,w,h){
     c.restore();
   });
 }
-function effects(c,pts,t,ms,clock,w,h,lightning){
+function effects(c,pts,t,ms,clock,w,h,lightning,origin){
   const [x,y]=pts[t.side], [tx,ty]=pts[1-t.side];
   const color=lightning?'#9866ff':t.side?'#ff9b38':t.slot===4?'#ff7464':'#38cffa';
   c.save();
@@ -893,9 +1108,9 @@ function effects(c,pts,t,ms,clock,w,h,lightning){
     c.setLineDash([5,6]);c.beginPath();c.arc(0,0,r*.7,0,Math.PI*2);c.stroke();c.restore();
   });
   if(ms<0){c.restore();return;}
-  if(ms<370 && !t.side){
+  if(origin){
     const q=ms/370;
-    ribbon(c,u=>[(t.slot-.5)*w/6*(1-u)+x*u,h*.839+(y-h*.839)*u],q,color,.2);
+    ribbon(c,u=>[origin[0]*(1-u)+x*u,origin[1]*(1-u)+y*u],q,color,.2);
   }
   if(ms<460) shine(c,[x,y],w*.105*Math.sin(ms/460*Math.PI),color);
   t.hits.forEach((hit,k)=>{
@@ -1076,12 +1291,11 @@ function character() {
 }
 function spells() {
   const names = formation();
-  panel('神通 · 六式', `<p>当前出招顺序</p><div class="stats">${names.map((s,i)=>`<span>${i+1}　${s}</span>`).join('')}</div>`,
+  panel('神通 · 六式', collection(names),
     phase==='ready'?'查看十连所得':'前往藏法阁','archive');
 }
-function card([name,tier],i,major) {
-  const rank = ['','下品','中品','上品','神通'][tier];
-  return `<div class="card t${tier}" style="--delay:${i*50}ms">${major?'<i></i>':''}<b>${name}</b><small>${rank} · 一星</small></div>`;
+function card([name,tier],i) {
+  return `<div class="card t${tier}" style="--delay:${i*50}ms">${jade(name)}<small>★ 一星</small></div>`;
 }
 function archive() {
   if (phase==='defeated') {
@@ -1092,8 +1306,8 @@ function archive() {
   }
   const ready = phase==='ready';
   show(`<h2 id="place" class="headline">寻法所得</h2>
-    <div id="results"><div class="cards">${featured.map((c,i)=>card(c,i,true)).join('')}</div>
-    <div class="cards minor">${sample.map((c,i)=>card(c,i+3,false)).join('')}</div></div>
+    <div id="results"><div class="cards">${featured.map((c,i)=>card(c,i)).join('')}</div>
+    <div class="cards minor">${sample.map((c,i)=>card(c,i+3)).join('')}</div></div>
     <p>${ready?'已布阵 · 三门新招已就位':'替换第一、三、四式，保留招位等级'}</p>
     <button class="primary" data-act="${ready?'close':'equip'}">${ready?'返回山门':'一键布阵'}</button>`,'archive reveal');
 }
@@ -1118,6 +1332,7 @@ dialog.addEventListener('cancel',e=>{
   }
 });
 $('back').onclick = () => {
+  if($('inspect') && !$('inspect').hidden) return $('dismiss').click();
   if($('log') && !$('log').hidden) return $('report').click();
   if(inJourney()) return path();
   dialog.close();
@@ -1146,7 +1361,7 @@ refresh();
 
 </script>
 <script>(() => {
-  const release = "749ee14ecb8b96d9";
+  const release = "3af54edea8632413";
   const app = document.getElementById("game");
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
