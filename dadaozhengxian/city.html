@@ -342,23 +342,29 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   .heads { padding-top:4px }
 }
 
-/* Keep the complete widescreen shot between the status and the deck. */
-#arena:has(video)::before {
-  content:""; position:absolute; z-index:-2; inset:0; background:#081b30a8;
-  backdrop-filter:blur(7px); opacity:var(--shot,0); pointer-events:none;
-}
-#arena video {
-  position:absolute; top:48%; left:0; transform:translateY(-50%); width:100%; height:auto;
-  max-height:36%; aspect-ratio:848 / 480; object-fit:contain; background:#07192b; z-index:-1;
-  opacity:var(--shot,0); pointer-events:none; border-block:1px solid #f1d59b;
-  box-shadow:0 0 24px #061727aa,0 0 4px #f5e2bb8c;
-}
-#sheet #skipIntro {
-  position:absolute; z-index:1; right:3%; top:67%; font-size:17px; min-height:38px;
-  padding:4px 13px; background:#0b283dbd; border-radius:3px; border:1px solid #ead595;
+
+/* Blend the mist into the existing arena. The lights at 31% and 68% of
+   the source now coincide with the two standing positions. */
+#arena { overflow:hidden }
+#arena.arriving #finish { visibility:hidden }
+#arena.arriving::before {
+  content:""; position:absolute; z-index:-2; inset:0; pointer-events:none;
+  background:linear-gradient(#081727ef,#0d2439b8 12%,transparent 25% 72%,#0616246e 80%,#08182cf5),url('summit.webp') center/100% 100%;
+  filter:brightness(calc(1 - var(--shot,0)*.27));
 }
 @media(max-height:500px) and (orientation:landscape) {
-  #sheet #skipIntro { bottom:3%; right:40% }
+  #arena.arriving::before { display:none }
+}
+#arena video {
+  position:absolute; width:151%; height:min(85vw,55dvh); top:54.8%; left:50%;
+  transform:translate(-50%,-60%); object-fit:fill; pointer-events:none;
+  opacity:var(--shot,0); z-index:-1; mix-blend-mode:screen;
+  mask-image:linear-gradient(transparent,#000 36% 72%,transparent 99%);
+  -webkit-mask-image:linear-gradient(transparent,#000 36% 72%,transparent 99%);
+}
+#arena .caption { position:relative }
+@media(max-height:500px) and (orientation:landscape) {
+  #arena .caption { position:absolute }
 }
 /* Jade inlays. Position the illustration inside the rim so a neighbouring
    tile never shows through. Cards have the same face on both sides. */
@@ -403,17 +409,17 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   background:linear-gradient(transparent,#061425a6 15% 85%,transparent);
 }
 .seal em {
-  left:6%; top:5%; color:var(--inkstone); font:700 min(12cqh,19cqw,15px)/1.15 serif;
+  left:6%; top:5%; color:var(--inkstone); font:700 min(11cqh,20cqw,15px)/1.15 serif;
   padding:.35em .08em .65em; text-shadow:none; background:linear-gradient(var(--rim),var(--vein));
   clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);
 }
 .collection { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 4px; margin:10px auto 20px; max-width:380px }
 .collection .seal,.card .seal { height:min(19dvh,37vw,178px); aspect-ratio:.59; margin:0 auto 5px }
-.collection small,.card small { display:block; font:14px/1.2 var(--brush); color:#ffe8b5 }
+.collection small { display:block; font:14px/1.2 var(--brush); color:#ffe8b5 }
 .cards { margin-bottom:9px }
 .cards .seal { height:min(24dvh,44vw,200px) }
 .minor .seal { height:min(15dvh,28vw,127px) }
-.minor small { font-size:12px }
+
 #detail.archive.reveal #sheet { justify-content:safe center; padding-block:max(10px,env(safe-area-inset-top)); gap:4px }
 #detail.archive.reveal .headline { margin:0 0 12px }
 #detail.archive.reveal p { margin:2px 0 10px }
@@ -473,7 +479,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   .axis:after { left:49%; top:-3px }
   .cards .seal { height:38dvh }
   .minor .seal { height:15dvh }
-  .minor small { display:none }
+
   #inspect .collection { grid-template-columns:repeat(6,1fr); max-width:720px }
   #inspect .seal { height:min(42dvh,22vw) }
 }
@@ -483,6 +489,36 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 }
 #detail.duel,#detail.archive { box-shadow:none }
 #sheet .deck:focus-visible { outline-offset:0; outline:1px solid #eed094 }
+
+/* The star colour is independent of the grade ribbon. */
+.stars {
+  position:absolute; left:0; top:calc(100% + 3px); width:100%; height:var(--star,17px);
+  display:flex; justify-content:center; pointer-events:none;
+  filter:drop-shadow(0 1px 1px #001322) drop-shadow(0 0 2px #04101d);
+}
+.stars.white { color:#fff }
+.stars.blue { color:#369aff }
+.stars.violet { color:#bb66ff }
+.stars.red { color:#ff363f }
+.stars svg { width:var(--star,17px); height:100%; min-width:0; fill:currentColor; stroke:#172639; stroke-width:.65 }
+.card .seal,.collection .seal { margin-bottom:calc(var(--star,17px) + 5px) }
+.minor,.collection { --star:14px }
+.best .seal { margin-bottom:24px }
+.deck { --star:12px }
+.deck .seal:not([data-depth="0"]) .stars { display:none }
+.rack { padding-bottom:16px; height:clamp(83px,14dvh,156px) }
+@media(max-height:660px){
+  .cards,.collection { --star:13px }
+  .minor { --star:11px }
+  .cards { margin-bottom:5px }
+  .best .seal { --star:13px; margin-bottom:18px }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .rack { height:76dvh; gap:12% }
+  .minor .seal { height:13dvh }
+  .minor { --star:9px }
+  .axis { top:51% }
+}
 #returnTrial, #appHint, #appInstall {
   position:absolute; z-index:3; top:calc(var(--edge) + 77px);
   padding:8px 10px; border:1px solid #eed08f; border-radius:5px;
@@ -678,7 +714,7 @@ function command(act,button){
 </script>
 <script>// One catalogue for the pavilion, formation, battle and reward views.
 // Tier belongs to a spell, never to the slot currently holding it.
-const grades = ['', '下品', '中品', '上品', '神通', '大神通', '无上', '真仙'];
+const grades = ['', '下品法术', '中品法术', '上品法术', '神通', '大神通', '无上神通', '真仙神通'];
 const artIndex = {
   '四象剑阵':['array',0], '青霄引雷诀':['array',1], '剑气化虹':['array',2],
   '惊雷指':['flame',1], '火弹术':['flame',4], '赤焰指':['flame',5],
@@ -686,13 +722,21 @@ const artIndex = {
   '凝霜诀':['atlas',3], '御剑术':['atlas',4], '流火术':['atlas',5],
   '冰锥术':['atlas',6], '开山拳':['atlas',7], '飞星剑':['atlas',8], '赤砂指':['atlas',9]
 };
-function jade(name) {
+// Each colour band starts again with one star. The opening fixtures are one-star.
+function starRow(level){
+  const count=(level-1)%5+1;
+  const colour=['white','blue','violet','red'][Math.floor((level-1)/5)];
+  const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 15 8.3 23.2 9 17 14.5 19 22.6 12 18.1 5 22.6 7 14.5.8 9 9 8.3Z"/><path d="M12 1v11L.8 9 9 8.3ZM12 12l7 10.6-2-8.1L23.2 9Z" fill="#fff" opacity=".32"/></svg>';
+  return `<span class="stars ${colour}" aria-hidden="true">${star.repeat(count)}</span>`;
+}
+function jade(name, level=1) {
+  const stars=Math.min(20,Math.max(1,Math.trunc(level)||1));
   const tier = featured.concat(sample).find(([spell])=>spell===name)?.[1] || 1;
   const [sheet, n] = artIndex[name], cols = sheet==='atlas'?5:3;
   const x = (n%cols)*100/(cols-1), y = n>=cols?100:0;
   return `<span class="seal ${sheet} grade${tier}" data-spell="${name}" data-grade="${tier}"
-    style="--x:${x}%;--y:${y}%" aria-label="${grades[tier]} · ${name}">
-    <i aria-hidden="true"></i><em>${grades[tier]}</em><b>${name}</b></span>`;
+    style="--x:${x}%;--y:${y}%" data-stars="${stars}" aria-label="${grades[tier]} · ${name} · ${stars}星">
+    <i aria-hidden="true"></i><em>${grades[tier]}</em><b>${name}</b>${starRow(stars)}</span>`;
 }
 function collection(names, first=0) {
   return `<div class="collection">${names.map((_,n)=>{
@@ -703,7 +747,7 @@ function collection(names, first=0) {
 function rack(names, skills) {
   return `<div class="rack">${skills.map((list,j)=>
     `<button class="deck" data-side="${j}" aria-label="查看${names[j]}六式">
-      ${list.map(jade).join('')}</button>`).join('')}<span class="axis" aria-hidden="true"></span></div>`;
+      ${list.map(name=>jade(name)).join('')}</button>`).join('')}<span class="axis" aria-hidden="true"></span></div>`;
 }
 // A turn advances once after the last damage segment. The recorded slot is
 // authoritative, including a repeated slot after an immobilized turn.
@@ -838,7 +882,7 @@ function bindReport(record,freeze=()=>{}) {
     <table><thead><tr><th>招式</th><th>次数</th><th>伤害</th><th>占比</th></tr></thead>
     <tbody>${skills[0].map((s,j)=>`<tr><td>${s}</td><td>${casts[j]}</td><td>${damage[j]}</td><td>${share(j)}</td></tr>`).join('')}</tbody></table>
     <h3>逐招详录</h3>${turns.map(t=>`<p>第${t.round}回合　${t.name} · ${t.spell}<br>
-    ${t.hits.map(h=>(h.combo?'连击 ':'')+(h.crit?'暴击 ':'')+h.lost).join(' ＋ ')}　余血 ${t.hp[1-t.side]}</p>`).join('')}`;
+    ${t.hits.map(h=>(h.combo?'连击 ':'')+(h.crit?'暴击 ':'')+h.lost).join(' ＋ ')}　余血 ${t.hp[1-t.side]}</p>`).join('')}<small>剑光化形 · 可灵 4.5 Preview · AI 生成</small>`;
   $('collapse').onclick=$('report').onclick=()=>{
     const open=$('log').hidden;
     $('log').hidden=!open;
@@ -874,10 +918,10 @@ function play(i){
     <div><i class="${j?'rival r'+i:'face'}"></i><div><b>${n}</b><small>战力 ${j?(i===2?2015:1487):1665}</small></div></div>
     ${['气血','法力','聚气'].map((label,k)=>`<div class="gauge g${k}"><i></i><span>${label}</span><strong></strong></div>`).join('')}
     </div>`).join('');
-  show(`<div id="arena"><div class="heads">${side}</div>
-    <div class="caption"><h2 id="place">${encounters[i][0]}</h2><span id="round">剑光入场</span></div>
+  show(`<div id="arena" class="arriving"><div class="heads">${side}</div>
+    <div class="caption"><h2 id="place">${encounters[i][0]}</h2><span id="round"></span></div>
     <div id="actor0" class="cultivator heroArt"></div><div id="actor1" class="cultivator disciple d${i}"></div>
-    <button id="skipIntro">跳过入场</button><canvas id="vfx"></canvas><div id="cast" aria-live="polite"></div>
+    <canvas id="vfx"></canvas><div id="cast" aria-live="polite"></div>
     <div class="tray">${rack(names,skills)}
     <div class="controls"><button id="pause">暂停</button><button id="rate">${speed}倍</button>
     <button id="audio">${sound?'有声':'静音'}</button><button id="report" aria-expanded="false">战报</button>
@@ -898,7 +942,7 @@ function play(i){
   const reduced=instant.matches, intro=reduced?180:i<cleared?900:2800;
   // Keep this separate from the combat clock. The public video has no HUD or fighters.
   const queue=jadeQueue(arena,record,reduced);
-  let movie, stall=0, lastTime=0;
+  let movie, stall=0, lastTime=0, progress=0;
   function removeMovie(){
     if(!movie) return;
     const old=movie;
@@ -920,7 +964,7 @@ function play(i){
     movie=document.createElement('video');
     movie.playsInline=true;
     movie.setAttribute('aria-hidden','true');
-    movie.src='arrival.webm';
+    movie.src='arrival-light.webm';
     arena.prepend(movie);
     startMovie();
   }
@@ -947,15 +991,14 @@ function play(i){
     if(!stopped) victory(i,record);
   }
   $('finish').onclick=finish;
-  $('skipIntro').onclick=()=>{if(index<0 && !reading) advance();};
   function advance(){
     if(index<0) {
       removeMovie();
-      $('skipIntro').hidden=true;
+      arena.classList.remove("arriving");
       actors.forEach(el=>{
         el.style.opacity=1;
         el.style.translate='';
-        el.style.top=wide.matches?'72%':'54.8%';
+        el.style.removeProperty('filter');
       });
     }
     if(index>=0) queue.settle(index,clock);
@@ -985,26 +1028,30 @@ function play(i){
       lastTime=at;
       if(landscape||movie.error||stall>850){
         removeMovie();
-        elapsed=0;
-        fraction=0;
+        elapsed=progress*intro;
+        fraction=progress;
       } else {
-        fraction=movie.ended?1:at/(movie.duration||3);
-        arena.style.setProperty('--shot',Math.max(0,Math.min(1,fraction/.07,(1-fraction)/.24)));
+        fraction=movie.ended?1:Math.min(1,at/(movie.duration||3.05));
+        arena.style.setProperty('--shot',smooth(.17,.29,fraction)*(1-smooth(.61,.91,fraction)));
       }
     }
-    const points=[.225,.775].map((x,j)=>[w*x*(landscape?.64:1),h*(landscape?.72:.548)+(reduced?0:3*Math.sin(clock/590+j*2))]);
-    actors.forEach((el,j)=>{
-      // The two wisps gather at 32% and 68% of the shot, then disperse.
-      const emerge=movie?Math.min(1,Math.max(0,(fraction-.71)/.27)):1;
-      const blend=1-emerge*emerge*(3-2*emerge);
-      el.style.top=(points[j][1]*(1-blend)+h*.5*blend)+'px';
-      el.style.translate=blend?((j?-.113:.122)*w*blend)+'px':'';
-      el.style.opacity=index>=0?1:movie?emerge:Math.max(0,(fraction-.68)/.21);
-    });
     const field=landscape?w*.64:w;
+    const points=(landscape?[.12,.51]:[.198,.793]).map((x,j)=>
+      [w*x,h*(landscape?.72:.548)+(reduced?0:3*Math.sin(clock/590+j*2))]);
+    progress=Math.min(1,fraction);
+    const appear=index>=0||reduced?1:smooth(.555,.825,progress);
+    actors.forEach((el,j)=>{
+      const lift=(1-appear)*h*.024;
+      el.style.top=(points[j][1]+lift)+'px';
+      el.style.opacity=appear;
+      if(index<0&&!reduced){
+        const flash=1-smooth(.66,.895,progress);
+        el.style.filter='brightness('+(1+flash*3)+') drop-shadow(0 0 '+(flash*13+2)+'px '+(j?'#ffa734':'#49d9ff')+')';
+      }
+    });
     if(index<0){
-      if(!movie&&!reduced) arrival(ctx,points,fraction,field,h);
-      if(fraction>=1) advance();
+      if(!reduced) arrival(ctx,points,progress,field,h,clock,!!movie);
+      if(progress>=1) advance();
       return;
     }
     const t=turns[index], src=t.side, dst=1-src;
@@ -1072,33 +1119,72 @@ function ribbon(c,curve,p,color,length){
   shine(c,tail.at(-1),16,color);
   c.restore();
 }
-function arrival(c,pts,p,w,h){
-  pts.forEach(([x,y],j)=>{
-    const q=Math.min(1,p/.79), sign=j?1:-1, col=j?'#ffb845':'#53deff';
-    c.save();
-    if(q<1) ribbon(c,u=>[w*.5+sign*w*(.07+.26*Math.sin(u*4.1)+.418*u),
-      h*.21+(y-h*.21)*u-h*.065*Math.sin(u*6.28)],q,col,.32);
-    if(p>.65){
-      const u=(p-.65)/.35;
-      c.globalAlpha=Math.sin(u*Math.PI);
-      shine(c,[x,y],w*.21,col);
-      for(let k=0;k<2;k++){
-        const arc=Array.from({length:40},(_,n)=>{
-          const a=u*11+n/6+k*Math.PI;
-          return [x+w*.11*Math.cos(a),y+h*(.07-n*.0036)+9*Math.sin(a)];
-        });
-        stroke(c,arc,col,2);
-      }
-    }
-    c.restore();
-  });
+function smooth(lo,hi,p){
+  const f=Math.min(1,Math.max(0,(p-lo)/(hi-lo)));
+  return f*f*(3-2*f);
 }
-function effects(c,pts,t,ms,clock,w,h,lightning,origin){
-  const [x,y]=pts[t.side], [tx,ty]=pts[1-t.side];
-  const color=lightning?'#9866ff':t.side?'#ff9b38':t.slot===4?'#ff7464':'#38cffa';
-  c.save();
+// Wind in from the horizon, cross once, then spiral down to each aura.
+// Endpoints, time and ring phase are shared with the first cast.
+function arrival(c,pts,p,w,h,clock,filmed){
+  const size=Math.min(w,h*.62);
+  const fade=smooth(.025,.135,p)*(1-(filmed?smooth(.25,.36,p):smooth(.52,.635,p)));
+  pts.forEach(([x,y],j)=>{
+    const side=j?1:-1, col=j?'#ffae38':'#4ae2ff';
+    const path=u=>{
+      if(filmed){
+        const arc=Math.sin(u*Math.PI);
+        return [w*(.5+side*(.25-.035*u-.15*arc)),y-size*(.486-.317*u+.028*arc)];
+      }
+      const depth=smooth(.04,1,u);
+      const angle=u*5.15-3.58;
+      const radius=.045+.27*depth;
+      const bx=w*(.5+side*radius*Math.cos(angle));
+      const by=y-size*(.49*(1-depth)+side*radius*.43*Math.sin(angle));
+      const end=smooth(.73,1,u);
+      return [bx+(x-bx)*end,by+(y-by)*end];
+    };
+    if(fade>0){
+      const u=smooth(.025,filmed?.35:.555,p);
+      const trail=Array.from({length:40},(_,k)=>path(Math.max(0,u-(39-k)*.006)));
+      c.save();
+      for(const [width,opacity] of [[11,.14],[5,.48],[2,.96]]){
+        c.globalAlpha=opacity*fade;
+        stroke(c,trail,width===2?'#ffffea':col,width*size/390,10);
+      }
+      c.globalAlpha=fade;shine(c,path(u),size*.052,col);
+      c.restore();
+    }
+    const k=smooth(.46,.94,p);
+    if(k>0&&k<1){
+      c.save();
+      const glow=Math.sin(k*Math.PI);
+      c.globalAlpha=glow*.68;
+      shine(c,[x,y],size*.19,col);
+      c.globalAlpha=glow;
+      for(let strand=0;strand<2;strand++){
+        const helix=Array.from({length:40},(_,n)=>{
+          const a=k*9+n*.109+strand*Math.PI;
+          const r=size*(.019+.066*glow);
+          return [x+r*Math.cos(a),y+h*(.067-k*.113-n*.00086)+r*.22*Math.sin(a)];
+        });
+        stroke(c,helix,col,2,9);stroke(c,helix.slice(-16),'#fffde9',1,3);
+      }
+      for(let n=1;n<=24;n++){
+        const phase=(k*1.3+n*.381)%1, a=n*2.4+phase*1.35;
+        const r=(.024+.11*phase)*size;
+        c.globalAlpha=glow*(1-phase);
+        shine(c,[x+r*Math.cos(a),y+size*(.10-.32*phase)+r*.28*Math.sin(a)],2+n%4,col);
+      }
+      c.restore();
+    }
+  });
+  c.save(); c.globalAlpha=smooth(.54,.84,p);
+  rings(c,pts,clock,w,h,-1);
+  c.restore();
+}
+function rings(c,pts,clock,w,h,source){
   pts.forEach(([a,b],j)=>{
-    const active=j===t.side && ms>=0;
+    const active=j===source;
     c.save();c.translate(a,b+h*(w>h?.077:.057));c.scale(1,.24);c.rotate(clock*.0015);
     const r=Math.min(w,h*.62)*(active?.126:.085);
     for(const s of [1,.86]){
@@ -1107,6 +1193,12 @@ function effects(c,pts,t,ms,clock,w,h,lightning,origin){
     }
     c.setLineDash([5,6]);c.beginPath();c.arc(0,0,r*.7,0,Math.PI*2);c.stroke();c.restore();
   });
+}
+function effects(c,pts,t,ms,clock,w,h,lightning,origin){
+  const [x,y]=pts[t.side], [tx,ty]=pts[1-t.side];
+  const color=lightning?'#9866ff':t.side?'#ff9b38':t.slot===4?'#ff7464':'#38cffa';
+  c.save();
+  rings(c,pts,clock,w,h,ms>=0?t.side:-1);
   if(ms<0){c.restore();return;}
   if(origin){
     const q=ms/370;
@@ -1295,7 +1387,7 @@ function spells() {
     phase==='ready'?'查看十连所得':'前往藏法阁','archive');
 }
 function card([name,tier],i) {
-  return `<div class="card t${tier}" style="--delay:${i*50}ms">${jade(name)}<small>★ 一星</small></div>`;
+  return `<div class="card t${tier}" style="--delay:${i*50}ms">${jade(name)}</div>`;
 }
 function archive() {
   if (phase==='defeated') {
@@ -1361,7 +1453,7 @@ refresh();
 
 </script>
 <script>(() => {
-  const release = "3af54edea8632413";
+  const release = "53064ace8a73a186";
   const app = document.getElementById("game");
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");

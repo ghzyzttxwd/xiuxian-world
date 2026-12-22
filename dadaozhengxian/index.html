@@ -1758,7 +1758,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 })().catch(() => { throw Error("加载失败，请联网并使用新版 Chrome 再试。"); });
 </script>
 <script>(() => {
-  const release = "3af54edea8632413";
+  const release = "53064ace8a73a186";
   const app = document.getElementById("game");
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
@@ -2174,7 +2174,7 @@ function details(type, index = state.Records[1] ? 1 : 0) {
         ribbon("已得法术") +
         [...v.Slots.map((slot) => slot.Spell), v.Records[0].Skills[3].Spell]
           .map((s) =>
-            row(escapeText(s.Name), `${s.ID === "S0303" ? "上品" : "下品"} · 一星 · ${s.Power}% 灵力`),
+            row(escapeText(s.Name), `${s.ID === "S0303" ? "上品法术" : "下品法术"} <span style="color:white" aria-label="1星">★</span> · ${s.Power}% 灵力`),
           )
           .join("") +
         note("已习得的法术永久保留");
