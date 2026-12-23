@@ -1049,7 +1049,7 @@ function bindReport(record,freeze=()=>{}) {
   $('log').innerHTML=`<button id="collapse">收起战报</button><h3>本场六式</h3>
     <table><thead><tr><th>招式</th><th>次数</th><th>伤害</th><th>占比</th></tr></thead>
     <tbody>${skills[0].map((s,j)=>`<tr><td>${s}</td><td>${casts[j]}</td><td>${damage[j]}</td><td>${share(j)}</td></tr>`).join('')}</tbody></table>
-    <h3>逐招详录</h3>${turns.map(t=>`<p>第${t.round}回合　${t.name} · ${t.spell}${!t.side&&t.slot<4?'<span class="proc">'+(t.slot===1?'施加破甲 · 防御降低 8%':'破甲生效 · 第'+(t.slot-1)+'次')+'</span>':' '}<br>
+    <h3>逐招详录</h3>${turns.map(t=>`<p>第${t.round}回合　${t.name} · ${t.spell}${!t.side&&t.slot<4?'<span class="proc">'+(t.slot===1?'施加破甲 · 防御降低 8%':'破甲生效 · 防御降低 8%')+'</span>':' '}<br>
     ${t.hits.map(h=>(h.combo?'连击 ':'')+(h.crit?'暴击 ':'')+h.lost).join(' ＋ ')}　余血 ${t.hp[1-t.side]}</p>`).join('')}<small>剑光化形 · 可灵 4.5 Preview · AI 生成</small>`;
   $('collapse').onclick=$('report').onclick=()=>{
     const open=$('log').hidden;
@@ -1240,7 +1240,7 @@ function play(i){
       if(ms>=0) {
         started=true;
         gauge(src,1,t.mana[src],mana[src]);gauge(src,2,0,1);
-        $('cast').textContent=t.spell;if(!t.side&&t.slot<=3)$('statusNote').textContent=t.slot===1?'破甲 · 防御降低 8%':'破甲生效 · 第'+(t.slot-1)+'次';
+        $('cast').textContent=t.spell;if(!t.side&&t.slot<=3)$('statusNote').textContent=t.slot===1?'破甲 · 防御降低 8%':'破甲生效 · 防御降低 8%';
         $('cast').className=src?'enemy':'self';
         queue.cast(t);
         chime('cast');
@@ -1704,7 +1704,7 @@ const cardsInfo={
   "kind": "剑术",
   "cost": 1,
   "verse": "庚金凝一线，铁甲裂如冰。",
-  "effect": "凝西方庚金之气于剑尖，循甲隙一剑刺入，造成攻击力135%的伤害。命中后使敌人破甲。你接下来2次攻击命中时，敌人防御降低8%。"
+  "effect": "凝西方庚金之气于剑尖，循甲隙一剑刺入，造成攻击力135%的伤害。命中后造成8%破甲，持续2回合。"
  },
  "一气分光化剑": {
   "grade": 5,
@@ -1770,9 +1770,9 @@ const voice={
  found:'抽到了！学会了还要布阵，斗法时才能用。先回山门，我带你去排招。',
  arts:'点下方的「神通」。咱们把刚抽到的三门新招，排进施法顺序里。',
  inspect:'斗法时从第一式依次出招。先点下方金色的「庚金破甲诀」，看看它的效果。',
- armor:'把「庚金破甲诀」拖到第一式。命中能削弱敌人防御，后面两次攻击都能占便宜。',
- thunder:'破甲只管两次。把「青霄引雷诀」拖到第二式，让威力高的招式先用掉一次。',
- sword:'还剩一次破甲。把「剑气化虹」拖到第三式，接在引雷诀后面。',
+ armor:'把「庚金破甲诀」拖到第一式。命中后，敌人接下来两回合的防御都会降低。',
+ thunder:'把「青霄引雷诀」拖到第二式，趁敌人破甲时引雷。',
+ sword:'把「剑气化虹」拖到第三式。这个回合，敌人仍处于破甲状态。',
  ready:'先破甲，再引雷，最后化虹。第四到第六式沿用原招。回山门，去找赵虎！',
  road:'点下方「历练」。先过两名跟班，再去执事堂找赵虎，讨回你的月俸。',
  battle:'看第二式和第三式，破甲生效时，我会标出来。点「开始斗法」吧。',
@@ -1803,7 +1803,7 @@ async function focusCard(n,tag,target,rareShow=false,read=false){
  const halo=k>=4&&rareShow;
  focusBox.style.setProperty('--light',colors[k-4]||['','#f1f6ff','#87e5c3','#dab4ff'][k]);
  focusBox.className=halo?'glory':'detailCard';
- const note=read?'破甲只管两次。放在第一式，再让两门强招跟上，别让弱招占了机会。':'';
+ const note=read?'先用庚金破甲诀，接下来两回合用威力最大的神通或法术。':'';
  focusBox.innerHTML=`<div class="modalTitle"><small>${tag}　·　${grades[k]}　·　一星</small><h1>${n}</h1></div>
   <div class="hero">${jade(n)}</div>
   <div class="note"><div class="verse"></div><div class="effect"></div><b>${kind}　·　耗法 ${mp}</b></div>
@@ -1973,7 +1973,7 @@ $('exitTour').onclick=revisit;
 restore();refresh();
 </script>
 <script>(() => {
-  const release = "1e58ba1f4311b11a";
+  const release = "ab6d413f6c6ee287";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
