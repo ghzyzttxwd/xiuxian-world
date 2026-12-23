@@ -1725,7 +1725,7 @@ const cardsInfo={
   "kind": "术法",
   "cost": 2.5,
   "verse": "万火为引，天门洞开。六雷听令，自紫霄来！",
-  "effect": "以大法力接引九天雷霆，抬手一指，6道紫霄神雷裂云而下。每道神雷造成攻击力69%的伤害，合计414%。命中后使敌人灼烧，每回合造成攻击力80%的伤害，持续4回合。若敌人已被灼烧，先引爆剩余的全部灼烧。"
+  "effect": "以大法力接引九天雷霆，抬手一指，6道紫霄神雷裂云而下。每道神雷造成攻击力69%的伤害，合计414%。若敌人已有灼烧，先引爆全部层数。命中后施加4层灼烧，每回合消耗1层，造成攻击力80%的灼烧伤害。"
  }
 };
 </script>
@@ -1973,7 +1973,7 @@ $('exitTour').onclick=revisit;
 restore();refresh();
 </script>
 <script>(() => {
-  const release = "ab6d413f6c6ee287";
+  const release = "2df3bc5798bd00fc";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
