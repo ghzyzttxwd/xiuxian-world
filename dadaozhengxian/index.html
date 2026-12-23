@@ -648,7 +648,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet .pick.source::before{content:"";position:absolute;left:calc(50% - 6px);top:-10px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #ffc659;animation:nod 1s ease-in-out infinite}
 #exitTour{position:absolute;top:calc(var(--edge) + 76px);left:14px;z-index:4;font:17px var(--brush);background:#112c41eb;border:1px solid #e9c592;color:#ffeab1;padding:8px 12px;border-radius:4px}
 #focus .modalTitle small{letter-spacing:.13em}
-@media(max-height:590px) and (orientation:portrait){#focus .hero{width:15dvh}#focus .note{font-size:14px}}
+@media(max-height:590px) and (orientation:portrait){#focus .hero{width:14dvh}#focus .note{font-size:14px}}
 
 .bookNav {width:100%;display:flex;align-items:center;justify-content:space-between}
 #showRare {min-height:44px;color:#f9dfa6;font-size:14px;padding:4px 14px}
@@ -667,7 +667,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  color:var(--light);text-shadow:0 1px 8px #ffecbb33
 }
 #focus .note{position:relative;z-index:1;text-align:center}
-#focus .effect{margin-top:3px}
+#focus .effect{margin-bottom:3px;line-break:strict}
 @media(max-height:700px){
  #focus[open]{gap:1.25dvh}
  #focus .note{font-size:14px;line-height:1.45}
@@ -1599,133 +1599,133 @@ const cardsInfo={
   "kind": "剑术",
   "cost": 1,
   "verse": "气随剑走，一点寒星。",
-  "effect": "造成攻击力60%的直接伤害。"
+  "effect": "灵气凝于剑尖，挺剑直刺，造成攻击力60%的伤害。"
  },
  "扫剑诀": {
   "grade": 1,
   "kind": "剑术",
   "cost": 1,
   "verse": "横剑一扫，风卷落花。",
-  "effect": "造成攻击力65%的直接伤害。"
+  "effect": "剑锋贴地横扫，卷起一弧清光，造成攻击力65%的伤害。"
  },
  "惊雷指": {
   "grade": 1,
   "kind": "术法",
   "cost": 1,
   "verse": "两指一叩，平地惊雷。",
-  "effect": "造成攻击力60%的直接伤害。"
+  "effect": "指间雷光迸发，隔空击向敌人，造成攻击力60%的伤害。"
  },
  "走电术": {
   "grade": 1,
   "kind": "术法",
   "cost": 1,
   "verse": "电走掌心，青光一闪。",
-  "effect": "造成攻击力65%的直接伤害。"
+  "effect": "一缕电光游过掌心，倏然窜出，造成攻击力65%的伤害。"
  },
  "火弹术": {
   "grade": 1,
   "kind": "术法",
   "cost": 1,
   "verse": "聚火成丸，弹指飞红。",
-  "effect": "造成攻击力60%的直接伤害。"
+  "effect": "弹出一团灵火，在敌人身前炸开，造成攻击力60%的伤害。"
  },
  "赤焰指": {
   "grade": 1,
   "kind": "术法",
   "cost": 1,
   "verse": "气贯食指，焰吐三寸。",
-  "effect": "造成攻击力65%的直接伤害。"
+  "effect": "并指向前一点，赤焰如箭射出，造成攻击力65%的伤害。"
  },
  "凝霜诀": {
   "grade": 1,
   "kind": "术法",
   "cost": 1,
   "verse": "呵气成雾，拂手凝霜。",
-  "effect": "造成攻击力60%的直接伤害。"
+  "effect": "将一口寒气凝作白霜，挥袖扫出，造成攻击力60%的伤害。"
  },
  "冰锥术": {
   "grade": 1,
   "kind": "术法",
   "cost": 1,
   "verse": "引水成冰，削冰为锥。",
-  "effect": "造成攻击力65%的直接伤害。"
+  "effect": "凝水成锥，破风而去，造成攻击力65%的伤害。"
  },
  "开山拳": {
   "grade": 1,
   "kind": "术法",
   "cost": 1,
   "verse": "气沉丹田，拳出开山。",
-  "effect": "造成攻击力60%的直接伤害。"
+  "effect": "运足真气，一拳轰向敌人，造成攻击力60%的伤害。"
  },
  "赤砂指": {
   "grade": 1,
   "kind": "术法",
   "cost": 1,
   "verse": "指凝赤砂，一点飞霞。",
-  "effect": "造成攻击力60%的直接伤害。"
+  "effect": "指尖弹出一粒赤砂，快如流矢，造成攻击力60%的伤害。"
  },
  "御剑术": {
   "grade": 2,
   "kind": "剑术",
   "cost": 1,
   "verse": "双指遥遥引，飞剑应声来。",
-  "effect": "造成攻击力85%的直接伤害。"
+  "effect": "以气御剑，剑随指引，绕身一匝后飞刺而出，造成攻击力85%的伤害。"
  },
  "流火术": {
   "grade": 2,
   "kind": "术法",
   "cost": 1,
   "verse": "风自袖中起，流火逐风行。",
-  "effect": "造成攻击力85%的直接伤害。"
+  "effect": "借袖底清风送出一道流火，贴地奔向敌人，造成攻击力85%的伤害。"
  },
  "飞星剑": {
   "grade": 3,
   "kind": "剑术",
   "cost": 1,
   "verse": "剑出星河动，一点落长空。",
-  "effect": "造成攻击力110%的直接伤害。"
+  "effect": "剑尖遥指北斗，引一缕星辉随剑落下，造成攻击力110%的伤害。"
  },
  "剑气化虹": {
   "grade": 3,
   "kind": "剑术",
   "cost": 1,
   "verse": "剑气出青冥，长虹贯日行。",
-  "effect": "造成攻击力120%的直接伤害。"
+  "effect": "长剑出鞘，剑气化作一道白虹贯空而去，造成攻击力120%的伤害。"
  },
  "青霄引雷诀": {
   "grade": 3,
   "kind": "术法",
   "cost": 1,
   "verse": "青霄云路开，天雷应指来。",
-  "effect": "造成攻击力120%的直接伤害。"
+  "effect": "剑指遥引青霄，一道天雷循指而降，造成攻击力120%的伤害。"
  },
  "庚金破甲诀": {
   "grade": 4,
   "kind": "剑术",
   "cost": 1,
   "verse": "庚金凝一线，铁甲裂如冰。",
-  "effect": "造成攻击力110%的伤害。命中后使敌人破甲。接下来2招攻击命中时，敌人防御降低8%。多段和连击只算一招。"
+  "effect": "凝西方庚金之气于剑尖，循甲隙一剑刺入，造成攻击力110%的伤害。命中后使敌人破甲。接下来2招攻击命中时，敌人防御降低8%。多段和连击只算一招。"
  },
  "一气分光化剑": {
   "grade": 5,
   "kind": "剑术",
   "cost": 1.5,
   "verse": "一气横空分剑影，剑光未尽剑光生。",
-  "effect": "发出3道剑光，每道造成攻击力70%的伤害，合计210%。从本次出手起，普通连击率提高20%，持续3回合。其余招式每有1门剑术，本招连击率再提高5%，最多提高15%。"
+  "effect": "吐一口先天清气，迎风化作3道剑光，首尾相衔斩向敌人。每道剑光造成攻击力70%的伤害，合计210%。从本次出手起，普通连击率提高20%，持续3回合。其余招式每有1门剑术，本招连击率再提高5%，最多提高15%。"
  },
  "一剑开天": {
   "grade": 6,
   "kind": "剑术",
   "cost": 2,
   "verse": "五剑齐鸣，气贯长虹。天若阻我，剑开九重！",
-  "effect": "从本招起，连击率提高40%，持续3回合。5剑合计造成攻击力400%的伤害。本招触发连击后，下一门攻击神通的暴击率提高30%。"
+  "effect": "拔剑向天，连斩5剑，剑气沿着裂开的天幕倾泻而下。每剑造成攻击力80%的伤害，合计400%。从本招起，连击率提高40%，持续3回合。本招触发连击后，下一门攻击神通的暴击率提高30%。"
  },
  "紫霄灭世神雷": {
   "grade": 7,
   "kind": "术法",
   "cost": 2.5,
   "verse": "万火为引，天门洞开。六雷听令，自紫霄来！",
-  "effect": "6道神雷合计造成攻击力540%的伤害。命中后灼烧4次，每次造成攻击力135%的伤害。施加新灼烧前，先引爆敌人剩余的全部灼烧。"
+  "effect": "以大法力接引九天雷霆，抬手一指，6道紫霄神雷裂云而下。每道神雷造成攻击力90%的伤害，合计540%。施加新灼烧前，先引爆敌人剩余的全部灼烧。命中后灼烧4次，每次造成攻击力135%的伤害。"
  }
 };
 </script>
@@ -1806,7 +1806,7 @@ async function focusCard(n,tag,target,rareShow=false,read=false){
  const note=read?'破甲只管两次。放在第一式，再让两门强招跟上，别让弱招占了机会。':'';
  focusBox.innerHTML=`<div class="modalTitle"><small>${tag}　·　${grades[k]}　·　一星</small><h1>${n}</h1></div>
   <div class="hero">${jade(n)}</div>
-  <div class="note"><div class="verse"></div><b>${kind}　·　耗法 ${mp}</b><div class="effect"></div></div>
+  <div class="note"><div class="verse"></div><div class="effect"></div><b>${kind}　·　耗法 ${mp}</b></div>
   ${read?guide('armor',note):''}<div class="wait">${read?'轻触任意位置，开始排招':'轻触任意位置收回'}</div>`;
  focusBox.querySelector('.verse').textContent=verse;
  focusBox.querySelector('.effect').textContent=effect;
@@ -1973,7 +1973,7 @@ $('exitTour').onclick=revisit;
 restore();refresh();
 </script>
 <script>(() => {
-  const release = "ffeff28f730e32ad";
+  const release = "ec719e5b63789977";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
