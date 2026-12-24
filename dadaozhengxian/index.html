@@ -684,6 +684,12 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  #focus .bubble{margin:0;padding:5px 10px;min-height:auto}
  #focus .bubble span{display:inline;margin-right:6px}
 }
+
+#focus .stateLink{font:inherit;display:inline;padding:0;border:0;background:none;color:#8ae3de;text-decoration:underline dotted;text-underline-offset:.2em}
+#focus .stateTip{margin:auto;width:min(80vw,20rem);max-height:80vh;overflow:auto;box-sizing:border-box;padding:1.2em;color:#f3ecda;background:#102035;border:1px solid #a18a58;border-radius:10px;text-align:left;line-height:1.65}
+#focus .stateTip::backdrop{background:#020712a8}
+#focus .stateTip strong{color:#8ae3de}
+#focus .stateTip button{display:block;margin:.8em auto 0;padding:.25em 1em;color:#ffeba9;background:none;border:1px solid #a18a58;border-radius:4px}
 #appHint, #appInstall {
   position:absolute; z-index:3; top:calc(var(--edge) + 77px);
   left:50%; transform:translateX(-50%); white-space:nowrap;
@@ -1725,7 +1731,9 @@ const cardsInfo={
   "kind": "术法",
   "cost": 2.5,
   "verse": "万火为引，天门洞开。六雷听令，自紫霄来！",
-  "effect": "以大法力接引九天雷霆，抬手一指，6道紫霄神雷裂云而下。每道神雷造成攻击力69%的伤害，合计414%。若敌人已有灼烧，先引爆全部层数。命中后施加4层灼烧，每回合消耗1层，造成攻击力80%的灼烧伤害。"
+  "effect": "以大法力接引九天雷霆，抬手一指，6道紫霄神雷裂云而下。每道神雷造成攻击力69%的伤害，合计414%。命中后，立即引爆敌人身上全部灼烧。随后附加5级灼烧，持续4回合。",
+  "status": "5级灼烧",
+  "meaning": "每回合造成施法者攻击力100%的伤害。从施加当次起，施法者每次行动结束时消耗1层。再次施加时保留较多的层数，按新等级计算。"
  }
 };
 </script>
@@ -1795,10 +1803,10 @@ const focusBox=$('focus');
 let dismissFocus;
 focusBox.onclick=()=>dismissFocus?.();
 focusBox.oncancel=e=>{e.preventDefault();dismissFocus?.()};
-focusBox.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dismissFocus?.()}};
+focusBox.onkeydown=e=>{if(e.target.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();dismissFocus?.()}};
 async function focusCard(n,tag,target,rareShow=false,read=false){
  if(focusBox.open)return;
- const {grade:k,kind,cost,verse,effect}=cardsInfo[n];
+ const {grade:k,kind,cost,verse,effect,status,meaning}=cardsInfo[n];
  const mp=Math.round(opening.panels[0][1]*cost/100);
  const halo=k>=4&&rareShow;
  focusBox.style.setProperty('--light',colors[k-4]||['','#f1f6ff','#87e5c3','#dab4ff'][k]);
@@ -1809,7 +1817,21 @@ async function focusCard(n,tag,target,rareShow=false,read=false){
   <div class="note"><div class="verse"></div><div class="effect"></div><b>${kind}　·　耗法 ${mp}</b></div>
   ${read?guide('armor',note):''}<div class="wait">${read?'轻触任意位置，开始排招':'轻触任意位置收回'}</div>`;
  focusBox.querySelector('.verse').textContent=verse;
- focusBox.querySelector('.effect').textContent=effect;
+ const line=focusBox.querySelector('.effect');
+ if(status&&effect.includes(status)){
+  const [before,after]=effect.split(status);
+  const link=document.createElement('button'), tip=document.createElement('dialog');
+  link.className='stateLink';link.textContent=status;link.setAttribute('aria-haspopup','dialog');
+  tip.className='stateTip';tip.setAttribute('aria-label',status);
+  const title=document.createElement('strong'),note=document.createElement('p'),close=document.createElement('button');
+  title.textContent=status;note.textContent=meaning;close.textContent='知道了';
+  tip.append(title,note,close);
+  line.append(before,link,after,tip);
+  link.onclick=e=>{e.stopPropagation();tip.showModal()};
+  tip.onclick=e=>{e.stopPropagation();tip.close()};
+  tip.oncancel=e=>e.stopPropagation();
+  tip.onkeydown=e=>e.stopPropagation();
+ }else line.textContent=effect;
  focusBox.showModal();
  await new Promise(r=>dismissFocus=r);dismissFocus=null;
  if(target?.isConnected&&!instant.matches&&halo){
@@ -1973,7 +1995,7 @@ $('exitTour').onclick=revisit;
 restore();refresh();
 </script>
 <script>(() => {
-  const release = "2df3bc5798bd00fc";
+  const release = "784b8b39bae3d96c";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
