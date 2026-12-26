@@ -1,11 +1,22 @@
 // Replaced by tools/build_pwa.py. Never claim URLs or touch caches of sibling games.
-const release = "6e5bf0aaf20eca84";
+const release = "a3d3d08df9f64ea5";
 const files = {
   "OFL.txt": "sha256-VBB1OeQVzCHZd1K3sXOMPRUkUYY/ZeLE5RVW086rGrk=",
   "app.webmanifest": "sha256-B+ZqLM7wS4lAysaQECWzzWV7JrmzLpdw0QGZU1SpyK4=",
   "archive.webp": "sha256-hVu1edxdXNZ2zBhb+6ECPvy7hIzZFn8eIxBHHtPB3XY=",
   "armor7.webp": "sha256-OeOpzvpEUKOBKVRxXo/LwkXTa9EMhiVMMEY2q9dGTGk=",
   "arrival-light.webm": "sha256-eiUT1El716ukSE9gjvhup1u67W2Y1KYLK3Cjl7P3gkE=",
+  "atlas-m1.webp": "sha256-Q4mMBwimr88iN+jFAZkq+V/gb1gEZAjM98m3/H8qTZk=",
+  "atlas-m2.webp": "sha256-nHGyfGUICYvEXU9EBh6O2zVsEiNNNbBPfygCwFzAXA4=",
+  "atlas-m3.webp": "sha256-jc0rCBdAcgYq6o2rOjRjfefVLFcoarSd261gj9Z1XnQ=",
+  "atlas-m4.webp": "sha256-z6j7HUMoYBc+KTsWKtuDGF/lo+QEXhd3rjKnXWKLMg0=",
+  "atlas-m5.webp": "sha256-INSqFjfsX8CcrFaiRv/827SRt9XAzZMiurN6DnPdC3I=",
+  "atlas-m6.webp": "sha256-or7en6E5XtbSo8V8JW38nWo3kfI+IKa2svzSnzJ4jHg=",
+  "atlas-p1.webp": "sha256-afbLjJW8gEmYqdpy24M+V6Mj46j/rf5HbSBPwXAqkOg=",
+  "atlas-p2.webp": "sha256-s78gL3MpQaw/9ugwXuoWfY1C9jlqGx8626YDUIAzP4c=",
+  "atlas-p3.webp": "sha256-Ce9STcjB2cDAfW3XZ6PTAHGqoKL919S1LwYJlDihZ6w=",
+  "atlas-p4.webp": "sha256-BtvfwWN2erm9GEFsdE9Gb2+eElZFfENW9TIPskqTaAk=",
+  "atlas-p5.webp": "sha256-of8J/iGVF3ZZHqw0jwlsmI3zOzIx6FNu/WkGB767rHE=",
   "bai.webp": "sha256-/3EMhUZp+a8ydxaJHqlucGh/QtOWC5v27a8z+0OhGGE=",
   "bodies.webp": "sha256-Vt1v5XH0BwRzhJTdpqtlunyGc6f61g2QX2ZbfXNxjhM=",
   "book.html": "sha256-iVAYXy0dAHV1SVUKmRCVfXBebWHeOXHXKJMWRCfJoPs=",
@@ -46,7 +57,7 @@ const files = {
   "summit.webp": "sha256-t16VmnzenOTFj+V6ChRolbQIGz5ulGg1Tu/nsjwrrVA=",
   "water.webp": "sha256-+98RAaLMcV+QkHs7Ruk+vY7BKaKW+gHzLGlNejWkFL4=",
   "zixiao.webp": "sha256-iSI5DoenRZViwtw7Rm5inSKuZ64WRtnOQsMzfjHFf6I=",
-  "index.html": "sha256-Pnvt6jsYVf/0TygDFjOhiBwqXVKqjAZ1hG1id3zVvvo="
+  "index.html": "sha256-sHEUmM2BR6EWWJQOPvetluWb159fCA2Mu7u73F8NqwM="
 };
 const scopeURL = self.registration.scope;
 const family = "dadao-offline:" + scopeURL + ":";
