@@ -1,5 +1,5 @@
 // Replaced by tools/build_pwa.py. Never claim URLs or touch caches of sibling games.
-const release = "6b79d92985c36b7f";
+const release = "e35f70ef6b6e3305";
 const files = {
   "OFL.txt": "sha256-VBB1OeQVzCHZd1K3sXOMPRUkUYY/ZeLE5RVW086rGrk=",
   "app.webmanifest": "sha256-B+ZqLM7wS4lAysaQECWzzWV7JrmzLpdw0QGZU1SpyK4=",
@@ -19,7 +19,7 @@ const files = {
   "atlas-p5.webp": "sha256-of8J/iGVF3ZZHqw0jwlsmI3zOzIx6FNu/WkGB767rHE=",
   "bai.webp": "sha256-/3EMhUZp+a8ydxaJHqlucGh/QtOWC5v27a8z+0OhGGE=",
   "bodies.webp": "sha256-Vt1v5XH0BwRzhJTdpqtlunyGc6f61g2QX2ZbfXNxjhM=",
-  "book.html": "sha256-18EqreJvYtgRnoj4DeZpgkTp+IAqAIrD4HRtMOzmU5w=",
+  "book.html": "sha256-jkocVNen9OwMvdHoy5l2jWQG0c1E8FCmA2+yIPMG13o=",
   "breath.webp": "sha256-TFbb5crlURGjoqs3nT3KD/MUxib1+MXOAHBLvG2m7kA=",
   "brush.woff": "sha256-5n8kIQigxJnJKT2m6hkqk+jieAn6jqt+VaAkNhOoQuY=",
   "city.html": "sha256-kvyXKyt1dTnVEbI43rl9Bgs7GzSLjvGmL+DLqUA6lEc=",
@@ -38,7 +38,7 @@ const files = {
   "icon-512.png": "sha256-XKRM5CMecJHG4fqpPjT608y/mSIsQzYtsZmVtkgrbaM=",
   "immortal.webp": "sha256-lKKxgFNCJO4D1/c4eGdSeY+Wd78HUHaHADKVjJ2JDnI=",
   "ink.woff": "sha256-e+guKEYEbZ80Vf1ea6rg1ibKs0h5i58htURWEnCvT+A=",
-  "jade.webp": "sha256-WQpN5ZOwmY7MbU5gGau4+rLG0WugT6KL6IE5gEFrQqs=",
+  "jade.webp": "sha256-8ac8LCy/KhrPv9MGpUeaqghzvqe73QA++M5tHShpc3I=",
   "kaitian.webp": "sha256-7pQdqsVBPNy9ReN+liYl+6ieHRIkgs0fWz5B6fVs+ps=",
   "metal.webp": "sha256-+msOfC8A1XAGSTFM2EB0gjc67oaoo5tp8E2yGr/dtaA=",
   "mist.webp": "sha256-0QEQESwze+Uo7KWMsfVC0WfCP3YYQgk6kJ1VcKko03I=",
@@ -51,10 +51,10 @@ const files = {
   "spells.webp": "sha256-C4+JmTP+v8Wb27pZMH/B+LdRDj73eK7RdB8wEnHyH+8=",
   "steps.webp": "sha256-H6BdzLgl5Dbx91Vgu/WuUUdUByVSgTYl1+myJPm811o=",
   "summit.webp": "sha256-t16VmnzenOTFj+V6ChRolbQIGz5ulGg1Tu/nsjwrrVA=",
-  "upper.webp": "sha256-8YXxZ9/FpxAJCFEWid1TCwYg53iT3bWwHqoV7522bTU=",
+  "upper.webp": "sha256-1Zr+1mS+CYLqEefh1mDsLzl+iHC+h6xBjO/lMrc7JWU=",
   "water.webp": "sha256-+98RAaLMcV+QkHs7Ruk+vY7BKaKW+gHzLGlNejWkFL4=",
   "zixiao.webp": "sha256-iSI5DoenRZViwtw7Rm5inSKuZ64WRtnOQsMzfjHFf6I=",
-  "index.html": "sha256-mBRBoXrWd0kUbQFcJX5/kNwKeUM/ivafphdS+Clv/C4="
+  "index.html": "sha256-NS2/zCB5/nGWJPNuWVUGpJTjxq+u1aCv7S38wxwQveg="
 };
 const scopeURL = self.registration.scope;
 const family = "dadao-offline:" + scopeURL + ":";
