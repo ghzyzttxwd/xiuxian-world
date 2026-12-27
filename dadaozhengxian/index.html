@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
+<head><meta name="battle-rules" content="V1.99/effects-36">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -891,7 +891,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
       <div class="location">清玄宗 <em>外门</em></div>
     </div>
   </header>
-    <button id="atlasOpen" aria-label="九境山河图"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 25 12 9l5 8L26 3l12 22ZM8 25l5-8 5 8M17 25l9-16 5 8M3 28h34"/><circle cx="7" cy="5" r="3" fill="currentColor" stroke="none"/></svg>九境图</button>
+    <button id="atlasOpen" data-hp="100,180,360,450,560,700,810,990,1250" aria-label="九境山河图"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 25 12 9l5 8L26 3l12 22ZM8 25l5-8 5 8M17 25l9-16 5 8M3 28h34"/><circle cx="7" cy="5" r="3" fill="currentColor" stroke="none"/></svg>九境图</button>
     <button class="round" id="eye" aria-label="隐藏地名与控件" aria-pressed="false">
       <svg viewBox="0 0 24 24"><g class="hide"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></g><path class="reveal" d="M2 4h20v16H2zM6 8h12M6 12h6M6 16h10"/></svg>
     </button>
@@ -1513,6 +1513,8 @@ const atlas = (() => {
   function index(realm=0) {
     const regions=chapters.filter(c=>c.realm===realm);
     const [rank,title,blurb]=realms[realm];
+    const hp=$('atlasOpen').dataset.hp?.split(',')[realm];
+    const hint=hp ? `圆满开战气血 ×${(Number(hp)/100).toFixed(2)}　·　预览` : '选境预览，不改变修为';
     const tabs=realms.map(([name],i)=>`<button data-realm="${i}" aria-pressed="${i===realm}"><span>${name}</span></button>`).join('');
     const cards=regions.map(c=>{
       const boss=lookup(c.no,10);
@@ -1532,7 +1534,7 @@ const atlas = (() => {
       <div class="realmStrip" aria-label="切换境界">${tabs}</div>
       <div class="atlasHint">点山水游历　·　点头像看小传</div>
       <section class="regions">${cards}</section>
-      <div class="atlasFoot"><button data-act="path">回到主线</button><span>选境预览，不改变修为</span></div>`,'atlas');
+      <div class="atlasFoot"><button data-act="path">回到主线</button><span>${hint}</span></div>`,'atlas');
     $('sheet').scrollTop=0;
   }
   function visit(no,battle=1) {
@@ -2805,7 +2807,7 @@ $('exitTour').onclick=revisit;
 restore();refresh();
 </script>
 <script>(() => {
-  const release = "a90027618c5df275";
+  const release = "29d63aaa5c234bfe";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
