@@ -581,6 +581,17 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 }
 #saveWarning { left:5%; right:5%; pointer-events:none }
 .chapterTitle:focus {outline:none}
+
+.status .cameo { width:clamp(36px,5.5dvh,54px) }
+.gateOpponent { aspect-ratio:1; max-width:20%; height:auto; width:10dvh }
+.gateOpponent .cameo { width:100%; box-shadow:0 0 0 2px #563623,0 0 0 4px #fae19488,0 0 25px #fff4b2 }
+.gateOpponent::after { content:""; position:absolute; inset:105% -12% -22%; border-radius:50%; background:radial-gradient(ellipse,#fff7c8,transparent 65%); border:1px solid #f8dc8f; box-shadow:0 0 12px #ffcf73 }
+.restQi { display:grid; gap:5px; padding:10px 0; color:#fae1aa }
+#sheet .restQi button:disabled { opacity:.76 }
+#sheet .kitList { display:grid; gap:8px; margin:18px auto }
+#sheet .kitList button { display:flex; align-items:center; justify-content:space-between; width:100%; margin:0; padding:13px 10px; font-size:14px }
+#sheet .kitList button[aria-pressed=true] { border-color:#d2b272; background:#19464b }
+#sheet .kitList b,#sheet #kitPower { color:#ffe6a6 }
 /* The jewel and translucent rim carry grade colour. The gold fittings,
    the art and the promotion stars keep their original colours. */
 .grade1 { --rim:#f2f9ff; --vein:#dceafb; --inkstone:#273b4b }
@@ -795,7 +806,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet .ten>div:first-child .tile{height:min(19dvh,37vw,180px)}
 .tile .seal,.hero .seal{width:100%;height:100%}
 #sheet .pocket:not(.shown){background:#0b213da1;outline:1px dashed #ffe5bf80;color:#ffe4b195}
-.shown{animation:unseal .21s backwards}
+.shown{animation:unseal .42s backwards}
 #afterDraw{min-height:min(23dvh,187px);display:grid;align-content:center;gap:3px;width:100%;justify-items:center}
 #afterDraw .mentor{margin:0 auto 6px}
 #sheet .shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;justify-items:center;width:min(96%,400px)}
@@ -1477,11 +1488,112 @@ const pilgrimage = (() => {
   return {realms, chapters, lookup};
 })();
 </script>
+<script>// Local trial ledger. First-clear awards and spent breakthrough costs are
+// derived from progress, so replaying a result never increments a balance.
+const route=opening.Route;
+const routeByKey=new Map(route.Stages.map(row=>[row.Key,row]));
+const checkpoint=i=>pilgrimage.lookup(1,i+1);
+const challengeAt=i=>routeByKey.get(checkpoint(i)?.key);
+const layerText=k=>'炼气'+'一二三四'[k-1]+'层';
+const earned=i=>i<3?encounters[i][3]:challengeAt(i).Reward;
+const freshGrowth=level=>({level,gear:0,since:Date.now(),collected:0,history:{}});
+let growth=freshGrowth(1);
+const statsAt=()=>route.Panels[growth.level-2][growth.gear];
+const skillOrder=s=>typeof s==='string'&&s.length===6&&[...s].sort().join('')==='012345';
+const spirit=()=>Array.from({length:cleared},(_,i)=>earned(i)).reduce((a,b)=>a+b,growth.collected)-
+  opening.need.slice(0,growth.level-1).reduce((a,b)=>a+b,0);
+const threshold=()=>opening.need[growth.level-1];
+const canAdvance=()=>cleared>=3&&growth.level<4&&spirit()>=threshold();
+const tickMS=3600000/opening.hourly;
+const pendingQi=(now=Date.now())=>Math.min(opening.hourly*24,Math.max(0,Math.floor((now-growth.since)/tickMS)));
+function loadGrowth(it){
+  growth=it.growth??freshGrowth(advanced?2:1);
+  const g=growth;
+  if(!it.growth&&cleared>3)throw Error('缺少历练进度');
+  if(!Number.isInteger(g.level)||g.level<1||g.level>4||advanced!==(g.level>1)||
+    !Number.isInteger(g.gear)||g.gear<0||g.gear>15||(cleared<8&&g.gear)||
+    !Number.isSafeInteger(g.since)||g.since<0||!Number.isSafeInteger(g.collected)||g.collected<0||
+    (!advanced&&(g.collected||cleared>3))||spirit()<0||!g.history||typeof g.history!=='object'||Array.isArray(g.history))throw Error('修炼进度异常');
+  const keys=Array.from({length:cleared},(_,i)=>checkpoint(i).key);
+  if(Object.keys(g.history).some(k=>!keys.includes(k)))throw Error('超出通关进度');
+  for(let i=0;i<cleared;i++){
+    const past=g.history[keys[i]];
+    if(!past&&i<3)continue; // V2.02 used the fixed opening seed, before story orders could change.
+    if(!past||!skillOrder(past.order)||!validScene(past.scene)||!past.scene.won)throw Error('首通记录异常')
+  }
+}
+function commitGrowth(next,stages=cleared){
+  const old=growth,n=cleared;
+  growth=next;cleared=stages;advanced=growth.level>1;
+  if(!save()){growth=old;cleared=n;advanced=old.level>1;return false}
+  refresh(false);return true
+}
+function collectQi(){
+  const now=Date.now(),amount=pendingQi(now);
+  if(!advanced||!amount)return;
+  const since=amount===opening.hourly*24?now:growth.since+amount*tickMS;
+  if(commitGrowth({...growth,since,collected:growth.collected+amount}))character()
+}
+function breakthrough(){
+  if(!canAdvance())return;
+  const before=Number($('power').textContent);
+  if(!commitGrowth({...growth,level:growth.level+1}))return;
+  path();
+  const msg=document.createElement('div');
+  msg.className='powerUp';
+  msg.textContent=layerText(growth.level)+'　战力 +'+(statsAt().Power-before);
+  $('sheet').append(msg);
+  setTimeout(()=>msg.remove(),2300)
+}
+function character(){
+  const ready=canAdvance(), k=growth.level;
+  const stats=advanced?statsAt().Stats:opening.panels[0];
+  const note=k===4?'本段修炼已完成，多余灵气保留。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
+    advanced?'历练首通和挂机都能获得灵气。':'通关主线前三战，攒满灵气后回到道身突破。';
+  panel(heroName(),`<i class="face figure"></i><p>${layerText(k)}　战力 ${$('power').textContent}</p>
+    <div class="stats">${['气血','法力','攻击','防御','聚气'].map((v,i)=>`<span>${v} ${stats[i]}</span>`).join('')}
+      <span>灵气 ${spirit()} / ${threshold()}</span></div>
+    <div class="restQi"><small>挂机每小时 ${opening.hourly} · 最多暂存 24 小时</small>
+      <button data-act="collect" id="harvest" ${advanced?'':'disabled'}></button></div>
+    ${cleared>=8?'<button class="kit" data-act="gear">法器 · 穿戴 '+route.Items.filter((_,i)=>growth.gear&(1<<i)).length+' / 4</button>':''}
+    <p>${note}</p>`,ready?'突破':advanced?'继续历练':'返回山门',ready?'advance':advanced?'path':'close');
+  if(!savedRun)$('sheet').insertAdjacentHTML('beforeend','<button class="fine" data-act="originTour">重温创角与序章</button>');
+  if(ready){
+    dialog.classList.add('promotion');
+    $('back').setAttribute('aria-label','返回历练');
+  }
+  const el=$('harvest');
+  function update(){
+    if(!el.isConnected||!dialog.open)return;
+    const n=pendingQi();
+    el.textContent=(advanced?'收取灵气 ':'首破后可收取 ')+n;
+    el.disabled=!advanced||!n;
+    setTimeout(update,1000)
+  }
+  update()
+}
+function equipment(){
+  if(cleared<8)return;
+  const mask=growth.gear,stats=statsAt(),bare=route.Panels[growth.level-2][0];
+  const fields=['攻击','防御','聚气','气血'], idx=[2,3,4,0];
+  const cards=route.Items.map((name,i)=>{
+    const on=!!(mask&(1<<i)), solo=route.Panels[growth.level-2][1<<i];
+    const add=solo.Stats[idx[i]]-bare.Stats[idx[i]];
+    return `<button data-item="${i}" aria-pressed="${on}"><strong>${name}</strong><span>${fields[i]} +${add}</span><b>${on?'卸下':'穿戴'}</b></button>`
+  }).join('');
+  panel('法器',`<p>${layerText(growth.level)} · 战力 <b id="kitPower">${stats.Power}</b>　+${stats.Power-bare.Power}</p>
+   <div class="kitList">${cards}</div><p>第八战首通所得 · 一星一级</p>
+   <button data-act="suit">${mask===15?'全部卸下':'一键穿戴'}</button>`,'返回历练','path')
+}
+function wear(mask){
+  if(cleared>=8&&mask>=0&&mask<16&&commitGrowth({...growth,gear:mask}))equipment()
+}
+</script>
 <script>// Display groups only. Neither the original trial save nor its stage IDs change.
 const landmarks = [[50,92],[31,78],[69,68],[34,61],[65,54],[25,46],[65,36],[31,27],[69,19],[57,10]];
 const seasons = ['春山','秋枫','雪夜','紫霞'];
 let cleared = 0, advanced = false, season = 0;
-const spirit = () => advanced ? 0 : encounters.slice(0,cleared).reduce((n,e)=>n+e[3],0);
+
 function trail(points) {
   const route=points.map(([x,y],i)=>{
     if(!i)return `M${x} ${y}`;
@@ -1491,7 +1603,7 @@ function trail(points) {
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <path d="${route}"/><path d="${route}" class="thread"/></svg>`;
 }
-function path(group=advanced?2:1,slot) {
+function path(group=advanced?Math.floor(cleared/3)+1:1,slot) {
   const marks = landmarks.map(([x,y],i)=>`<button class="point" data-node="${i+1}"
     style="left:${x}%;top:${y}%" aria-label="清玄宗 1-${i+1}"><span>1-${i+1}</span></button>`).join('');
   show(`<div class="range">
@@ -1504,7 +1616,7 @@ function path(group=advanced?2:1,slot) {
   selectGroup(group,slot);
   atlas.frame(document.querySelector('[data-node="'+group+'"]'));
 }
-function selectGroup(g, slot = g===1 ? Math.min(cleared,2) : 0) {
+function selectGroup(g, slot = Math.min(2,Math.max(0,cleared-(g-1)*3))) {
   document.querySelectorAll('.point').forEach((p,i)=>{
     p.setAttribute('aria-pressed',i+1===g);
     p.classList.toggle('won',cleared>=(i+1)*3);
@@ -1520,18 +1632,20 @@ function selectGroup(g, slot = g===1 ? Math.min(cleared,2) : 0) {
     else if (phase!=='ready') { action='prepare';label=stages[phase][0]; }
     content = `${phase==='ready'&&!cleared&&!slot?guide("battle"):'<div class="speech">'+speech+'</div>'}<div class="talk"><div class="rival r${slot}"></div>
       <div><small>${site} · 炼气${slot===2?'二':'一'}层</small><b>${name}</b></div></div>
-      <div class="commands"><span>灵气 ${spirit()} / ${advanced?150:50}</span>
+      <div class="commands"><span>灵气 ${spirit()} / ${threshold()}</span>
       <button class="primary" data-act="${action}" data-fight="${slot}">${label}</button></div>`;
   } else {
     const n=(g-1)*3+slot+1, ch=Math.ceil(n/10);
     const e=pilgrimage.lookup(ch,(n-1)%10+1);
-    const hint=n===8?'首通可得四件法器':n===10?'首通开放洞府管理':'关卡预览';
+    const entry=routeByKey.get(e.key);
+    const playable=entry&&advanced&&n<=cleared+1;
+    const hint=entry?(n<=cleared?'已通关':n===8?'灵气 +'+entry.Reward+' · 四件法器':'首通灵气 +'+entry.Reward):n===10?'首领预览':'关卡预览';
     content=`<div class="mapCaption"><span>${e.location} · 第${n}战</span><span>${hint}</span></div>
       ${atlas.line(e)}
       <div class="trip"><button data-act="current">返回首段</button>
-      ${advanced&&n===4?'<button data-act="trial">免费试战</button>':''}
-      <button data-lord="${ch}">首领小传</button>
-      <button data-act="continue" data-ordinal="${n}">${n<30?'下一战　›':'黑风山　›'}</button></div>`;
+      ${advanced&&n===4?'<button data-act="trial">免费试战</button>':n===9&&cleared>=8?'<button data-act="gear">法器</button>':'<button data-lord="'+ch+'">首领小传</button>'}
+      ${playable?`<button data-act="play" data-fight="${n-1}">${n<=cleared?'回看斗法':'开始斗法'}</button>`:
+        `<button data-act="continue" data-ordinal="${n}">${n<30?'下一战　›':'黑风山　›'}</button>`}</div>`;
   }
   $('camp').innerHTML=`<ol class="route">${list}</ol>${content}`;
 }
@@ -1557,28 +1671,18 @@ function command(act,button){
     $('mountains').style.setProperty('--scene',season*100/3+'%');
     button.textContent=seasons[season]+' ›';
   }
-  if(act==='next') encounter(cleared);
+  if(act==='next')return cleared<3?encounter(cleared):path();
   if(act==='play' && phase==='ready' && +button.dataset.fight<=cleared &&
-     pilgrimage.lookup(1,+button.dataset.fight+1)?.tutorial!=null) play(+button.dataset.fight);
+     (checkpoint(+button.dataset.fight)?.tutorial!=null||challengeAt(+button.dataset.fight))) play(+button.dataset.fight);
   if(act==='path') {
     path();
     if(button.dataset.returnTo) goFirst();
   }
   if(act==='cultivate') character();
-  if(act==='advance' && cleared===3 && !advanced){
-    const before=Number($('power').textContent);
-    advanced=true;
-    refresh();
-    path();
-    const msg=document.createElement('div');
-    msg.className='powerUp';
-    msg.textContent='炼气二层　战力 +'+(opening.nextPower-before);
-    $('sheet').append(msg);
-    setTimeout(()=>msg.remove(),2300);
-  }
+  if(act==='advance')breakthrough();
 }
 
-// The atlas is read-only. Only the original three tutorial encounters can start a duel.
+// Browsing the atlas does not settle a fight or grant a reward.
 const atlas = (() => {
   const {realms,chapters,lookup} = pilgrimage;
   // Landmark x positions in the same order as each scroll's ten encounters.
@@ -1730,7 +1834,7 @@ const atlas = (() => {
     }else return false;
     return true;
   }
-  return {index,visit,line,frame,handle};
+  return {index,visit,line,head,frame,handle};
 })();
 </script>
 <script>// One catalogue for the pavilion, formation, battle and reward views.
@@ -1880,7 +1984,8 @@ function encounter(i){
     <button class="primary" data-act="play" data-fight="${i}">${i===2?'再战赵虎':'开始斗法'}</button></section></div>`,'duel');
 }
 function battleRecord(i,deck,scene) {
-  const names=[heroName(),encounters[i][1]], skills=[deck,initial];
+  const foe=challengeAt(i);
+  const names=[heroName(),checkpoint(i).name], skills=[deck,foe?[...foe.Deck].map(v=>initial.concat(pinned)[+v]):initial];
   const prologue=!!scene.robeBlocked;
   const damage=Array(6).fill(0), casts=Array(6).fill(0);
   const turns=scene.turns.map(t=>{
@@ -1899,7 +2004,7 @@ function bindReport(record,freeze=()=>{}) {
     <table><thead><tr><th>招式</th><th>次数</th><th>伤害</th><th>占比</th></tr></thead>
     <tbody>${skills[0].map((s,j)=>`<tr><td>${s}</td><td>${casts[j]}</td><td>${damage[j]}</td><td>${share(j)}</td></tr>`).join('')}</tbody></table>
     <h3>逐招详录</h3>${turns.map(t=>`<p>第${t.round}回合　${t.name} · ${t.spell}${t.note?'<span class="proc">'+t.note+'</span>':' '}<br>
-    ${t.hits.map(h=>(h.combo?'连击 ':'')+(h.crit?'暴击 ':'')+h.lost).join(' ＋ ')}　余血 ${t.hp[1-t.side]}${!t.hp[1-t.side]?'<span class="proc">制胜一击</span>':''}</p>`).join('')}<small>剑光化形 · 可灵 4.5 Preview · AI 生成</small>`;
+    ${t.hits.map(h=>h.miss?'闪避':(h.combo?'连击 ':'')+(h.crit?'暴击 ':'')+h.lost).join(' ＋ ')}　余血 ${t.hp[1-t.side]}${!t.hp[1-t.side]?'<span class="proc">制胜一击</span>':''}</p>`).join('')}<small>剑光化形 · 可灵 4.5 Preview · AI 生成</small>`;
   $('collapse').onclick=$('report').onclick=()=>{
     const open=$('log').hidden;
     $('log').hidden=!open;
@@ -1912,38 +2017,44 @@ function bindReport(record,freeze=()=>{}) {
 function victory(i,record) {
   const {skills,damage,top,share}=record;
   const first=cleared===i;
-  if(first){ cleared++; refresh(); }
-  const next=i+1===cleared && !advanced;
-  const action=next?(i===2?'cultivate':'next'):'path';
-  const message=first?('灵气 +'+encounters[i][3]+(i===2?'　追回灵石 ×10':'')):'回看 · 首通奖励已领取';
+  const e=checkpoint(i);
+  if(first){
+    const history={...growth.history,[e.key]:{scene:record.scene,order:record.order}};
+    if(!commitGrowth({...growth,history},i+1))return path()
+  }
+  const action=!first?'path':i===7?'gear':canAdvance()?'cultivate':i<8?'next':'path';
+  const message=first?('灵气 +'+earned(i)+(i===2?'　追回灵石 ×10':i===7?'　法器 ×4':'')):'回看 · 首通奖励已领取';
   show(`<div class="triumph"><div class="heroArt"></div>
     <div class="best"><h2 id="place">胜利</h2><small>伤害最高</small>
       ${jade(skills[0][top])}<strong>${damage[top]}　${share(top)}</strong></div>
-    <section><small>清玄宗 · ${encounters[i][0]}　1-1-${i+1}</small>
+    <section><small>清玄宗 · ${e.location}　${e.number}</small>
       <br><b>${message}</b><br>
-      <button class="primary" data-act="${action}">${{cultivate:'前往道身',next:'下一关',path:'返回地图'}[action]}</button>
+      <button class="primary" data-act="${action}">${{gear:'穿戴法器',cultivate:'前往道身',next:'下一关',path:'返回地图'}[action]}</button>
       <div><button data-act="play" data-fight="${i}">回看</button><button id="report" aria-expanded="false">战报</button></div>
     </section></div><section hidden id="log"></section>`,'duel victory');
   bindReport(record);
 }
-async function play(i,practice=false,quick=false){
-  if(phase!=='ready'||placed!==3||!encounters[i]||i>cleared||practice&&(i!==2||cleared!==3))return;
-  // The story replay reconstructs the original pre-breakthrough loadout.
-  // Practice is a separate fight with the currently saved layer and order.
-  const deck=practice?[...free].map(c=>queueNames[c]):formation();
-  const order=deck.map(n=>queueNames.indexOf(n)).join('');
-  const layer=practice&&advanced?2:1;
+async function play(i,practice=false,quick=false,teaching=false){
+  if(phase!=='ready'||placed!==3||!Number.isInteger(i)||i<0||i>8||i>cleared||
+    (i>=3&&(!advanced||!challengeAt(i)))||(practice&&(i!==2||cleared<3)))return;
+  const key=checkpoint(i).key, past=!practice&&growth.history[key];
+  const order=past?.order??(!teaching&&(practice||i>=3)?free:'023145');
+  const deck=[...order].map(c=>queueNames[c]);
+  const layer=practice||i>=3?growth.level:1;
+  const fight=seq=>practice?(layer===1?resolveStage(2,1,seq,true):resolveStage('practice',layer,seq,growth.gear)):
+    i>=3?resolveStage(key,layer,seq,growth.gear):resolveStage(i,1,seq,false);
   show('<h2 id="place">准备斗法</h2><p id="preparing">正在载入招式…</p>');
   const pending=$('preparing');
   try{
-    await loadGate();
+    if(!past)await loadGate();
     if(!pending.isConnected||!dialog.open)return;
-    const scene=resolveStage(i,layer,order,practice);
+    const scene=past?.scene??fight(order);
     const record=battleRecord(i,deck,scene);
+    record.order=order;
     if(practice){
       const normal=formation();
       const base=normal.map(n=>queueNames.indexOf(n)).join('');
-      record.reference=order===base?record.turns:battleRecord(i,normal,resolveStage(i,layer,base,true)).turns;
+      record.reference=order===base?record.turns:battleRecord(i,normal,fight(base)).turns;
       record.layer=layer;
       if(quick)return simulation(record);
     }
@@ -1956,13 +2067,14 @@ async function play(i,practice=false,quick=false){
 function animateBattle(i,record,practice){
   const {names,skills,turns,scene,prologue}=record;
   const max=scene.hp, mana=scene.mana;
+  const portrait=i>=3?atlas.head(checkpoint(i)):'';
   const side=names.map((n,j)=>`<div class="status">
-    <div><i class="${j?'rival r'+i:'face'}"></i><div><b>${n}</b><small>战力 ${scene.power[j]}</small></div></div>
+    <div>${j&&portrait?portrait:`<i class="${j?'rival r'+i:'face'}"></i>`}<div><b>${n}</b><small>战力 ${scene.power[j]}</small></div></div>
     ${['气血','法力','聚气'].map((label,k)=>`<div class="gauge g${k}"><i></i><span>${label}</span><strong></strong></div>`).join('')}
     </div>`).join('');
   show(`<div id="arena" class="arriving"><div class="heads">${side}</div>
-    <div class="caption"><h2 id="place">${prologue?'序章 · 执事堂前':practice?'免费试战 · 炼气'+(record.layer===2?'二':'一')+'层':encounters[i][0]}</h2><span id="round"></span></div>
-    <div id="actor0" class="cultivator heroArt"></div><div id="actor1" class="cultivator disciple d${i}"></div>
+    <div class="caption"><h2 id="place">${prologue?'序章 · 执事堂前':practice?'免费试战 · '+layerText(record.layer):checkpoint(i).location}</h2><span id="round"></span></div>
+    <div id="actor0" class="cultivator heroArt"></div><div id="actor1" class="cultivator ${portrait?'gateOpponent':'disciple d'+i}">${portrait}</div>
     <canvas id="vfx"></canvas><div id="cast" aria-live="polite"></div><div id="statusNote"></div>
     <div class="tray">${rack(names,skills)}
     <div class="controls"><button id="pause">暂停</button><button id="rate">${speed}倍</button>
@@ -2042,7 +2154,12 @@ function animateBattle(i,record,practice){
     if(prologue)return showDefeat(record);
     if(practice)return simulation(record);
     if(scene.won)return victory(i,record);
-    panel('落败','<p>本次没有通关，未领取奖励。</p>','返回历练','path');
+    const hint=challengeAt(i)?.Advice;
+    panel('落败','<p>本次没有通关，未领取奖励。</p>'+(hint?`<p>${hint}</p>
+      ${i===8&&growth.gear!==15?'<button data-act="gear">穿戴法器</button>':
+        canAdvance()?'<button data-act="cultivate">前往突破</button>':
+        record.order!=='023145'?'<button data-act="retry">本场用教学顺序再战</button>':''}
+      <button data-act="trial">调整招序</button>`:''),'返回历练','path');
   }
   $('finish').onclick=finish;
   function advance(){
@@ -2302,7 +2419,7 @@ function floatLoss(c,hit,[x,y],k,p,w,reduced){
   c.save();c.translate(x,y-w*.17-(reduced?k*22:p*Math.min(115,w*.28)));
   c.globalAlpha=Math.min(1,(1-p)*4);c.textAlign='center';
   c.font='bold '+Math.min(24,w*.055)+'px serif';
-  const label=(hit.combo?'连击':'')+(hit.crit?'暴击 ':'')+'−'+hit.lost;
+  const label=hit.miss?'闪避':(hit.combo?'连击':'')+(hit.crit?'暴击 ':'')+'−'+hit.lost;
   c.strokeStyle='#4b2019';c.lineWidth=3.5;c.strokeText(label,0,0);
   c.fillStyle=hit.crit?'#ffe98d':'white';c.fillText(label,0,0);c.restore();
 }
@@ -2398,10 +2515,10 @@ function refresh(write=true) {
   if(write)save();
   paintIdentity();
   homeGuide();
-  $('goal').textContent = advanced?'继续历练':cleared===3?'道身突破':goal;
-  $('power').textContent = advanced ? opening.nextPower : placed ? opening.powers[placed-1] : opening.startPower;
+  $('goal').textContent = canAdvance()?'道身突破':advanced?'继续历练':goal;
+  $('power').textContent = advanced ? statsAt().Power : placed ? opening.powers[placed-1] : opening.startPower;
   $('stones').textContent = stoneCount();
-  document.querySelector('#profile small').textContent = advanced?'炼气二层':'炼气一层';
+  document.querySelector('#profile small').textContent = layerText(growth.level);
   document.querySelectorAll('.pin').forEach(pin=>pin.classList.toggle('active',phase!=='learned' && pin.id===target && (cleared!==3 || advanced)));
 }
 function show(body, style='') {
@@ -2416,20 +2533,6 @@ function show(body, style='') {
 function panel(title,body,button='返回山门',action='close') {
   show(`<small>清玄宗 · 外门</small><h2 id="place">${title}</h2>${body}
     <button data-act="${action}" class="${action==='close'?'':'primary'}">${button}</button>`);
-}
-function character() {
-  const ready = cleared===3 && !advanced;
-  const stats = opening.panels[advanced?1:0];
-  panel(heroName(), `<i class="face figure"></i><p>炼气${advanced?'二':'一'}层　战力 ${$('power').textContent}</p>
-    <div class="stats">${['气血','法力','攻击','防御','聚气'].map((v,i)=>`<span>${v} ${stats[i]}</span>`).join('')}
-      <span>灵气 ${spirit()} / ${advanced?150:50}</span></div>
-    <p>${advanced?'已突破炼气二层。':ready?'灵气已满，可突破至炼气二层。':'通关主线前三战，攒满灵气后回到道身突破。'}</p>`,
-    ready?'突破':advanced?'继续历练':'返回山门',ready?'advance':advanced?'path':'close');
-  if(!savedRun)$('sheet').insertAdjacentHTML('beforeend','<button class="fine" data-act="originTour">重温创角与序章</button>');
-  if(ready) {
-    dialog.classList.add('promotion');
-    $('back').setAttribute('aria-label','返回历练');
-  }
 }
 const galleryDialog = $('collection');
 let openTutorial=false;
@@ -2465,7 +2568,7 @@ syncGallery();
 $('atlasOpen').onclick=()=>atlas.index();
 $('legendClose').onclick=()=>$('legend').close();
 $('profile').onclick = $('cultivate').onclick = character;
-$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 0</span></div><p>${cleared===3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
+$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 0</span></div><p>${cleared>=3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
 function inJourney(){
   return dialog.matches('.duel,.promotion,.origin,.originLoading');
 }
@@ -2707,20 +2810,23 @@ const cardsInfo={
 let hero=null;
 const newHero=()=>({name:'清宁',sex:'男',step:'register'});
 const heroName=()=>hero?.name??'清宁';
-const stoneCount=()=>cleared===3||hero?.step==='challenge'?10:0;
+const stoneCount=()=>cleared>=3||hero?.step==='challenge'?10:0;
 const validTitle=t=>typeof t==='string'&&/^[\p{L}\p{Nd}·]{1,12}$/u.test(t);
 function validHero(h){
   if(!validTitle(h.name)||!['男','女'].includes(h.sex))return false;
   if(['pay','challenge'].includes(h.step))return !h.record;
   if(!['lost','done'].includes(h.step))return false;
-  // The saved first defeat is played back verbatim. Only numeric data and
+  return validScene(h.record)&&Number.isInteger(h.record.robeBlocked)&&h.record.robeBlocked>0&&!h.record.won&&h.record.turns.at(-1).hp[0]===0
+}
+function validScene(r){
+  // First defeat and first clears are played back verbatim. Only numeric data and
   // boolean flags enter the presentation, never markup from a saved report.
-  const r=h.record, pair=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite);
-  if(!r||!Number.isInteger(r.robeBlocked)||r.robeBlocked<=0||r.won!==false||
+  const pair=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite);
+  if(!r||typeof r.won!=='boolean'||
     !pair(r.hp)||!pair(r.mana)||!pair(r.power)||!Array.isArray(r.turns)||!r.turns.length||r.turns.length>36)return false;
   return r.turns.every(t=>[0,1].includes(t.side)&&Number.isInteger(t.slot)&&t.slot>=1&&t.slot<=6&&
     Number.isInteger(t.round)&&pair(t.hp)&&pair(t.mana)&&pair(t.charge)&&Array.isArray(t.hits)&&
-    t.hits.length&&t.hits.every(h=>Number.isInteger(h.lost)))&&r.turns.at(-1).hp[0]===0
+    t.hits.length&&t.hits.every(h=>Number.isInteger(h.lost)))
 }
 function paintIdentity(){
   document.body.classList.toggle('female',hero?.sex==='女');
@@ -2773,7 +2879,7 @@ function registerDisciple(){
       $('nameHint').textContent='道号须为一至十二字，不含空格或特殊符号';
       field.focus();return
     }
-    if(hero.step==='register')progressOrigin('pay',{name})
+    if(hero.step==='register'){growth=freshGrowth(1);progressOrigin('pay',{name})}
   }
 }
 function progressOrigin(step,fields={}){
@@ -2841,11 +2947,12 @@ const saveKey='qingxuan.offline.guide.armor.v1';
 let savedRun=null;
 function revisit(fromStart=false){
  if(savedRun){
-  ({phase,placed,cleared,advanced,free,detailsRead,hero}=savedRun);
+  ({phase,placed,cleared,advanced,free,detailsRead,hero,growth}=savedRun);
   savedRun=null;
  }else{
-  savedRun={phase,placed,cleared,advanced,free,detailsRead,hero};
+  savedRun={phase,placed,cleared,advanced,free,detailsRead,hero,growth};
   if(fromStart)hero=newHero();
+  growth=freshGrowth(1);
   phase='defeated';placed=cleared=0;advanced=detailsRead=false;free='023145'
  }
  $('exitTour').hidden=!savedRun;
@@ -2856,7 +2963,7 @@ function save(){
  if(savedRun)return true;
  try{
   if(localStorage.getItem(saveKey)!==stored){location.reload();return false}
-  const data=JSON.stringify({phase,placed,cleared,advanced,free,detailsRead,...(hero?{hero}:{})});
+  const data=JSON.stringify({phase,placed,cleared,advanced,free,detailsRead,growth,...(hero?{hero}:{})});
   localStorage.setItem(saveKey,data);
   stored=data;
   $('saveWarning').hidden=true;
@@ -2871,13 +2978,15 @@ function restore(){
  stored=localStorage.getItem(saveKey);
  if(stored===null){hero=newHero();return}
  const it=JSON.parse(stored);
- if(!it||!Number.isInteger(it.placed)||it.placed<0||it.placed>3||!Number.isInteger(it.cleared)||it.cleared<0||it.cleared>3)throw Error('存档格式错误');
+ if(!it||!Number.isInteger(it.placed)||it.placed<0||it.placed>3||!Number.isInteger(it.cleared)||it.cleared<0||it.cleared>9)throw Error('存档格式错误');
  hero=it.hero??null;
  if(hero!==null&&!validHero(hero))throw Error('角色记录错误');
  placed=it.placed;phase=placed===3?'ready':it.phase==='learned'?'learned':'defeated';
- cleared=phase==='ready'?it.cleared:0;advanced=it.advanced===true&&cleared===3;
+ cleared=phase==='ready'?it.cleared:0;advanced=it.advanced===true&&cleared>=3;
  detailsRead=!!it.detailsRead;
- if(typeof it.free==='string' && it.free.length===6&&[...it.free].sort().join('')==='012345')free=it.free
+ if(skillOrder(it.free))free=it.free;
+ loadGrowth(it);
+ if(!it.growth)save()
 }
 function formation(){return initial.map((n,i)=>i<placed?pinned[i]:n)}
 const voice={
@@ -2893,14 +3002,14 @@ const voice={
  road:'点下方「历练」。先过两名跟班，再去执事堂找赵虎，讨回你的月俸。',
  battle:'看第二式和第三式，破甲生效时，我会标出来。点「开始斗法」吧。',
  won:'月俸拿回来了！灵气也攒满了，去「道身」突破吧。',
- free:'按住任意一式，拖到另一式就能换位。试试把破甲放到后面，再看战报有什么变化。'
+ free:'按住任意一式，拖到另一式就能换位。新顺序也会用于后续主线。试战不消耗资源。'
 };
 function guide(key,extra=''){
  const say=(extra||voice[key]).replace('师弟',hero?.sex==='女'?'师妹':'师弟');
  return '<div class="mentor" data-line="'+key+'" role="status"><span class="portrait" role="img" aria-label="清玄宗师姐"></span><div class="bubble"><span>师姐 · 灵溪</span>'+say.replace(/「([^」]+)」/g,'<b>「$1」</b>')+'</div></div>'
 }
 function homeGuide(){
- const aim=phase==='learned'?'arts':phase==='defeated'?'task':cleared===3?'cultivate':'journey';
+ const aim=phase==='learned'?'arts':phase==='defeated'?'task':cleared>=3?'cultivate':'journey';
  document.querySelectorAll('.beckon').forEach(b=>b.classList.remove('beckon'));
  $('mentorHome').innerHTML=advanced?'':guide(aim==='arts'?'arts':aim==='task'?'start':aim==='cultivate'?'won':'road',cleared>0&&cleared<3?(cleared===1?'再过云桥，就能见到赵虎。点下方「历练」继续。':'赵虎就在执事堂前！点下方「历练」，去夺回月俸。'):'');
  $('mentorHome').className=aim;
@@ -2915,7 +3024,7 @@ focusBox.onkeydown=e=>{if(e.target.tagName!=='BUTTON'&&(e.key==='Enter'||e.key==
 async function focusCard(n,tag,target,rareShow=false,read=false){
  if(focusBox.open)return;
  const {grade:k,kind,cost,verse,effect,status,meaning}=cardsInfo[n];
- const mp=Math.round(opening.panels[advanced?1:0][1]*cost/100);
+ const mp=Math.round((advanced?statsAt().Stats:opening.panels[0])[1]*cost/100);
  const halo=k>=4&&rareShow;
  focusBox.style.setProperty('--light',colors[k-4]||['','#f1f6ff','#87e5c3','#dab4ff'][k]);
  focusBox.className=halo?'glory':'detailCard';
@@ -2963,13 +3072,13 @@ async function results(fresh){
  show('<h2 id="place">寻法所得</h2><div class="ten">'+[[0,1,2],[3,4,5,6],[7,8,9]].map(row=>'<div>'+row.map(i=>'<button class="tile pocket" disabled data-spellinfo="'+ten[i]+'" aria-label="第'+(i+1)+'抽 '+ten[i]+'">'+(i+1)+'</button>').join('')+'</div>').join('')+'</div><div id="afterDraw" aria-live="polite">弟子令验印</div>','archive revealed');
  $('back').hidden=fresh;
  const all=[...document.querySelectorAll('.pocket')];
- if(fresh)await delay(160);
+ if(fresh)await delay(320);
  for(let [i,n] of ten.entries()){
  const b=all[i];b.innerHTML=jade(n);b.classList.add('shown');
  if(!fresh)continue;
  $('afterDraw').textContent='第 '+(i+1)+' 抽　·　'+grades[cardsInfo[n].grade];
- if(cardsInfo[n].grade>=4){await delay(200);await focusCard(n,'第 '+(i+1)+' 抽',b,true)}
- await delay(105)
+ if(cardsInfo[n].grade>=4){await delay(400);await focusCard(n,'第 '+(i+1)+' 抽',b,true)}
+ await delay(210)
  }
  all.forEach(b=>b.disabled=false);$('back').hidden=false;waiting=false;
  $('afterDraw').innerHTML=(phase==='learned'?guide('found'):'<p>十门已入藏 · 点按查看属性</p>')+'<button class="primary" data-act="close">返回山门</button><button class="fine" data-act="again">重放十连</button>'
@@ -2995,9 +3104,9 @@ function arrange(warn=''){
  }).join('');
  let tray='';
  if(!done)tray='<div class="candidateTitle">十连所得　·　点按看属性，按住拖入上方</div><div class="choices">'+pinned.map((n,i)=>'<button class="pick '+(i===placed?'source':'')+'" data-pick="'+i+'" aria-label="'+n+'">'+jade(n)+'<span>'+(i<placed?'已上阵':i>placed?'待上阵':i===0&&!detailsRead?'点我查看':'按住拖动')+'</span></button>').join('')+'</div>';
- else if(trial)tray='<div class="trialActions"><small>炼气'+(advanced?'二':'一')+'层 · 免费复战</small><br><button class="primary" data-act="watch">试战赵虎</button><button class="fine" data-act="simulate">速看战报</button><button class="fine" data-act="trialReset">恢复教学顺序</button></div>';
- else tray='<div class="leave"><button class="primary" data-act="close">返回山门</button>'+(cleared===3?'<button class="fine" data-act="trial">自由调序试战</button>':'<p>点任意一式查看属性</p>')+'</div>';
- show('<h2 id="place">'+(trial?'自由调序':'施法顺序')+'</h2><div id="say">'+guide(key,warn||(!trial&&done&&cleared===3?'赵虎已败。点「自由调序试战」，就能随意拖动六式，在同一场战斗里比较顺序。':''))+'</div><div class="sixSlots">'+slots+'</div>'+tray,'archive setup');
+ else if(trial)tray='<div class="trialActions"><small>'+layerText(growth.level)+' · 免费复战</small><br><button class="primary" data-act="watch">试战赵虎</button><button class="fine" data-act="simulate">速看战报</button><button class="fine" data-act="trialReset">恢复教学顺序</button></div>';
+ else tray='<div class="leave"><button class="primary" data-act="close">返回山门</button>'+(cleared>=3?'<button class="fine" data-act="trial">自由调序试战</button>':'<p>点任意一式查看属性</p>')+'</div>';
+ show('<h2 id="place">'+(trial?'自由调序':'施法顺序')+'</h2><div id="say">'+guide(key,warn||(!trial&&done&&cleared>=3?'赵虎已败。点「自由调序试战」，就能随意拖动六式，在同一场战斗里比较顺序。':''))+'</div><div class="sixSlots">'+slots+'</div>'+tray,'archive setup');
  if(!done&&key!=='inspect')requestAnimationFrame(drawHint);
 }
 function drawHint(){
@@ -3036,10 +3145,10 @@ function simulation(record){
  const end=turns.at(-1), base=reference.at(-1);
  const mine=turns.filter(t=>!t.side), normal=reference.filter(t=>!t.side);
  const first=mine.findIndex((t,i)=>t.spell!==normal[i]?.spell);
- const change=first<0?'与教学顺序相同':('第'+mine[first].round+'回合首次不同<br>教学用'+normal[first].spell+'，实扣 '+normal[first].total+'<br>本次用'+mine[first].spell+'，实扣 '+mine[first].total);
- const result=t=>t.hp[1]===0?'胜，余血 '+t.hp[0]:'败，赵虎余血 '+t.hp[1];
+ const change=first>=normal.length?'教学顺序已结束，本次仍在继续':first<0?'与教学顺序相同':('第'+mine[first].round+'回合首次不同<br>教学用'+normal[first].spell+'，实扣 '+normal[first].total+'<br>本次用'+mine[first].spell+'，实扣 '+mine[first].total);
+ const result=t=>t.hp[0]===t.hp[1]?'平局':t.hp[0]>t.hp[1]?'胜，余血 '+t.hp[0]:'败，赵虎余血 '+t.hp[1];
  const items=mine.map((t,i)=>'<tr'+(i===first?' class="changed"':'')+'><td>'+t.round+'</td><td>'+t.spell+'</td><td>'+(t.applied?'施加破甲':t.active?'破甲生效':'—')+'</td><td>'+(t.hits.some(h=>h.crit)?'暴击 ':'')+t.total+'</td></tr>').join('');
- show('<small>炼气'+(layer===2?'二':'一')+'层 · 战力 '+scene.power[0]+' · 免费试战</small><h2 id="place">'+(scene.won?'胜利':'落败')+'</h2>'+
+ show('<small>'+layerText(layer)+' · 战力 '+scene.power[0]+' · 免费试战</small><h2 id="place">'+(scene.won?'胜利':'落败')+'</h2>'+
    '<div class="compare">本次 '+end.round+' 回合'+result(end)+'<br>教学 '+base.round+' 回合'+result(base)+'</div>'+
    '<p>'+change+'</p><table><tr><th>回合</th><th>我方招式</th><th>效果</th><th>实扣气血</th></tr>'+items+'</table>'+
    '<p>同层、同对手、同一组随机数<br>不消耗资源，不发放奖励</p><button class="primary" data-act="trial">再调一次</button><button data-act="watch">观看斗法</button>','simulation');
@@ -3078,6 +3187,11 @@ panelBody.onclick=async e=>{
  if(waiting||performance.now()<blockClick&&dialog.matches('.setup'))return;
  const b=e.target.closest('button');if(!b)return;
  const {act,spellinfo,pick,pos}=b.dataset;
+ if(act==='retry'&&advanced&&cleared>=3)return play(cleared,false,false,true);
+ if(act==='collect')return collectQi();
+ if(act==='gear')return equipment();
+ if(act==='suit')return wear(growth.gear===15?0:15);
+ if(b.dataset.item!==undefined)return wear(growth.gear^(1<<Number(b.dataset.item)));
  if(act==='originTour'&&!savedRun)return revisit(true);
  if(act==='memoir')return startPrologue();
  if(act==='enterGate')return enterGate();
@@ -3102,14 +3216,14 @@ panelBody.onclick=async e=>{
  if(act==='gallery')return gallery();
  if(act==='tour')return revisit();
  if(act==='again'||act==='draw'&&phase==='defeated')return results(true);
- if(cleared===3&&(act==='trial'||act==='trialReset')){if(act==='trialReset')free='023145';trial=true;save();return arrange()}
+ if(cleared>=3&&(act==='trial'||act==='trialReset')){if(act==='trialReset')free='023145';trial=true;save();return arrange()}
  if(act==='simulate'||act==='watch')return play(2,true,act==='simulate');
  command(act,b)
 };
 
 $('arts').onclick=spells;
 $('journey').onclick=()=>path();
-$('task').onclick=()=>{seek(home,false);if(phase==='learned')spells();else if(cleared===3&&!advanced)character();else road()};
+$('task').onclick=()=>{seek(home,false);if(phase==='learned')spells();else if(canAdvance())character();else road()};
 dialog.addEventListener('cancel',e=>{if(waiting)e.preventDefault()});
 dialog.addEventListener('close',()=>{held=null;if(!dialog.open){trial=false;homeGuide()}});
 $('window').insertAdjacentHTML('beforeend','<button hidden id="exitTour">退出重温</button>');
@@ -3121,7 +3235,7 @@ try{restore();refresh(false);resumeOrigin()}catch(e){
 }
 </script>
 <script>(() => {
-  const release = "da03b13473158e53";
+  const release = "a44b4e0ff1d69eff";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
