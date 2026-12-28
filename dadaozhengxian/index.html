@@ -612,6 +612,39 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  #sheet .ascentBody button.fine { min-height:30px }
  .ascentSky span { line-height:1.7 }
 }
+
+/* The pavilion shares the codex paintings and the valley's teal and brass. */
+#detail.treasury { background:radial-gradient(ellipse at top,#285763,#102c3c 45%,#081c2a); color:#ffedcc }
+.treasury #sheet { padding:21px 13px; font-size:14px }
+.treasury #sheet h2 { margin:5px auto 10px; font-size:32px }
+.treasury #sheet p { margin:10px auto; font-size:14px; line-height:1.55; color:#d6e2e0 }
+.treasury #sheet .receipt { color:#ffdb93 }
+.vaultCash { padding:7px 0; background:#051a2888; color:#9fefea; border-block:1px solid #66a5a44d }
+.treasury #sheet button { font-size:18px; padding:6px 10px; margin:3px; min-height:40px }
+.treasury #sheet button:disabled { opacity:.48 }
+.vaultLine,.partTabs,.seekGrid,.relicGrid { display:grid; gap:6px; margin:9px auto; align-items:stretch; grid-template-columns:repeat(4,minmax(0,1fr)) }
+.vaultLine { grid-template-columns:1fr auto; align-items:center; text-align:left }
+.vaultLine strong { color:#f8d399; font:21px/1.1 var(--brush) }
+.seekGrid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.treasury #sheet :is(.vaultLine,.partTabs,.seekGrid,.relicGrid) button { margin:0; padding:3px 0; min-width:0; border:1px solid #a48e62a1; border-radius:4px }
+.treasury #sheet .vaultLine button { padding-inline:10px; font:14px/1.2 sans-serif; color:#a7ece6 }
+.treasury #sheet .partTabs [aria-pressed=true] { background:#eed39a; color:#302114 }
+.treasury #sheet .seekGrid button { background:linear-gradient(#285657,#12353e); font:15px/1.2 sans-serif }
+.treasury #sheet .seekGrid [data-pay=jade] { background:linear-gradient(#604439,#33282b); color:#ffde9f }
+[data-rank="灵器"] { --edge:#65e7df }
+[data-rank="法宝"] { --edge:#d6a2ff }
+.treasury #sheet .relicCard { display:grid; justify-items:center; align-content:start; gap:4px; color:var(--edge,#ffdda3); background:#061621aa; border-color:var(--edge,#ac996f); font:13px/1.25 sans-serif; container-type:inline-size }
+.relicCard b { font-size:min(17cqw,14px); white-space:nowrap }
+.relicCard span { font-size:min(16cqw,12px); color:#eddfc2 }
+.treasureArt { display:block; width:92%; aspect-ratio:1; background-repeat:no-repeat; border-radius:3px }
+.relicHero { display:grid; gap:9px; justify-items:center; margin-top:14px; color:var(--edge,#efd49e) }
+.relicHero i { width:min(115px,22dvh); border:1px solid currentColor; box-shadow:0 0 16px #8edfd42d }
+.found { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.found:has(:only-child) { grid-template-columns:130px; justify-content:center }
+@media (prefers-reduced-motion:no-preference) {
+ .found .relicCard { animation:unseal .34s ease-out backwards }
+ @keyframes unseal { from { transform:translateY(9px); opacity:.2 } }
+}
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1192,7 +1225,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
       <button class="pin" style="--x:39%;--y:61%;--w:14%;--h:19%" data-note="外门弟子在此领月俸。今日你刚领到十块灵石，就被赵虎拦在了堂前。"><span>执事堂</span></button>
       <button class="pin" id="road" style="--x:49%;--y:30%;--w:13%;--h:22%;--plate:45%"><span>历练</span></button>
       <button class="pin" id="library" style="--x:61%;--y:51%;--w:13%;--h:25%;--plate:5%"><span>藏法阁</span></button>
-      <button class="pin" style="--x:92%;--y:40%;--w:12%;--h:18%" data-note="云桥尽处，白莲映水。阁下有一汪澄澈的莲池，适合静坐观云。"><span>临水阁</span></button>
+      <button class="pin" id="treasure" style="--x:92%;--y:40%;--w:12%;--h:18%" data-note="云桥尽处，白莲映水。阁下有一汪澄澈的莲池，适合静坐观云。"><span>临水阁</span></button>
     </figure>
   </main>
   
@@ -1306,7 +1339,7 @@ function loadGate(){
   return gatePending;
 }
 function resolveStage(stage,layer,order,practice){
-  const raw=stage==='intro'?resolveQingxuan('intro',heroName()):resolveQingxuan(stage,layer,order,practice,heroName(),...(typeof stage==='string'&&growth.grove?[growth.grove.levels]:[]));
+  const raw=stage==='intro'?resolveQingxuan('intro',heroName()):resolveQingxuan(stage,layer,order,practice,heroName(),...(typeof stage==='string'?loadoutArgs(practice):[]));
   const scene=JSON.parse(raw);
   const rules=document.querySelector('meta[name="battle-rules"]')?.content;
   if(!scene?.turns?.length||scene.rules!==opening.rules||(rules&&scene.rules!==rules))
@@ -1740,14 +1773,14 @@ const checkpoint=i=>pilgrimage.lookup(Math.floor(i/10)+1,i%10+1);
 const challengeAt=i=>routeByKey.get(checkpoint(i)?.key);
 const maxLayer=opening.need.length;
 const hasCave=()=>cleared>=10;
-const layerText=k=>k===11?'筑基一层':k===10?'炼气大圆满':'炼气'+'一二三四五六七八九'[k-1]+'层';
+const layerText=k=>k===12?'筑基二层':k===11?'筑基一层':k===10?'炼气大圆满':'炼气'+'一二三四五六七八九'[k-1]+'层';
 const hasPass=()=>cleared>=30;
 const abroad=()=>hasPass()&&growth.level>=11;
 const earned=i=>i<3?encounters[i][3]:challengeAt(i).Reward;
 const freshGrowth=level=>({level,gear:0,since:Date.now(),collected:0,history:{}});
 let growth=freshGrowth(1);
-const panelFor=(mask,layer=growth.level)=>growth.grove?.levels.some(Boolean)?
-  JSON.parse(previewQingxuan(layer,mask,growth.grove.levels)):route.Panels[layer-2][mask];
+const panelFor=(mask,layer=growth.level)=>needsEngine()?
+  JSON.parse(previewQingxuan(layer,mask,...loadoutArgs(mask))):route.Panels[layer-2][mask];
 const statsAt=()=>panelFor(growth.gear);
 const skillOrder=s=>typeof s==='string'&&s.length===6&&[...s].sort().join('')==='012345';
 const spirit=()=>Array.from({length:cleared},(_,i)=>earned(i)).reduce((a,b)=>a+b,growth.collected)+extraQi()-
@@ -1760,7 +1793,9 @@ const pendingQi=(now=Date.now())=>Math.min(hourly()*24,Math.max(0,Math.floor((no
 function loadGrowth(it){
   growth=it.growth??freshGrowth(advanced?2:1);
   const g=growth;
+  validateVault(g);
   validatePurse(g);
+  if(cleared>34&&g.level<12)throw Error("乱石坳需筑基二层");
   if(cleared>30&&g.level<11)throw Error('未筑基不能进入黑风山');
   if(!it.growth&&cleared>3)throw Error('缺少历练进度');
   if(!Number.isInteger(g.level)||g.level<1||g.level>maxLayer||advanced!==(g.level>1)||
@@ -1804,16 +1839,16 @@ function breakthrough(){
 function character(){
   const ready=canAdvance(), k=growth.level;
   const stats=advanced?statsAt().Stats:opening.panels[0];
-  const note=k===maxLayer?'当前开放至筑基一层，多余灵气保留。':k===10?'筑基可直接尝试，也可用丹药提高成功率。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
+  const note=k===maxLayer?'当前开放至筑基二层，多余灵气保留。':k===10?'筑基可直接尝试，也可用丹药提高成功率。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
     advanced?'历练首通和挂机都能获得灵气。':'通关主线前三战，攒满灵气后回到道身突破。';
   panel(heroName(),`<i class="face figure"></i><p>${layerText(k)}　战力 ${$('power').textContent}</p>
     <div class="stats">${['气血','法力','攻击','防御','聚气'].map((v,i)=>`<span>${v} ${stats[i]}</span>`).join('')}
       <span>灵气 ${spirit()} / ${threshold()}</span></div>
     <div class="restQi"><small>挂机每小时 ${hourly()} · 最多暂存 24 小时</small>
       <button data-act="collect" id="harvest" ${advanced?'':'disabled'}></button></div>
-    ${cleared>=8?'<button class="kit" data-act="gear">法器 · 穿戴 '+route.Items.filter((_,i)=>growth.gear&(1<<i)).length+' / 4</button>':''}
+    ${cleared>=8?'<button class="kit" data-act="gear">'+(k>=11?'法宝阁':'法器')+' · 穿戴 '+route.Items.filter((_,i)=>growth.gear&(1<<i)).length+' / 4</button>':''}
     ${growth.grove?'<button class="kit" data-act="roots">五行灵根 · 暴伤 '+statsAt().CritDamage/100+'%</button>':''}
-    ${k===11?`<p>开战气血 ${statsAt().CombatHP} · 开战攻击 ${statsAt().CombatAttack}</p>`:''}
+    ${k>=11?`<p>开战气血 ${statsAt().CombatHP} · 开战攻击 ${statsAt().CombatAttack}</p>`:''}
     <p>${note}</p>`,k===10?'前往筑基':ready?'突破':hasCave()?'回洞府':advanced?'继续历练':'返回山门',k===10?'foundation':ready?'advance':hasCave()?'cave':advanced?'path':'close');
   if(!savedRun)$('sheet').insertAdjacentHTML('beforeend','<button class="fine" data-act="originTour">重温创角与序章</button>');
   if(ready){
@@ -1831,6 +1866,7 @@ function character(){
   update()
 }
 function equipment(){
+  if(growth.level>=11)return pavilion();
   if(cleared<8)return;
   const mask=growth.gear,stats=statsAt(),bare=panelFor(0);
   const fields=['攻击','防御','聚气','气血'], idx=[2,3,4,0];
@@ -1878,7 +1914,7 @@ function cave(){
     $('pool').textContent=n;
     $('untilFull').textContent=seconds?'距存满 '+full:'已存满，请收取';
     button.disabled=n===0;
-    $('advanceHint').textContent=k===maxLayer?'当前开放至筑基一层，多余灵气保留。':
+    $('advanceHint').textContent=k===maxLayer?'当前开放至筑基二层，多余灵气保留。':
       have>=need?'灵气已足，可突破至'+layerText(k+1)+'。':
       have+n>=need?'收取后可突破至'+layerText(k+1)+'。':'还差 '+(need-have)+' 灵气突破至'+layerText(k+1)+'。';
     setTimeout(pulse,1000)
@@ -1893,8 +1929,8 @@ const boundary=opening.foundation;
 const signGift=600;
 const blankLedger=()=>({day:-1,signs:0,used:0,first:0,second:0,bought:0,taken:0,failed:0});
 const purse=()=>growth.purse??blankLedger();
-const crystals=(p=purse())=>p.signs*signGift-p.bought*boundary.cost-
-  p.first*opening.boosts[0][0]-p.second*opening.boosts[1][0];
+const crystals=(p=purse(),v=vault())=>p.signs*signGift-p.bought*boundary.cost-
+  p.first*opening.boosts[0][0]-p.second*opening.boosts[1][0]-jadeSpent(v);
 const pills=p=>p.bought-p.taken;
 function extraQi(){
   const p=purse();
@@ -1905,7 +1941,7 @@ function validatePurse(g){
   if(p===undefined&&g.level<=10)return;
   if(!p||Array.isArray(p)||g.level<10||!Object.keys(blankLedger()).every(k=>Number.isSafeInteger(p[k])&&p[k]>=(k==="day"?-1:0)&&p[k]<1e8)||
     p.day<p.signs-1||(p.day===-1)!==(p.signs===0)||p.used>opening.boosts.length||p.first>p.signs||p.second>p.first||
-    (p.used>=1&&p.first===0)||(p.used===2&&p.second===0)||crystals(p)<0||pills(p)<0||pills(p)>boundary.limit||
+    (p.used>=1&&p.first===0)||(p.used===2&&p.second===0)||crystals(p,g.vault??blankVault())<0||pills(p)<0||pills(p)>boundary.limit||
     p.taken>p.failed*(boundary.limit-1)+(g.level>10?boundary.limit:0))throw Error('筑基记录异常')
 }
 function claimJade(reopen){
@@ -2002,7 +2038,8 @@ function attemptFoundation(count){
     <section class="ascentBody"><p>消耗 ${opening.need[9]} 灵气、${count} 颗筑基丹。结入炼气挂机所得 ${held}，余 ${spirit()} 灵气。</p>
     <div class="stats"><span>开战气血 ${after.CombatHP}</span><span>开战攻击 ${after.CombatAttack}</span>
     <span>聚气 ${after.Stats[4]}</span><span>每小时 ${hourly()} 灵气</span></div>
-    <p>法器和灵根已保留。${hasPass()?'山门外，运灯车队已到松关。':'赢下宗门大比，拿到出山令后即可赶往黑风山。'}</p>
+    <p>法器和灵根已保留，临水阁已开放寻宝。${hasPass()?'山门外，运灯车队已到松关。':'赢下宗门大比，拿到出山令后即可赶往黑风山。'}</p>
+    <button data-act="gear">法宝阁 · 寻宝换装</button>
     <button class="primary" data-act="path">${hasPass()?'下山 · 黑风山':'继续历练'}</button></section>`,'ascent')
 }
 </script>
@@ -2141,6 +2178,185 @@ function garden(gain=0){
   }
 }
 </script>
+<script>// Inventory stores receipts, never a second power, currency or effect table.
+const relics=opening.vault;
+const relicPool=Object.keys(relics).filter(n=>!route.Items.includes(n));
+const parts=['攻击','防御','鞋子','辅助'];
+const partOf=n=>parts.indexOf(relics[n].part);
+const blankVault=()=>({day:-1,claimed:0,used:0,single:0,ten:0,bag:{},slots:['','','','']});
+const vault=()=>growth.vault??blankVault();
+const jadeSpent=(v=vault())=>300*v.single+2700*v.ten;
+const tokens=(v=vault())=>opening.tickets*v.claimed-v.used;
+const essence=(v=vault())=>Object.values(v.bag).reduce((s,r)=>s+10*r.scrap-30*r.trade,0);
+const starCost=k=>Math.ceil(k/5);
+function spare(r){
+  let left=r.draw+r.trade-r.scrap-1;
+  for(let k=2;k<=r.star;k++)left-=starCost(k);
+  return left
+}
+function validateVault(g){
+  const v=g.vault;
+  if(v===undefined)return;
+  const bad=()=>{throw Error('寻宝记录异常')};
+  const count=x=>Number.isSafeInteger(x)&&x>=0&&x<1e8;
+  if(!v||!Number.isInteger(v.day)||!count(v.day+1)||!['claimed','used','single','ten'].every(k=>count(v[k]))||
+    v.day<v.claimed-1||(v.day===-1)!==(v.claimed===0)||tokens(v)<0||
+    !Array.isArray(v.slots)||v.slots.length!==4||!v.bag||typeof v.bag!=='object'||Array.isArray(v.bag))bad();
+  let total=0;
+  for(const [n,r] of Object.entries(v.bag)){
+    if(!relicPool.includes(n)||!r||!['star','draw','trade','scrap'].every(k=>count(r[k]))||
+      r.star<1||r.star>20||spare(r)<0)bad();
+    total+=r.draw
+  }
+  if(total!==v.used+v.single+10*v.ten||essence(v)<0||(g.level<11&&total))bad();
+  v.slots.forEach((n,i)=>{if(n!==''&&(!relicPool.includes(n)||!v.bag[n]||partOf(n)!==i))bad()})
+}
+const needsEngine=()=>growth.grove?.levels.some(Boolean)||growth.vault?.slots.some(Boolean);
+function loadoutArgs(mask,v=vault()){
+  const roots=growth.grove?.levels??[0,0,0,0,0];
+  if(!v.slots.some(Boolean))return [roots];
+  return [roots,JSON.stringify(v.slots.map((n,i)=>n&&(mask&(1<<i))?{Name:n,Stars:v.bag[n].star,Level:1}:null))]
+}
+function ticketButton(){
+  if(savedRun)return '';
+  return `<p>普通寻宝令 × ${tokens()} · ${growth.level<11?'筑基后可用':'可在法宝阁使用'}</p>
+    ${localDay(Date.now())>vault().day?`<button data-v="gift">今日教学 · 领 ${opening.tickets} 枚寻宝令</button>`:''}
+    ${growth.level>=11?'<button data-act="gear">法宝阁</button>':''}`
+}
+function recordVault(v,mask=growth.gear){
+  const next={...growth,vault:v,gear:mask};
+  validateVault(next);
+  validatePurse(next);
+  return commitGrowth(next)
+}
+function obtain(v,n,key){
+  const row=v.bag[n]??={star:1,draw:0,trade:0,scrap:0};
+  row[key]++
+}
+function relicIcon(n){
+  const a=relics[n];
+  return `<i class="treasureArt" style="background-image:url('${a.sheet}.webp');background-size:${100*a.w}% ${100*a.h}%;background-position:${100*(a.cell%a.w)/(a.w-1)}% ${100*Math.floor(a.cell/a.w)/(a.h-1)}%"></i>`
+}
+function relicCard(n,caption){
+  const a=relics[n];
+  return `<button data-relic="${n}" class="relicCard" data-rank="${a.rank}">${relicIcon(n)}<b>${a.title}</b><span>${caption}</span></button>`
+}
+function vaultPage(title,body){
+  show(`<small>临水阁　·　筑基</small><h2 id="place">${title}</h2><div class="vaultCash">寻宝令 ${tokens()}　仙玉 ${crystals()}　精华 ${essence()}</div>${body}`,'treasury')
+}
+function pavilion(tab=0,note=''){
+  if(growth.level<11||savedRun)return;
+  if(typeof previewQingxuan!=='function'){
+    panel('法宝阁','<p id="vaultWait">正在读取装备属性…</p>');
+    const wait=$('vaultWait');
+    loadGate().then(()=>{if(wait.isConnected&&dialog.open)pavilion(tab,note)})
+      .catch(()=>{wait.textContent='装备属性读取失败，请重新进入法宝阁。'});
+    return
+  }
+  const v=vault(),now=localDay(Date.now());
+  const slot=i=>v.slots[i]||route.Items[i];
+  const worn=parts.map((part,i)=>growth.gear&(1<<i)?relicCard(slot(i),part+' · '+(v.bag[slot(i)]?.star??1)+'星'):
+    `<button data-v="tab" data-k="${i}" class="emptySlot">${part}<br>未穿戴</button>`).join('');
+  const choices=[route.Items[tab],...relicPool.filter(n=>partOf(n)===tab)];
+  const cards=choices.map(n=>{
+    const r=v.bag[n],on=slot(tab)===n&&(growth.gear&(1<<tab));
+    return relicCard(n,on?'已穿戴':r?r.star+'星 · 余'+spare(r):n===route.Items[tab]?'普通法器':'兑换 · 30')
+  }).join('');
+  const offer=(k,j)=>`<button data-v="draw" data-k="${k}" data-pay="${j?'jade':'token'}" ${(j?crystals()<priceOf(k):tokens()<k)?'disabled':''}>${k===1?'单抽':'十连'} · ${j?priceOf(k)+'仙玉':k+'令'}</button>`;
+  vaultPage('法宝阁',`${note?`<p class="receipt">${note}</p>`:''}
+    <div class="vaultLine"><strong>战力 ${statsAt().Power}</strong><button data-act="suit">${growth.gear===15?'全部卸下':'一键穿戴'}</button></div>
+    <div class="relicGrid worn">${worn}</div>
+    <div class="vaultLine"><strong>普通寻宝</strong>${now>v.day?`<button data-v="gift">今日教学领 ${opening.tickets} 令</button>`:'<span>今日已领</span>'}</div>
+    <p>7 件灵器、7 件法宝。试玩每件等概率（1/14），无额外保底。仙玉仅用游戏赠送余额。</p>
+    <div class="seekGrid">${offer(1,false)}${offer(10,false)}${offer(1,true)}${offer(10,true)}</div>
+    <div class="partTabs">${parts.map((p,i)=>`<button data-v="tab" data-k="${i}" aria-pressed="${i===tab}">${p}</button>`).join('')}</div>
+    <div class="relicGrid">${cards}</div>
+    <p>点装备查看效果、换装或升星。重复件可拆得 10 精华。四个部位当前均为 1 级。</p>
+    <button class="primary" data-act="path">继续历练</button>`)
+}
+function relicDetail(n,note=''){
+  const a=relics[n],v=vault(),i=partOf(n),r=v.bag[n],k=r?.star??1;
+  const on=(growth.gear&(1<<i))&&(v.slots[i]||route.Items[i])===n;
+  const owned=r||route.Items.includes(n);
+  const next=structuredClone(v);
+  if(!owned)obtain(next,n,'trade');
+  next.slots[i]=route.Items.includes(n)?'':n;
+  const mask=on?growth.gear&~(1<<i):growth.gear|(1<<i);
+  const future=JSON.parse(previewQingxuan(growth.level,mask,...loadoutArgs(mask,next)));
+  const delta=future.Power-statsAt().Power;
+  const field=[2,3,4,0][i],amount=future.Stats[field]-statsAt().Stats[field];
+  const attr=['攻击','防御','聚气','气血'][i];
+  const value=a.stats.map(([label,unit,values])=>label+' '+values[k-1]+unit+(r&&k<20?' → '+values[k]+unit:'')).join('<br>');
+  vaultPage(a.title,`${note?`<p class="receipt">${note}</p>`:''}
+    <div class="relicHero" data-rank="${a.rank}">${relicIcon(n)}<b>${a.rank} · ${a.part} · ${k}星</b></div>
+    <p>${relicText(a.id,a,k)}</p><strong>${value}</strong>
+    <p>${on?'卸下':'穿戴'}后${attr} ${future.Stats[field]}（${amount>=0?'+':''}${amount}）<br>战力 ${future.Power}（${delta>=0?'+':''}${delta}）</p>
+    ${owned?`<button class="primary" data-v="wear" data-n="${n}">${on?'卸下':'穿戴'}</button>`:''}
+    ${r?`<p>同名副本 × ${spare(r)}　·　本体保留</p>
+      <button data-v="star" data-n="${n}" ${k>=20||spare(r)<starCost(k+1)?'disabled':''}>${k===20?'已满星':'升星 · '+starCost(k+1)+' 件'}</button>
+      <button data-v="scrap" data-n="${n}" ${spare(r)?'':'disabled'}>分解 1 件</button>`:''}
+    ${relicPool.includes(n)?`<button data-v="trade" data-n="${n}" ${essence()<30||k===20?'disabled':''}>兑换 · 30 精华</button>`:''}
+    <button data-v="tab" data-k="${i}">返回法宝阁</button>`)
+}
+const priceOf=k=>k===1?300:2700;
+function confirmVault(label,summary,apply,cancel){
+  vaultPage(label,`<p>${summary}</p><button id="confirmVault" class="primary">确认${label}</button><button id="cancelVault">取消</button>`);
+  const before=growth;
+  $('confirmVault').onclick=()=>{if(before===growth&&$('confirmVault'))apply()};
+  $('cancelVault').onclick=cancel
+}
+function seekRelic(k,jade){
+  if(savedRun||growth.level<11||![1,10].includes(k)||(jade?crystals()<priceOf(k):tokens()<k))return;
+  const cost=jade?priceOf(k)+' 仙玉':k+' 枚普通寻宝令';
+  confirmVault(k===1?'单抽':'十连',`消耗 ${cost}。14 件等概率，无额外保底。所得存入法宝阁，保留当前穿戴。`,()=>{
+    const v=structuredClone(vault()),cards=[];
+    if(jade)v[k===1?'single':'ten']++;else v.used+=k;
+    for(let i=0;i<k;i++){
+      const n=relicPool[Math.floor(Math.random()*relicPool.length)];
+      cards.push(relicCard(n,v.bag[n]?'同名副本':'新获得'));
+      obtain(v,n,'draw')
+    }
+    if(!recordVault(v))return;
+    vaultPage('寻宝所得',`<p>已消耗 ${cost} · 点选装备查看</p><div class="relicGrid found">${cards.join('')}</div><button class="primary" data-act="gear">返回法宝阁</button>`);
+    document.querySelectorAll('.found button').forEach((b,i)=>b.style.animationDelay=i*210+'ms')
+  },()=>pavilion())
+}
+function handleVault(b){
+  const {v:act,relic,n,k,pay}=b.dataset;
+  if((!act&&!relic)||savedRun)return false;
+  const v=structuredClone(vault());
+  if(act==='gift'){
+    const day=localDay(Date.now());
+    if(day>v.day){
+      v.day=day;v.claimed++;
+      if(recordVault(v))dialog.matches('.treasury')?pavilion():$('wallet').click()
+    }
+    return true
+  }
+  if(growth.level<11)return false;
+  if(relic&&Object.hasOwn(relics,relic)){relicDetail(relic);return true}
+  if(act==='tab'){pavilion(+k);return true}
+  if(act==='draw'){seekRelic(+k,pay==='jade');return true}
+  if(!Object.hasOwn(relics,n))return false;
+  const r=v.bag[n],title=relics[n].title,i=partOf(n);
+  if(act==='wear'&&(r||route.Items.includes(n))){
+    const on=(growth.gear&(1<<i))&&(v.slots[i]||route.Items[i])===n;
+    v.slots[i]=r?n:'';
+    if(recordVault(v,on?growth.gear&~(1<<i):growth.gear|(1<<i)))pavilion(i,title+(on?'已卸下':'已穿戴'));
+    return true
+  }
+  if(!relicPool.includes(n))return false;
+  const finish=msg=>{if(recordVault(v))relicDetail(n,msg)};
+  if(act==='trade'&&essence(v)>=30&&r?.star!==20){
+    confirmVault('兑换','消耗 30 精华，获得 '+title+' × 1。',()=>{obtain(v,n,'trade');finish('兑换成功')},()=>relicDetail(n))
+  }else if(act==='scrap'&&r&&spare(r)>0){
+    confirmVault('分解','消耗 '+title+' 的 1 件副本，获得 10 精华。',()=>{r.scrap++;finish('获得 10 精华')},()=>relicDetail(n))
+  }else if(act==='star'&&r&&r.star<20&&spare(r)>=starCost(r.star+1)){
+    confirmVault('升星','消耗 '+starCost(r.star+1)+' 件同名副本，将 '+title+' 升至 '+(r.star+1)+' 星。',()=>{r.star++;finish('升星成功')},()=>relicDetail(n))
+  }
+  return true
+}
+</script>
 <script>// A standing figure and its face share the same transparent cell. Face crops
 // use a 200 × 300 coordinate grid independent of the packed resolution.
 const figures=(()=>{
@@ -2168,6 +2384,7 @@ const figures=(()=>{
   sheet('i',['灵溪',107,34,61]);
 
   sheet('j',['黄巾哨',111,41,72,true],['崖眼金雕',126,54,102,true],['探风郎',108,45,88,true]);
+  sheet('k',['黑风力士',111,31,61,true],['黑鬃狼',129,46,89,true],['霍六娘',111,36,68,true]);
   const guide={name:'灵溪',location:'山门接引',line:'',chapter:1};
   const cast=[guide];
   for(let i=0;i<3+route.Stages.length;i++){
@@ -2445,10 +2662,11 @@ const atlas = (() => {
     selected=battle;
     const c=chapter(current);
     const next=battle<10?'下一战　›':current<27?'下一章　›':'终章余韵';
-    const entry=routeByKey.get(e.key),playable=entry&&abroad()&&e.ordinal<=cleared+1;
+    const entry=routeByKey.get(e.key),reachable=entry&&abroad()&&e.ordinal<=cleared+1;
+    const blocked=reachable&&growth.level<entry.Layer,playable=reachable&&!blocked;
     const control=playable?`<button data-act="play" data-fight="${e.ordinal-1}">${e.ordinal<=cleared?'回看斗法':'开始斗法'}</button>`:
-      entry&&hasPass()&&growth.level===10?'<button data-act="foundation">前往筑基</button>':'<button data-act="lord">首领小传</button>';
-    const status=playable?(e.ordinal<=cleared?'已通关':'灵气 +'+entry.Reward+' · 灵石 +100'):entry&&!hasPass()?'需出山令':entry&&!abroad()?'需筑基':entry?'先过上一关':'预览';
+      blocked?'<button data-act="cultivate">前往突破</button>':entry&&hasPass()&&growth.level===10?'<button data-act="foundation">前往筑基</button>':'<button data-act="lord">首领小传</button>';
+    const status=playable?(e.ordinal<=cleared?'已通关':'灵气 +'+entry.Reward+' · 灵石 +100'):blocked?'需'+layerText(entry.Layer):entry&&!hasPass()?'需出山令':entry&&!abroad()?'需筑基':entry?'先过上一关':'预览';
     $('camp').innerHTML=`<div class="mapCaption"><span>${e.number}　${e.location}</span>
         <span>${entry?status:c.title} · ${battle} / 10</span></div>
       ${line(e,entry)}
@@ -2715,7 +2933,7 @@ function victory(i,record) {
 }
 async function play(i,practice=false,quick=false,teaching=false){
   if(phase!=='ready'||placed!==3||!Number.isInteger(i)||i<0||i>=3+route.Stages.length||i>cleared||
-    (i>=30&&!abroad())||(i>=3&&(!advanced||!challengeAt(i)))||(practice&&(i!==2||cleared<3)))return;
+    (i>=30&&(!abroad()||growth.level<challengeAt(i)?.Layer))||(i>=3&&(!advanced||!challengeAt(i)))||(practice&&(i!==2||cleared<3)))return;
   const key=checkpoint(i).key, past=!practice&&growth.history[key];
   const order=past?.order??(!teaching&&(practice||i>=3)?free:'023145');
   const deck=[...order].map(c=>queueNames[c]);
@@ -3176,6 +3394,7 @@ world.onclick = e => {
   const pin = e.target.closest('.pin');
   if (!pin) return;
   if (pin.id==='library') return archive();
+  if(pin.id==='treasure'&&growth.level>=11)return pavilion();
   if (pin.id==='road') return road();
   panel(pin.textContent, '<p>'+pin.dataset.note+'</p>', '继续游览');
 };
@@ -3196,6 +3415,7 @@ function refresh(write=true) {
   const [goal,target] = stages[phase];
   if(write)save();
   paintIdentity();
+  $('treasure').firstElementChild.textContent=growth.level>=11?'法宝阁':'临水阁';
   $('cave').hidden=!hasCave();
   if(hasCave())$('atlasOpen').after($('gallery'));
   else if($('gallery').parentElement!==$('cave').parentElement)$('cave').before($('gallery'));
@@ -3255,7 +3475,7 @@ $('atlasOpen').onclick=()=>atlas.index();
 $('legendClose').onclick=()=>$('legend').close();
 $('cave').onclick=cave;
 $('profile').onclick = $('cultivate').onclick = character;
-$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 ${crystals()}</span></div>${growth.level>=10?`<p>筑基丹 ${pills(purse())} 颗</p>`:''}${growth.level===11&&localDay(Date.now())>purse().day?`<button data-act="walletSign">签到领 ${signGift} 仙玉</button>`:''}${growth.level===10?'<button data-act="foundation">筑基 · 签到与丹药</button>':''}${hasPass()?'<button data-act="pass">出山令 · 清玄宗魁首</button>':''}<p>${cleared>=3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
+$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 ${crystals()}</span></div>${growth.level>=10?`<p>筑基丹 ${pills(purse())} 颗</p>`:''}${ticketButton()}${growth.level>=11&&localDay(Date.now())>purse().day?`<button data-act="walletSign">签到领 ${signGift} 仙玉</button>`:''}${growth.level===10?'<button data-act="foundation">筑基 · 签到与丹药</button>':''}${hasPass()?'<button data-act="pass">出山令 · 清玄宗魁首</button>':''}<p>${cleared>=3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
 function inJourney(){
   return dialog.matches('.duel,.promotion,.origin,.originLoading');
 }
@@ -3885,9 +4105,9 @@ panelBody.onclick=async e=>{
  if(waiting||performance.now()<blockClick&&dialog.matches('.setup'))return;
  const b=e.target.closest('button');if(!b)return;
  const {act,spellinfo,pick,pos}=b.dataset;
- if(handleRoots(b))return;
+ if(handleRoots(b)||handleVault(b))return;
  if(act==='retry'&&advanced&&cleared>=3)return play(cleared,false,false,true);
- if(act==='walletSign'&&growth.level===11)return claimJade(()=>$('wallet').click());
+ if(act==='walletSign'&&growth.level>=11)return claimJade(()=>$('wallet').click());
  if(act==='foundation')return foundationPanel();
  if(act==='cave')return cave();
  if(act==='caveCollect'&&hasCave())return collectQi(cave);
@@ -3935,8 +4155,8 @@ document.body.insertAdjacentHTML('beforeend','<div id="saveWarning" role="alert"
 async function enterMountain(){
  try{
   restore();
-  if(growth.grove?.levels.some(Boolean)){
-   show('<h2 id="place">正在读取五行灵根…</h2>','originLoading');
+  if(needsEngine()){
+   show('<h2 id="place">正在读取配装…</h2>','originLoading');
    await loadGate();
    dialog.close()
   }
@@ -3950,7 +4170,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "0917d83a9fae28bf";
+  const release = "d52e27911d1e5e41";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
