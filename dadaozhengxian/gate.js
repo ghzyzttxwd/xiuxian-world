@@ -604,4 +604,4 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 })();
 
 const opening={"panels":[[1750,1400,500,1000,1000],[1855,1484,530,1040,1020]],"startPower":1042,"bossPower":1543,"powers":[1085,1111,1135],"nextPower":1193,"rules":"V2.00/effects-37"};
-const gateFiles=[["gate-0.js", "sha256-1Ei2aGcq9zhgTVdi3N+lwHS6Z8GWe0WzWnaOYtwh8NI="], ["gate-1.js", "sha256-C2QwWu33D6i70aPFeXqPrqeGkJn5OqaWtWOk0784oq8="]];
+const gateFiles=[["gate-0.js", "sha256-ZgqPl/0D6KgH3AD6VuFvVdWsA07LAQ8CAKEh4hziOFE="], ["gate-1.js", "sha256-5tfSREEp/ftsYfeC3AL0RPVlrEpJBaj5hsnZsxjYl1Y="]];

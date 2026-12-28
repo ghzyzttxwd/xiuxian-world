@@ -521,6 +521,66 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 @media(max-height:500px) and (orientation:landscape) {
   #arena .caption { position:absolute }
 }
+
+/* The same disciple appears in the register, roster, arena and victory scene. */
+.female .heroArt { background-image:url('qing.webp') }
+.female .face { background-image:url('qing.webp'),radial-gradient(ellipse at 72% 60%,#f0c592,#757493 55%,#243d61) }
+#profile b,.status b { display:inline-block; max-width:min(23vw,130px); text-overflow:ellipsis; overflow:hidden; white-space:nowrap; vertical-align:bottom }
+.status b { display:block }
+.status>div:first-child>div { min-width:0 }
+#sheet h2 { overflow-wrap:anywhere }
+#saveWarning { position:fixed; z-index:50; bottom:5%; background:#581f18; padding:12px; color:#fff }
+#detail.origin { background:linear-gradient(#051f40aa,transparent 25% 45%,#082541 86%),url('summit.webp') center/cover; overflow-y:auto }
+.origin #back,.originLoading:has(#reloadGame) #back { display:none }
+.origin .enroll,.origin .chapter { position:relative; min-height:100%; display:flex; flex-direction:column; align-items:center; justify-content:space-between; isolation:isolate }
+.origin .chapterTitle { padding-top:max(env(safe-area-inset-top),5dvh); text-shadow:0 1px 6px #031835,0 0 20px #172538; color:#fff7d9 }
+.origin .chapterTitle small { letter-spacing:.25em!important; font-size:14px }
+#detail.origin #place { font:clamp(38px,8dvh,70px)/1.12 var(--brush); margin:8px 0; color:#fff1ba; letter-spacing:.1em }
+.origin .heroArt,.origin .disciple { position:absolute; top:19%; height:54%; z-index:-1; filter:drop-shadow(0 6px 13px #04193499) }
+.origin .chapter>.disciple { height:51%; top:20% }
+.origin .setback .disciple { filter:saturate(.42) drop-shadow(0 0 14px #bcfaff) }
+.origin .enroll>section,.origin .chapter>section { width:100%; padding:16px 6% max(18px,env(safe-area-inset-bottom)); background:linear-gradient(170deg,#102d45e8,#051b2df7); border-top:1px solid #daba80; box-shadow:0 -12px 30px #0d294577 }
+.origin .enroll>section { margin-top:30dvh; padding-top:0 }
+.origin .chapter>section { margin-top:28dvh }
+#sheet .chapter>section small { color:#ffe1a3;font:600 clamp(16px,4.8vw,21px)/1.4 serif; letter-spacing:0; overflow-wrap:anywhere }
+.chapter p { margin:8px auto; line-height:1.6; font-size:clamp(15px,4.2vw,19px); max-width:24em; text-align:left }
+.chapter .ledger { font-size:14px; line-height:1.6; color:#a8e3df; margin:8px auto 14px }
+#sheet .chapter>section div button { padding:7px 14px; border:0; font-size:18px }
+.origin .sex { display:flex; max-width:260px; width:85%; margin:-22px auto 18px; box-shadow:0 2px 10px #061425aa; background:#102940 }
+#sheet .sex button { flex:1; padding:7px; border:1px solid #e9c886; min-height:42px }
+#sheet .sex [aria-pressed=true] { background:linear-gradient(#fff1c6,#e4bc7e);color:#402715;box-shadow:inset 0 0 0 2px #a37842 }
+.inscribe { margin:auto; display:flex; align-items:center; max-width:380px; background:#031a2e9c; box-shadow:inset 0 0 0 1px #caa76c88; padding:0 12px; gap:6px }
+.inscribe label { color:#ddbd84; font-size:16px; letter-spacing:.12em }
+#daoName { font:22px/1.5 serif; outline:none; min-width:0; width:0; flex:1; background:transparent; border:0; text-align:center; user-select:text; color:#fff9e7 }
+.inscribe:focus-within { box-shadow:inset 0 0 0 1px #ffdb86 }
+#sheet #rollName { padding:3px; border:none; font:15px serif; color:#bbe9eb }
+#nameHint { font-size:12px; color:#cedde5; margin:9px 0 15px }
+#sheet #joinSect { min-width:65% }
+#detail.origin .fine { min-height:32px; padding:3px 10px }
+#detail.origin .primary { min-width:60% }
+@keyframes flashWard { 35% {filter:brightness(1.5) drop-shadow(0 0 14px #74f7ff)} }
+.wardFlash { animation:flashWard 1s ease-out }
+@media(max-height:680px){
+ .origin .chapterTitle {padding-top:3dvh}
+ .origin .chapter>section,.origin .enroll>section {padding-bottom:10px}
+ .origin .chapter>section {padding-top:10px}
+ .origin .sex {margin-bottom:10px}
+ .chapter p,.chapter .ledger,#nameHint {margin:5px auto 8px}
+ .origin .chapter>.disciple,.origin .heroArt {height:44%;top:20%}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #detail.origin {width:100vw;max-width:100vw}
+ .origin .enroll,.origin .chapter {padding-left:43%;justify-content:center}
+ .origin .chapterTitle {position:absolute;left:0;width:43%;top:0}
+ .origin .chapter>.disciple,.origin .heroArt {top:26%;height:71%;left:4%}
+ .origin .chapter>section,.origin .enroll>section {margin:0;padding:16px 5%;border:1px solid #daba80}
+ .origin .enroll>section {padding-top:25px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .origin .setback .disciple {animation:flashWard 1.3s ease-out}
+}
+#saveWarning { left:5%; right:5%; pointer-events:none }
+.chapterTitle:focus {outline:none}
 /* The jewel and translucent rim carry grade colour. The gold fittings,
    the art and the promotion stars keep their original colours. */
 .grade1 { --rim:#f2f9ff; --vein:#dceafb; --inkstone:#273b4b }
@@ -991,7 +1051,8 @@ function loadGate(){
   return gatePending;
 }
 function resolveStage(stage,layer,order,practice){
-  const scene=JSON.parse(resolveQingxuan(stage,layer,order,practice));
+  const raw=stage==='intro'?resolveQingxuan('intro',heroName()):resolveQingxuan(stage,layer,order,practice,heroName());
+  const scene=JSON.parse(raw);
   const rules=document.querySelector('meta[name="battle-rules"]')?.content;
   if(!scene?.turns?.length||scene.rules!==opening.rules||(rules&&scene.rules!==rules))
     throw Error('斗法配置不一致');
@@ -1819,17 +1880,18 @@ function encounter(i){
     <button class="primary" data-act="play" data-fight="${i}">${i===2?'再战赵虎':'开始斗法'}</button></section></div>`,'duel');
 }
 function battleRecord(i,deck,scene) {
-  const names=['清宁',encounters[i][1]], skills=[deck,initial];
+  const names=[heroName(),encounters[i][1]], skills=[deck,initial];
+  const prologue=!!scene.robeBlocked;
   const damage=Array(6).fill(0), casts=Array(6).fill(0);
   const turns=scene.turns.map(t=>{
     const total=t.hits.reduce((a,h)=>a+h.lost,0);
     if(!t.side && !t.skipped){damage[t.slot-1]+=total;casts[t.slot-1]++;}
-    const note=t.applied?'施加破甲 · 防御降低 '+t.applied/100+'%':t.active?'破甲生效 · 防御降低 '+t.active/100+'%':'';
+    const note=prologue&&!t.side&&t.round===1?'护体灵纹 · 少受 '+scene.robeBlocked+' 点伤害':t.applied?'施加破甲 · 防御降低 '+t.applied/100+'%':t.active?'破甲生效 · 防御降低 '+t.active/100+'%':'';
     return {...t,note, name:names[t.side], spell:t.skipped?"定身 · 停招":skills[t.side][t.slot-1], total};
   });
   const top=damage.indexOf(Math.max(...damage)), sum=damage.reduce((a,b)=>a+b,0);
   const share=j=>sum?(damage[j]/sum*100).toFixed(1)+'%':'—';
-  return {scene,names,skills,turns,damage,casts,share,top};
+  return {prologue,scene,names,skills,turns,damage,casts,share,top};
 }
 function bindReport(record,freeze=()=>{}) {
   const {turns,skills,casts,damage,share}=record;
@@ -1892,20 +1954,24 @@ async function play(i,practice=false,quick=false){
   }
 }
 function animateBattle(i,record,practice){
-  const {names,skills,turns,scene}=record;
+  const {names,skills,turns,scene,prologue}=record;
   const max=scene.hp, mana=scene.mana;
   const side=names.map((n,j)=>`<div class="status">
     <div><i class="${j?'rival r'+i:'face'}"></i><div><b>${n}</b><small>战力 ${scene.power[j]}</small></div></div>
     ${['气血','法力','聚气'].map((label,k)=>`<div class="gauge g${k}"><i></i><span>${label}</span><strong></strong></div>`).join('')}
     </div>`).join('');
   show(`<div id="arena" class="arriving"><div class="heads">${side}</div>
-    <div class="caption"><h2 id="place">${practice?'免费试战 · 炼气'+(record.layer===2?'二':'一')+'层':encounters[i][0]}</h2><span id="round"></span></div>
+    <div class="caption"><h2 id="place">${prologue?'序章 · 执事堂前':practice?'免费试战 · 炼气'+(record.layer===2?'二':'一')+'层':encounters[i][0]}</h2><span id="round"></span></div>
     <div id="actor0" class="cultivator heroArt"></div><div id="actor1" class="cultivator disciple d${i}"></div>
     <canvas id="vfx"></canvas><div id="cast" aria-live="polite"></div><div id="statusNote"></div>
     <div class="tray">${rack(names,skills)}
     <div class="controls"><button id="pause">暂停</button><button id="rate">${speed}倍</button>
     <button id="audio">${sound?'有声':'静音'}</button><button id="report" aria-expanded="false">战报</button>
     <button id="finish">跳过</button></div></div></div><section hidden id="inspect"></section><section hidden id="log"></section>`,'duel');
+  if(prologue){
+    dialog.classList.add('introFight');
+    $('back').setAttribute('aria-label','返回执事堂');
+  }
   if(practice){
     dialog.classList.add('practice');
     $('back').setAttribute('aria-label','返回排招');
@@ -1973,6 +2039,7 @@ function animateBattle(i,record,practice){
   leaveDuel=()=>{stopped=true;removeMovie();cancelAnimationFrame(frame);leaveDuel=()=>{};};
   function finish(){
     if(stopped)return;
+    if(prologue)return showDefeat(record);
     if(practice)return simulation(record);
     if(scene.won)return victory(i,record);
     panel('落败','<p>本次没有通关，未领取奖励。</p>','返回历练','path');
@@ -2069,6 +2136,7 @@ function animateBattle(i,record,practice){
     queue.animate(t,ms);
     const lightning=['落雷术','青电指','青霄引雷诀'].includes(t.spell);
     while(applied<t.hits.length && ms>=640+applied*175){
+      if(prologue&&!src&&t.round===1&&!reduced)actors[dst].classList.add('wardFlash');
       hp[dst]-=t.hits[applied++].lost;
       gauge(dst,0,hp[dst],max[dst]);
       chime(lightning?'thunder':'hit');
@@ -2317,7 +2385,7 @@ dialog.onclick = e => {
   const box = dialog.getBoundingClientRect();
   if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close();
 };
-// 这是独立的首败后界面样例，不读写正式角色、抽卡计数或存档。
+// 教学角色的初始六式。
 const initial = ['扫剑诀','落雷术','青电指','刺剑术','火弹术','赤焰指'];
 const stages = {
   defeated: ['前往藏法阁', 'library'],
@@ -2325,13 +2393,14 @@ const stages = {
   ready: ['夺回月俸', 'road']
 };
 let phase = 'defeated';
-function refresh() {
+function refresh(write=true) {
   const [goal,target] = stages[phase];
-  save();
+  if(write)save();
+  paintIdentity();
   homeGuide();
   $('goal').textContent = advanced?'继续历练':cleared===3?'道身突破':goal;
   $('power').textContent = advanced ? opening.nextPower : placed ? opening.powers[placed-1] : opening.startPower;
-  $('stones').textContent = cleared===3 ? 10 : 0;
+  $('stones').textContent = stoneCount();
   document.querySelector('#profile small').textContent = advanced?'炼气二层':'炼气一层';
   document.querySelectorAll('.pin').forEach(pin=>pin.classList.toggle('active',phase!=='learned' && pin.id===target && (cleared!==3 || advanced)));
 }
@@ -2351,11 +2420,12 @@ function panel(title,body,button='返回山门',action='close') {
 function character() {
   const ready = cleared===3 && !advanced;
   const stats = opening.panels[advanced?1:0];
-  panel('清宁', `<i class="face figure"></i><p>炼气${advanced?'二':'一'}层　战力 ${$('power').textContent}</p>
+  panel(heroName(), `<i class="face figure"></i><p>炼气${advanced?'二':'一'}层　战力 ${$('power').textContent}</p>
     <div class="stats">${['气血','法力','攻击','防御','聚气'].map((v,i)=>`<span>${v} ${stats[i]}</span>`).join('')}
       <span>灵气 ${spirit()} / ${advanced?150:50}</span></div>
     <p>${advanced?'已突破炼气二层。':ready?'灵气已满，可突破至炼气二层。':'通关主线前三战，攒满灵气后回到道身突破。'}</p>`,
     ready?'突破':advanced?'继续历练':'返回山门',ready?'advance':advanced?'path':'close');
+  if(!savedRun)$('sheet').insertAdjacentHTML('beforeend','<button class="fine" data-act="originTour">重温创角与序章</button>');
   if(ready) {
     dialog.classList.add('promotion');
     $('back').setAttribute('aria-label','返回历练');
@@ -2395,9 +2465,9 @@ syncGallery();
 $('atlasOpen').onclick=()=>atlas.index();
 $('legendClose').onclick=()=>$('legend').close();
 $('profile').onclick = $('cultivate').onclick = character;
-$('wallet').onclick = () => panel('储物袋',`<p>弟子令牌</p><div class="stats"><span>灵石 ${cleared===3?10:0}</span><span>仙玉 0</span></div><p>${cleared===3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p>`);
+$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 0</span></div><p>${cleared===3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
 function inJourney(){
-  return dialog.matches('.duel,.promotion');
+  return dialog.matches('.duel,.promotion,.origin,.originLoading');
 }
 dialog.addEventListener('close',()=>{ if(!dialog.open) leaveDuel(); });
 dialog.addEventListener('cancel',e=>{
@@ -2410,6 +2480,7 @@ $('back').onclick = () => {
   if(waiting)return;
   if($('inspect') && !$('inspect').hidden) return $('dismiss').click();
   if($('log') && !$('log').hidden) return $('report').click();
+  if(dialog.matches('.origin,.originLoading,.introFight'))return backFromOrigin();
   if(dialog.matches('.practice'))return arrange();
   if(inJourney()) return path();
   dialog.close();
@@ -2632,6 +2703,133 @@ const cardsInfo={
  }
 };
 </script>
+<script>// A missing hero on an existing guide save means the player already reached the gate.
+let hero=null;
+const newHero=()=>({name:'清宁',sex:'男',step:'register'});
+const heroName=()=>hero?.name??'清宁';
+const stoneCount=()=>cleared===3||hero?.step==='challenge'?10:0;
+const validTitle=t=>typeof t==='string'&&/^[\p{L}\p{Nd}·]{1,12}$/u.test(t);
+function validHero(h){
+  if(!validTitle(h.name)||!['男','女'].includes(h.sex))return false;
+  if(['pay','challenge'].includes(h.step))return !h.record;
+  if(!['lost','done'].includes(h.step))return false;
+  // The saved first defeat is played back verbatim. Only numeric data and
+  // boolean flags enter the presentation, never markup from a saved report.
+  const r=h.record, pair=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite);
+  if(!r||!Number.isInteger(r.robeBlocked)||r.robeBlocked<=0||r.won!==false||
+    !pair(r.hp)||!pair(r.mana)||!pair(r.power)||!Array.isArray(r.turns)||!r.turns.length||r.turns.length>36)return false;
+  return r.turns.every(t=>[0,1].includes(t.side)&&Number.isInteger(t.slot)&&t.slot>=1&&t.slot<=6&&
+    Number.isInteger(t.round)&&pair(t.hp)&&pair(t.mana)&&pair(t.charge)&&Array.isArray(t.hits)&&
+    t.hits.length&&t.hits.every(h=>Number.isInteger(h.lost)))&&r.turns.at(-1).hp[0]===0
+}
+function paintIdentity(){
+  document.body.classList.toggle('female',hero?.sex==='女');
+  document.querySelector('#profile b').textContent=heroName();
+  $('profile').setAttribute('aria-label',heroName()+'，查看道身');
+}
+function resumeOrigin(){
+  if(!hero||hero.step==='done')return;
+  if(hero.step==='register')return registerDisciple();
+  if(hero.step==='lost')return showDefeat(battleRecord(2,initial,hero.record));
+  const pay=hero.step==='pay';
+  show(`<div class="chapter">
+    <div class="chapterTitle" tabindex="-1"><small>序章　·　清玄宗</small><h2 id="place">执事堂前</h2></div>
+    <div class="${pay?'heroArt':'disciple d2'}"></div>
+    <section><small>${pay?'外门弟子 · '+heroName():'赵虎　·　炼气二层　战力 '+opening.bossPower}</small>
+    <p>${pay?'执事递来一枚弟子令。“收好了，凭它可去藏法阁免费寻法十次。”':'赵虎拦住了去路。“新来的，把灵石交出来。想过去，先接我一招！”'}</p>
+    <div class="ledger">${pay?'本月月俸　灵石 × 10':'已领月俸　灵石 × '+stoneCount()}</div>
+    <button class="primary" data-act="${pay?'stipend':'challenge'}">${pay?'领取月俸':'开始斗法'}</button>${exitOriginButton()}</section></div>`,'origin duel');
+}
+function exitOriginButton(){
+  return savedRun?'<button class="fine" data-act="exitOrigin">退出重温</button>':''
+}
+function registerDisciple(){
+  show(`<form class="enroll" id="enroll">
+    <div class="chapterTitle" tabindex="-1"><small>清玄宗　·　外门弟子名册</small><h2 id="place">大道争仙</h2></div>
+    <div class="heroArt"></div>
+    <section><div class="sex" role="group" aria-label="选择角色">
+    <button type="button" data-sex="男" aria-pressed="true">男修</button>
+    <button type="button" data-sex="女" aria-pressed="false">女修</button></div>
+    <div class="inscribe"><label for="daoName">道号</label><input id="daoName" value="清宁" autocomplete="off" enterkeyhint="done" aria-describedby="nameHint">
+    <button type="button" id="rollName" aria-label="随机道号">换一个</button></div>
+    <div id="nameHint" role="status">一至十二字，可用汉字、字母、数字和间隔号</div>
+    <button type="submit" id="joinSect" class="primary">拜入清玄宗</button>${exitOriginButton()}</section></form>`,'origin duel');
+  document.querySelector(".chapterTitle").focus({preventScroll:true});
+  for(const el of document.querySelectorAll('[data-sex]'))el.onclick=()=>{
+    hero.sex=el.dataset.sex;
+    for(const other of document.querySelectorAll('[data-sex]'))other.setAttribute('aria-pressed',other===el);
+    paintIdentity()
+  };
+  const field=$('daoName');
+  field.onfocus=()=>field.select();
+  $('rollName').onclick=()=>{
+    const names=['云舟','照溪','闻竹','陆青辞','江听雪','顾长风','沈行之','林望舒'].filter(n=>n!==field.value);
+    field.value=names[Math.floor(Math.random()*names.length)]
+  };
+  $('enroll').onsubmit=e=>{
+    e.preventDefault();
+    const name=field.value.trim();
+    if(!validTitle(name)){
+      $('nameHint').textContent='道号须为一至十二字，不含空格或特殊符号';
+      field.focus();return
+    }
+    if(hero.step==='register')progressOrigin('pay',{name})
+  }
+}
+function progressOrigin(step,fields={}){
+  const before=hero;
+  hero={...hero,...fields,step};
+  if(!save()){hero=before;return false}
+  refresh(false);
+  resumeOrigin();
+  return true
+}
+function takeStipend(){
+  if(hero?.step==='pay')progressOrigin('challenge')
+}
+async function startPrologue(){
+  if(hero&&!['challenge','lost','done'].includes(hero.step))return;
+  if(hero?.record)return animateBattle(2,battleRecord(2,initial,hero.record),false);
+  show('<h2 id="place">执事堂前</h2><p id="preparing">正在载入招式…</p>','originLoading');
+  const pending=$('preparing');
+  try{
+    await loadGate();
+    if(!pending.isConnected||!dialog.open)return;
+    const result=resolveStage('intro');
+    if(result.won||result.turns.at(-1).hp[0]!==0||!result.robeBlocked)throw Error('序章战果异常');
+    animateBattle(2,battleRecord(2,initial,result),false);
+  }catch(e){
+    if(pending.isConnected&&dialog.open)
+      show('<h2 id="place">斗法未开始</h2><p>进度未变，请联网后重试。</p><button class="primary" data-act="challenge">重新斗法</button>','originLoading')
+  }
+}
+function showDefeat(record){
+  if(hero?.step==='challenge'){
+    if(!progressOrigin('lost',{record:record.scene}))resumeOrigin();
+    return
+  }
+  const first=record.turns.find(t=>!t.side), entering=hero?.step==='lost';
+  show(`<div class="chapter setback"><div class="chapterTitle" tabindex="-1"><small>序章　·　执事堂前</small><h2 id="place">落败</h2></div>
+    <div class="disciple d2"></div>
+    <section><small>${entering?'赵虎夺走了十块灵石':'序章回顾 · 不改变当前进度'}</small>
+    <p>第一式「${first.spell}」击中赵虎，法衣上的护体灵纹亮起，挡下 ${record.scene.robeBlocked} 点伤害，实际扣血 ${first.total}。</p>
+    <div class="ledger">去藏法阁寻一门破甲神通，再来夺回月俸。</div>
+    <button class="primary" data-act="enterGate">${entering?'进入山门':'返回山门'}</button>
+    <div><button data-act="memoir">回看斗法</button><button id="report" aria-expanded="false">战报</button></div>
+    </section></div><section hidden id="log"></section>`,'origin duel');
+  bindReport(record)
+}
+function enterGate(){
+  if(hero?.step==='lost'&&!progressOrigin('done'))return;
+  dialog.close();seek(home,false)
+}
+function backFromOrigin(){
+  if(dialog.matches('.origin')){if(savedRun)revisit();else if(hero?.step==='done'||!hero)dialog.close();return}
+  if(dialog.matches('.originLoading')&&$('reloadGame'))return;
+  if(hero&&hero.step!=='done')resumeOrigin();
+  else dialog.close()
+}
+</script>
 <script>const pinned=['庚金破甲诀','青霄引雷诀','剑气化虹'];
 const ten=['火弹术',pinned[1],pinned[2],'凝气盾','归雁回春诀','刺剑术','赤焰指',pinned[0],'星引会心诀','扫剑诀'];
 const rare=[pinned[0],'一气分光化剑','一剑开天','紫霄灭世神雷'];
@@ -2641,30 +2839,45 @@ const queueNames=[pinned[0],initial[3],pinned[1],pinned[2],initial[4],initial[5]
 let placed=0,waiting=false,trial=false,free='023145',detailsRead=false;
 const saveKey='qingxuan.offline.guide.armor.v1';
 let savedRun=null;
-function revisit(){
+function revisit(fromStart=false){
  if(savedRun){
-  ({phase,placed,cleared,advanced,free,detailsRead}=savedRun);
+  ({phase,placed,cleared,advanced,free,detailsRead,hero}=savedRun);
   savedRun=null;
  }else{
-  savedRun={phase,placed,cleared,advanced,free,detailsRead};
+  savedRun={phase,placed,cleared,advanced,free,detailsRead,hero};
+  if(fromStart)hero=newHero();
   phase='defeated';placed=cleared=0;advanced=detailsRead=false;free='023145'
  }
  $('exitTour').hidden=!savedRun;
- dialog.close();refresh();seek(home,false)
+ dialog.close();refresh(false);seek(home,false);resumeOrigin()
 }
+let stored=null;
 function save(){
- if(savedRun)return;
- try{localStorage.setItem(saveKey,JSON.stringify({phase,placed,cleared,advanced,free,detailsRead}))}catch{}
+ if(savedRun)return true;
+ try{
+  if(localStorage.getItem(saveKey)!==stored){location.reload();return false}
+  const data=JSON.stringify({phase,placed,cleared,advanced,free,detailsRead,...(hero?{hero}:{})});
+  localStorage.setItem(saveKey,data);
+  stored=data;
+  $('saveWarning').hidden=true;
+  return true
+ }catch{
+  (dialog.open?dialog:document.body).append($('saveWarning'));
+  $('saveWarning').hidden=false;
+  return false
+ }
 }
 function restore(){
- try{
- const it=JSON.parse(localStorage.getItem(saveKey));
- if(!it||!Number.isInteger(it.placed)||it.placed<0||it.placed>3||!Number.isInteger(it.cleared)||it.cleared<0||it.cleared>3)return;
+ stored=localStorage.getItem(saveKey);
+ if(stored===null){hero=newHero();return}
+ const it=JSON.parse(stored);
+ if(!it||!Number.isInteger(it.placed)||it.placed<0||it.placed>3||!Number.isInteger(it.cleared)||it.cleared<0||it.cleared>3)throw Error('存档格式错误');
+ hero=it.hero??null;
+ if(hero!==null&&!validHero(hero))throw Error('角色记录错误');
  placed=it.placed;phase=placed===3?'ready':it.phase==='learned'?'learned':'defeated';
  cleared=phase==='ready'?it.cleared:0;advanced=it.advanced===true&&cleared===3;
  detailsRead=!!it.detailsRead;
  if(typeof it.free==='string' && it.free.length===6&&[...it.free].sort().join('')==='012345')free=it.free
- }catch{}
 }
 function formation(){return initial.map((n,i)=>i<placed?pinned[i]:n)}
 const voice={
@@ -2683,7 +2896,7 @@ const voice={
  free:'按住任意一式，拖到另一式就能换位。试试把破甲放到后面，再看战报有什么变化。'
 };
 function guide(key,extra=''){
- const say=extra||voice[key];
+ const say=(extra||voice[key]).replace('师弟',hero?.sex==='女'?'师妹':'师弟');
  return '<div class="mentor" data-line="'+key+'" role="status"><span class="portrait" role="img" aria-label="清玄宗师姐"></span><div class="bubble"><span>师姐 · 灵溪</span>'+say.replace(/「([^」]+)」/g,'<b>「$1」</b>')+'</div></div>'
 }
 function homeGuide(){
@@ -2865,6 +3078,12 @@ panelBody.onclick=async e=>{
  if(waiting||performance.now()<blockClick&&dialog.matches('.setup'))return;
  const b=e.target.closest('button');if(!b)return;
  const {act,spellinfo,pick,pos}=b.dataset;
+ if(act==='originTour'&&!savedRun)return revisit(true);
+ if(act==='memoir')return startPrologue();
+ if(act==='enterGate')return enterGate();
+ if(act==='stipend')return takeStipend();
+ if(act==='challenge')return startPrologue();
+ if(act==='exitOrigin')return revisit();
  if(spellinfo){
  if(rare.includes(spellinfo)&&dialog.matches('.gallery'))return focusCard(spellinfo,'演出预览',b,true);
  return readSkill(spellinfo,b)
@@ -2895,10 +3114,14 @@ dialog.addEventListener('cancel',e=>{if(waiting)e.preventDefault()});
 dialog.addEventListener('close',()=>{held=null;if(!dialog.open){trial=false;homeGuide()}});
 $('window').insertAdjacentHTML('beforeend','<button hidden id="exitTour">退出重温</button>');
 $('exitTour').onclick=revisit;
-restore();refresh();
+document.body.insertAdjacentHTML('beforeend','<div id="saveWarning" role="alert" hidden>未能保存进度，请检查浏览器存储空间</div>');
+try{restore();refresh(false);resumeOrigin()}catch(e){
+ show('<h2 id="place">存档暂时无法读取</h2><p>已保留原记录，请检查浏览器存储权限。</p><button id="reloadGame">重新读取</button>','originLoading');
+ $('reloadGame').onclick=()=>location.reload()
+}
 </script>
 <script>(() => {
-  const release = "f220afa7da20a2e9";
+  const release = "da03b13473158e53";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
