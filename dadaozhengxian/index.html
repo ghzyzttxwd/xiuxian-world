@@ -439,6 +439,37 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  .retreatBody>.qiLine:first-child { padding-right:38px }
  .retreatBody .arrayLock { margin-top:9px; padding-top:6px }
 }
+
+#sheet .toRoots { margin-top:14px; display:block; width:100%; border:1px solid #92c4aa; background:#1f514e; font-size:19px }
+#detail.garden { background:linear-gradient(155deg,#153e43,#0a2030 75%); border:1px solid #bda57a; border-radius:10px }
+.garden #sheet { padding:0; font:14px/1.55 serif; color:#ffedca }
+.garden #sheet h2 { font-size:25px; margin:0 24px 6px 0 }
+.garden #sheet small { display:block; letter-spacing:0; color:#c2dce1; font-size:12px }
+.garden #sheet button { border:1px solid #9fba99; border-radius:4px; padding:5px 10px; min-height:40px; font-size:17px; background:#24635d }
+.garden #sheet button:disabled { opacity:.64; background:#182f3a }
+.springs,.elements { padding:16px 5% 10px }
+.springs { background:linear-gradient(#082030b8,#0e3136f7),url('panorama.webp') 80% 45% / auto 145%; border-bottom:1px solid #72908a }
+.springs .spring { margin:8px 0; padding:7px 12px; background:#112b36cf }
+.garden strong { color:#ffe3a2; font:21px Georgia,serif }
+.groveActions { margin:6px auto; display:flex; justify-content:center; gap:8px }
+.elements .qiLine { margin-bottom:6px }
+.rootRow { display:grid; grid-template-columns:34px 1fr auto 42px; gap:7px; align-items:center; padding:5px 0; text-align:left; border-top:1px solid #b1cece35 }
+.rootRow b { font:22px/32px var(--brush); border-radius:100%; border:1px solid; text-align:center; color:var(--tint); background:radial-gradient(#ffffff17,transparent) }
+.rootRow span { color:var(--tint); font-size:15px }
+.rootRow em { font:14px Georgia; color:#edd4a0 }
+.garden #sheet .rootRow button { color:var(--tint); font:22px Georgia; touch-action:manipulation }
+.garden #sheet .fine { background:none; border:none; margin:4px auto 0 }
+@media(max-width:365px){
+ .springs,.elements { padding-inline:3% }
+ .garden #sheet button { padding-inline:6px; font-size:15px }
+ .rootRow { gap:4px }
+}
+@media(orientation:landscape) and (min-width:700px) {
+ #detail.garden { width:min(96vw,800px) }
+ .garden #sheet { display:grid; grid-template-columns:45% 55% }
+ .elements { padding-right:13% }
+ .springs { padding-top:35px }
+}
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1127,7 +1158,7 @@ function loadGate(){
   return gatePending;
 }
 function resolveStage(stage,layer,order,practice){
-  const raw=stage==='intro'?resolveQingxuan('intro',heroName()):resolveQingxuan(stage,layer,order,practice,heroName());
+  const raw=stage==='intro'?resolveQingxuan('intro',heroName()):resolveQingxuan(stage,layer,order,practice,heroName(),...(typeof stage==='string'&&growth.grove?[growth.grove.levels]:[]));
   const scene=JSON.parse(raw);
   const rules=document.querySelector('meta[name="battle-rules"]')?.content;
   if(!scene?.turns?.length||scene.rules!==opening.rules||(rules&&scene.rules!==rules))
@@ -1557,15 +1588,17 @@ const pilgrimage = (() => {
 // derived from progress, so replaying a result never increments a balance.
 const route=opening.Route;
 const routeByKey=new Map(route.Stages.map(row=>[row.Key,row]));
-const checkpoint=i=>pilgrimage.lookup(1,i+1);
+const checkpoint=i=>pilgrimage.lookup(Math.floor(i/10)+1,i%10+1);
 const challengeAt=i=>routeByKey.get(checkpoint(i)?.key);
 const maxLayer=opening.need.length;
 const hasCave=()=>cleared>=10;
-const layerText=k=>'炼气'+'一二三四五六'[k-1]+'层';
+const layerText=k=>'炼气'+'一二三四五六七'[k-1]+'层';
 const earned=i=>i<3?encounters[i][3]:challengeAt(i).Reward;
 const freshGrowth=level=>({level,gear:0,since:Date.now(),collected:0,history:{}});
 let growth=freshGrowth(1);
-const statsAt=()=>route.Panels[growth.level-2][growth.gear];
+const panelFor=mask=>growth.grove?.levels.some(Boolean)?
+  JSON.parse(previewQingxuan(growth.level,mask,growth.grove.levels)):route.Panels[growth.level-2][mask];
+const statsAt=()=>panelFor(growth.gear);
 const skillOrder=s=>typeof s==='string'&&s.length===6&&[...s].sort().join('')==='012345';
 const spirit=()=>Array.from({length:cleared},(_,i)=>earned(i)).reduce((a,b)=>a+b,growth.collected)-
   opening.need.slice(0,growth.level-1).reduce((a,b)=>a+b,0);
@@ -1581,6 +1614,7 @@ function loadGrowth(it){
     !Number.isInteger(g.gear)||g.gear<0||g.gear>15||(cleared<8&&g.gear)||
     !Number.isSafeInteger(g.since)||g.since<0||!Number.isSafeInteger(g.collected)||g.collected<0||
     (!advanced&&(g.collected||cleared>3))||spirit()<0||!g.history||typeof g.history!=='object'||Array.isArray(g.history))throw Error('修炼进度异常');
+  validateGrove(g,cleared);
   const keys=Array.from({length:cleared},(_,i)=>checkpoint(i).key);
   if(Object.keys(g.history).some(k=>!keys.includes(k)))throw Error('超出通关进度');
   for(let i=0;i<cleared;i++){
@@ -1591,6 +1625,7 @@ function loadGrowth(it){
 }
 function commitGrowth(next,stages=cleared){
   const old=growth,n=cleared;
+  if(stages>=10&&next.level>=7&&!next.grove)next={...next,grove:freshGrove()};
   growth=next;cleared=stages;advanced=growth.level>1;
   if(!save()){growth=old;cleared=n;advanced=old.level>1;return false}
   refresh(false);return true
@@ -1605,7 +1640,7 @@ function breakthrough(){
   if(!canAdvance())return;
   const before=Number($('power').textContent);
   if(!commitGrowth({...growth,level:growth.level+1}))return;
-  if(hasCave())cave();else path();
+  if(hasCave()&&(cleared===10||cleared===20||growth.level===7))cave();else path();
   const msg=document.createElement('div');
   msg.className='powerUp';
   msg.textContent=layerText(growth.level)+'　战力 +'+(statsAt().Power-before);
@@ -1623,6 +1658,7 @@ function character(){
     <div class="restQi"><small>挂机每小时 ${opening.hourly} · 最多暂存 24 小时</small>
       <button data-act="collect" id="harvest" ${advanced?'':'disabled'}></button></div>
     ${cleared>=8?'<button class="kit" data-act="gear">法器 · 穿戴 '+route.Items.filter((_,i)=>growth.gear&(1<<i)).length+' / 4</button>':''}
+    ${growth.grove?'<button class="kit" data-act="roots">五行灵根 · 暴伤 '+statsAt().CritDamage/100+'%</button>':''}
     <p>${note}</p>`,ready?'突破':hasCave()?'回洞府':advanced?'继续历练':'返回山门',ready?'advance':hasCave()?'cave':advanced?'path':'close');
   if(!savedRun)$('sheet').insertAdjacentHTML('beforeend','<button class="fine" data-act="originTour">重温创角与序章</button>');
   if(ready){
@@ -1641,10 +1677,10 @@ function character(){
 }
 function equipment(){
   if(cleared<8)return;
-  const mask=growth.gear,stats=statsAt(),bare=route.Panels[growth.level-2][0];
+  const mask=growth.gear,stats=statsAt(),bare=panelFor(0);
   const fields=['攻击','防御','聚气','气血'], idx=[2,3,4,0];
   const cards=route.Items.map((name,i)=>{
-    const on=!!(mask&(1<<i)), solo=route.Panels[growth.level-2][1<<i];
+    const on=!!(mask&(1<<i)), solo=panelFor(1<<i);
     const add=solo.Stats[idx[i]]-bare.Stats[idx[i]];
     return `<button data-item="${i}" aria-pressed="${on}"><strong>${name}</strong><span>${fields[i]} +${add}</span><b>${on?'卸下':'穿戴'}</b></button>`
   }).join('');
@@ -1657,7 +1693,7 @@ function wear(mask){
 }
 
 // The retreat and the character sheet draw from the same offline clock.
-// Elemental qi belongs to the locked array and never enters this balance.
+// Elemental qi belongs to the separate array and never enters this balance.
 function cave(){
   if(!hasCave())return;
   const k=growth.level,need=threshold(),have=spirit();
@@ -1675,7 +1711,7 @@ function cave(){
     <div class="qiTrack"><div style="width:${ratio}%"></div></div>
     <p id="advanceHint"></p>
     <button class="primary" data-act="cultivate">${canAdvance()?'前往道身突破':'查看道身'}</button>
-    <div class="arrayLock"><b>聚灵阵 · 五行灵根</b><br>炼气七层开放 · 五行灵气单独积攒</div>
+    ${growth.grove?'<button class="toRoots" data-act="roots">聚灵阵 · 五行灵根　›</button>':'<div class="arrayLock"><b>聚灵阵 · 五行灵根</b><br>炼气七层开放 · 五行灵气单独积攒</div>'}
     <button class="fine" data-act="path">返回历练</button>
   </section>`,'retreat');
   const button=$('takeQi');
@@ -1693,6 +1729,141 @@ function cave(){
     setTimeout(pulse,1000)
   }
   pulse()
+}
+</script>
+<script>// One shared pool, separate from breakthrough qi. Store receipts, derive expenses.
+const periodMS=600000,dayMS=86400000,freeTimber=4900;
+const localDay=now=>Math.floor((now+28800000)/dayMS);
+const arraySpent=g=>opening.arrays[g.tier-1][2];
+const timber=g=>freeTimber*g.claimed-arraySpent(g);
+const rootBalance=g=>g.levels.reduce((left,k)=>left-opening.roots[k][1],g.collected);
+const freshGrove=()=>({tier:1,levels:[0,0,0,0,0],collected:0,claimed:0,day:-1,
+  since:Date.now(),held:0,elapsed:0,credit:0});
+function validateGrove(state,n){
+  const g=state.grove;
+  if(n<10||state.level<7){
+    if(g!==undefined)throw Error('灵根未开放');
+    return
+  }
+  const valid=k=>Number.isSafeInteger(k)&&k>=0;
+  if(!g||![g.tier,g.collected,g.claimed,g.since,g.held,g.elapsed,g.credit].every(valid)||
+    !opening.arrays[g.tier-1]||!Array.isArray(g.levels)||g.levels.length!==5||
+    !g.levels.every(k=>valid(k)&&opening.roots[k])||g.elapsed>dayMS||
+    g.held>Math.floor(g.elapsed/periodMS)*opening.arrays[g.tier-1][0]||
+    g.credit>=(g.elapsed%periodMS)*opening.arrays[g.tier-1][0]+periodMS||
+    !(g.claimed?valid(g.day)&&g.day<100000000&&g.claimed<=g.day+1:g.day===-1)||
+    timber(g)<0||10+(n-10)*100<arraySpent(g)||rootBalance(g)<0)throw Error('洞府记录异常')
+}
+// Credit is qi × milliseconds. Complete the first mixed-rate tick before
+// adding whole intervals, keeping sub-unit credit even after a withdrawal.
+function settleGrove(g,now=Date.now()){
+  const rate=opening.arrays[g.tier-1][0];
+  const dt=Math.max(0,Math.min(now-g.since,dayMS-g.elapsed));
+  let {credit,held}=g,remain=dt;
+  const first=periodMS-g.elapsed%periodMS;
+  if(remain>=first){
+    credit+=first*rate;
+    held+=Math.floor(credit/periodMS);
+    credit%=periodMS;
+    remain-=first;
+    held+=Math.floor(remain/periodMS)*rate;
+    remain%=periodMS
+  }
+  return {...g,held,credit:credit+remain*rate,elapsed:g.elapsed+dt,since:Math.max(now,g.since)}
+}
+function trainRoots(g,index,all){
+  const levels=g.levels.slice();
+  let left=rootBalance(g);
+  do{
+    const i=index===-1?levels.indexOf(Math.min(...levels)):index;
+    const next=opening.roots[levels[i]+1];
+    if(!next||left<next[0])break;
+    left-=next[0];levels[i]++
+  }while(all);
+  return {...g,levels}
+}
+function tend(action,index,all=false){
+  if(!growth.grove)return;
+  const now=Date.now(),day=localDay(now);
+  let g=settleGrove(growth.grove,now);
+  if(action==='timber'){
+    if(day<=g.day)return;
+    g.claimed++;g.day=day
+  }else if(action==='raise'){
+    const next=opening.arrays[g.tier];
+    if(!next||Math.min(stoneCount(),timber(g))<next[1])return;
+    g.tier++
+  }else if(action==='gather'){
+    if(!g.held)return;
+    g.collected+=g.held;g.held=0;g.elapsed%=periodMS
+  }else if(action==='train'){
+    if(typeof previewQingxuan!=='function')return;
+    const trained=trainRoots(g,index,all);
+    if(rootBalance(trained)===rootBalance(g))return;
+    g=trained
+  }else return;
+  const power=statsAt().Power;
+  if(commitGrowth({...growth,grove:g}))garden(statsAt().Power-power)
+}
+function handleRoots(button){
+  if(button.dataset.act==='roots'){if(growth.grove)garden();return true}
+  if(!button.dataset.grove)return false;
+  tend(button.dataset.grove,+button.dataset.root,button.dataset.root==='-1');
+  return true
+}
+function garden(gain=0){
+  const g=growth.grove,next=opening.arrays[g.tier],rate=opening.arrays[g.tier-1][0];
+  const balance=rootBalance(g),ready=typeof previewQingxuan==='function';
+  const allow=next&&Math.min(stoneCount(),timber(g))>=next[1];
+  const scroll=dialog.matches('.garden')?dialog.scrollTop:0;
+  const rows=g.levels.map((k,i)=>{
+    const after=opening.roots[k+1],symbol='金木水火土'[i],unit=i===3?'点':'%';
+    const effect=['攻击','气血','聚气','暴伤','防御'][i];
+    const color=['#ffdb88','#8fe5ac','#8acfff','#ff9d81','#dfb080'][i];
+    return `<div class="rootRow" style="--tint:${color}"><b>${symbol}</b>
+      <span>${effect} · ${k}级<small>+${opening.roots[k][2+i]}${unit}${after?' → '+after[2+i]+unit:''}</small></span>
+      <em>${after?after[0].toLocaleString('zh-CN'):'圆满'}</em>
+      <button aria-label="升级${symbol}灵根" data-grove="train" data-root="${i}" ${ready&&after&&balance>=after[0]?'':'disabled'}>＋</button></div>`
+  }).join('');
+  show(`<section class="springs">
+    <h2 id="place">聚灵阵 · 下品${'一二三四五六七八九十'[g.tier-1]}阶</h2>
+    <small>每 10 分钟产 ${rate} 五行灵气 · 最多暂存 24 小时</small>
+    <div class="spring"><span>待收 <strong id="available"></strong><br><span id="remaining"></span></span>
+    <button data-grove="gather">收取</button></div>
+    <div>木头 ${timber(g)}　石块 ${timber(g)}　灵石 ${stoneCount()}</div>
+    <div class="groveActions"><button data-grove="timber"></button>
+      <button data-grove="raise" ${allow?'':'disabled'}>${next?'升阵 · 各耗 '+next[1]:'下品圆满'}</button></div>
+    <small>${next?'升阵后每 10 分钟产 '+next[0]+' · 后山首通可得灵石':'更高品阶暂未开放'}</small>
+  </section><section class="elements">
+    <div class="qiLine"><b>五行灵根</b><span>战力 ${statsAt().Power} ${gain?' ↑'+gain:''}</span></div>
+    <div class="qiLine"><span>共用灵气 <strong>${balance}</strong></span>
+      <button data-grove="train" data-root="-1" ${ready&&balance>=opening.roots[Math.min(...g.levels)+1]?.[0]?'':'disabled'}>均衡培养</button></div>
+    ${rows}<small>点 ＋ 升一级，长按连升该系至余额不足<br>均衡培养从最低级开始，依次升金木水火土</small>
+    <button class="fine" data-act="cave">返回洞府</button>
+  </section>`,'garden');
+  dialog.scrollTop=scroll;
+  const out=$('available'),daily=dialog.querySelector('[data-grove=timber]');
+  function tick(){
+    if(!out.isConnected||!dialog.open)return;
+    const now=Date.now(),v=settleGrove(g,now),secs=Math.ceil((dayMS-v.elapsed)/1000);
+    out.textContent=v.held;
+    $('remaining').textContent=secs?'距存满 '+[Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(x=>String(x).padStart(2,'0')).join(':'):'已存满，请收取';
+    dialog.querySelector('[data-grove=gather]').disabled=!v.held;
+    daily.disabled=localDay(now)<=g.day;
+    daily.textContent=daily.disabled?'今日木石已领':'领木石各 '+freeTimber;
+    setTimeout(tick,1000)
+  }
+  tick();
+  if(!ready)loadGate().then(()=>{if(out.isConnected&&dialog.open)garden()}).catch(()=>{if(out.isConnected)out.parentNode.textContent='载入失败，请重进洞府'});
+  for(const b of dialog.querySelectorAll('.rootRow button')){
+    let timer;
+    b.onpointerdown=ev=>{
+      if(!ev.isPrimary||ev.button!==0)return;
+      timer=setTimeout(()=>{if(b.isConnected&&dialog.open)tend('train',+b.dataset.root,true)},600)
+    };
+    b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(timer);
+    b.oncontextmenu=ev=>ev.preventDefault()
+  }
 }
 </script>
 <script>// Display groups only. Neither the original trial save nor its stage IDs change.
@@ -1723,6 +1894,8 @@ function path(group=advanced?Math.floor(cleared/3)+1:1,slot) {
   atlas.frame(document.querySelector('[data-node="'+group+'"]'));
 }
 function selectGroup(g, slot = Math.min(2,Math.max(0,cleared-(g-1)*3))) {
+  const ordinal=(g-1)*3+slot+1;
+  $('place').textContent=ordinal>10&&ordinal<=20?'清玄宗 · 后山':'清玄宗 · 历练';
   document.querySelectorAll('.point').forEach((p,i)=>{
     p.setAttribute('aria-pressed',i+1===g);
     p.classList.toggle('won',cleared>=(i+1)*3);
@@ -1745,7 +1918,7 @@ function selectGroup(g, slot = Math.min(2,Math.max(0,cleared-(g-1)*3))) {
     const e=pilgrimage.lookup(ch,(n-1)%10+1);
     const entry=routeByKey.get(e.key);
     const playable=entry&&advanced&&n<=cleared+1;
-    const hint=entry?(n<=cleared?'已通关':n===8?'灵气 +'+entry.Reward+' · 四件法器':'首通灵气 +'+entry.Reward):'关卡预览';
+    const hint=entry?(n<=cleared?'已通关':n===8?'灵气 +'+entry.Reward+' · 四件法器':n>10?'灵气 +'+entry.Reward+' · 灵石 +100':'首通灵气 +'+entry.Reward):'关卡预览';
     content=`<div class="mapCaption"><span>${e.location} · 第${n}战</span><span>${hint}</span></div>
       ${atlas.line(e,entry)}
       <div class="trip"><button data-act="current">返回首段</button>
@@ -2130,8 +2303,8 @@ function victory(i,record) {
     const history={...growth.history,[e.key]:{scene:record.scene,order:record.order}};
     if(!commitGrowth({...growth,history},i+1))return path()
   }
-  const action=!first?'path':i===7?'gear':i===9?'cave':canAdvance()?'cultivate':i<9?'next':'path';
-  const message=first?('灵气 +'+earned(i)+(i===2?'　追回灵石 ×10':i===7?'　法器 ×4':i===9?'　洞府已开放':'')):'回看 · 首通奖励已领取';
+  const action=!first?'path':i===7?'gear':i===9||i===19?'cave':canAdvance()?'cultivate':i<2+route.Stages.length?'next':'path';
+  const message=first?('灵气 +'+earned(i)+(i===2?'　追回灵石 ×10':i===7?'　法器 ×4':i===9?'　洞府已开放':i>=10?'　灵石 +100':'')):'回看 · 首通奖励已领取';
   show(`<div class="triumph"><div class="heroArt"></div>
     <div class="best"><h2 id="place">胜利</h2><small>伤害最高</small>
       ${jade(skills[0][top])}<strong>${damage[top]}　${share(top)}</strong></div>
@@ -2629,7 +2802,7 @@ function refresh(write=true) {
   if(hasCave())$('atlasOpen').after($('gallery'));
   else if($('gallery').parentElement!==$('cave').parentElement)$('cave').before($('gallery'));
   homeGuide();
-  $('goal').textContent = canAdvance()?'道身突破':hasCave()?'洞府静修':advanced?'继续历练':goal;
+  $('goal').textContent = canAdvance()?'道身突破':cleared===3+route.Stages.length?'洞府静修':advanced?'继续历练':goal;
   $('power').textContent = advanced ? statsAt().Power : placed ? opening.powers[placed-1] : opening.startPower;
   $('stones').textContent = stoneCount();
   document.querySelector('#profile small').textContent = layerText(growth.level);
@@ -2925,7 +3098,7 @@ const cardsInfo={
 let hero=null;
 const newHero=()=>({name:'清宁',sex:'男',step:'register'});
 const heroName=()=>hero?.name??'清宁';
-const stoneCount=()=>cleared>=3||hero?.step==='challenge'?10:0;
+const stoneCount=()=>cleared>=3?10+100*Math.max(0,cleared-10)-(growth.grove?arraySpent(growth.grove):0):hero?.step==='challenge'?10:0;
 const validTitle=t=>typeof t==='string'&&/^[\p{L}\p{Nd}·]{1,12}$/u.test(t);
 function validHero(h){
   if(!validTitle(h.name)||!['男','女'].includes(h.sex))return false;
@@ -3303,6 +3476,7 @@ panelBody.onclick=async e=>{
  if(waiting||performance.now()<blockClick&&dialog.matches('.setup'))return;
  const b=e.target.closest('button');if(!b)return;
  const {act,spellinfo,pick,pos}=b.dataset;
+ if(handleRoots(b))return;
  if(act==='retry'&&advanced&&cleared>=3)return play(cleared,false,false,true);
  if(act==='cave')return cave();
  if(act==='caveCollect'&&hasCave())return collectQi(cave);
@@ -3341,19 +3515,31 @@ panelBody.onclick=async e=>{
 
 $('arts').onclick=spells;
 $('journey').onclick=()=>path();
-$('task').onclick=()=>{seek(home,false);if(phase==='learned')spells();else if(canAdvance())character();else if(hasCave())cave();else road()};
+$('task').onclick=()=>{seek(home,false);if(phase==='learned')spells();else if(canAdvance())character();else if(cleared===3+route.Stages.length)cave();else road()};
 dialog.addEventListener('cancel',e=>{if(waiting)e.preventDefault()});
 dialog.addEventListener('close',()=>{held=null;if(!dialog.open){trial=false;homeGuide()}});
 $('window').insertAdjacentHTML('beforeend','<button hidden id="exitTour">退出重温</button>');
 $('exitTour').onclick=revisit;
 document.body.insertAdjacentHTML('beforeend','<div id="saveWarning" role="alert" hidden>未能保存进度，请检查浏览器存储空间</div>');
-try{restore();refresh(false);resumeOrigin()}catch(e){
+async function enterMountain(){
+ try{
+  restore();
+  if(growth.grove?.levels.some(Boolean)){
+   show('<h2 id="place">正在读取五行灵根…</h2>','originLoading');
+   await loadGate();
+   dialog.close()
+  }
+  refresh(false);resumeOrigin()
+ }catch(e){
  show('<h2 id="place">存档暂时无法读取</h2><p>已保留原记录，请检查浏览器存储权限。</p><button id="reloadGame">重新读取</button>','originLoading');
  $('reloadGame').onclick=()=>location.reload()
 }
+
+}
+enterMountain()
 </script>
 <script>(() => {
-  const release = "bee97c2160879767";
+  const release = "22af41cc28d16460";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
