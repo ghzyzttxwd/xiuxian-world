@@ -1,5 +1,5 @@
 // Replaced by tools/build_pwa.py. Never claim URLs or touch caches of sibling games.
-const release = "5edb0c46a37d966c";
+const release = "b3a143b3e5dab3fb";
 const files = {
   "OFL.txt": "sha256-VBB1OeQVzCHZd1K3sXOMPRUkUYY/ZeLE5RVW086rGrk=",
   "app.webmanifest": "sha256-B+ZqLM7wS4lAysaQECWzzWV7JrmzLpdw0QGZU1SpyK4=",
@@ -25,6 +25,15 @@ const files = {
   "city.html": "sha256-kvyXKyt1dTnVEbI43rl9Bgs7GzSLjvGmL+DLqUA6lEc=",
   "disciples.webp": "sha256-GfF7rbU1/pJ3MTEBmcx55f16Ke6+YY2MQN4aMznE2Ss=",
   "earth.webp": "sha256-58tVthYCP587iUBBwuKj6VloHSszq/JCO0MHAS0LtFk=",
+  "figure-a.webp": "sha256-/65IclZx79FAPredR/RwIc/+Yy0Wz8wgn6+t7y8v2IA=",
+  "figure-b.webp": "sha256-qJSnJeIeMD8ktVgahK0AzbgddPvwJw4GyoB2sDXwP9Q=",
+  "figure-c.webp": "sha256-+x4gKBNevANws0DuGedMCSZ6z94fQVy7mF9oxOBKGa4=",
+  "figure-d.webp": "sha256-yQbn3obxeg4CzDtdgcXk9bQqzHi8v0d2eescFx7xBoQ=",
+  "figure-e.webp": "sha256-gCV6hLV7yjV9fCWZLV3CpAo9/bTIgeDLvp/l8H9to+I=",
+  "figure-f.webp": "sha256-bXFCodjKH2Vl6LNC9ksZuUFr5ZcUjqCfOG10gEWikyI=",
+  "figure-g.webp": "sha256-ckwHmvQkuJUCSxyZZnolGW2XDDCUPpThijp+9+Ijv8Y=",
+  "figure-h.webp": "sha256-viE2KyqxLuwCiJr4CQgb/NVCVYLt5PczRbm41QB+2HI=",
+  "figure-i.webp": "sha256-l5pS+lbXVwZVuG4A+FGpK59CQ/FXns/3sSnA+QTApkw=",
   "fittings.webp": "sha256-xzg1u6lynFnd2jcMathLpdKGRdTRipNQfh5ZbnUEv4I=",
   "foundation.webp": "sha256-9miF7AK/I9kRx+VR1J4z0hQdRCZXO+Zdah43fTGE+UQ=",
   "frames.webp": "sha256-DBIky78gEYP6b7k3oFs0rwXcOsk8t/Xp3RdnGBE+wtI=",
@@ -58,7 +67,7 @@ const files = {
   "upper.webp": "sha256-1Zr+1mS+CYLqEefh1mDsLzl+iHC+h6xBjO/lMrc7JWU=",
   "water.webp": "sha256-+98RAaLMcV+QkHs7Ruk+vY7BKaKW+gHzLGlNejWkFL4=",
   "zixiao.webp": "sha256-iSI5DoenRZViwtw7Rm5inSKuZ64WRtnOQsMzfjHFf6I=",
-  "index.html": "sha256-g+0ij8Q+uTU27vu36ghsUp+ERzWH6IoRBcIjE9FFQgE="
+  "index.html": "sha256-jWR3gMuxxSvIUbCk0Skxnrb86E9ePDnFui8l2dM8DSE="
 };
 const scopeURL = self.registration.scope;
 const family = "dadao-offline:" + scopeURL + ":";
