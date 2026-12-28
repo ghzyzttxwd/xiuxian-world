@@ -379,6 +379,66 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 .frontier #camp { padding-top:10px }
 .frontier .mapCaption span+span { color:#c4dedd; font-size:clamp(11px,3.2vw,14px); letter-spacing:0 }
 @media(max-width:360px) { .frontier #camp { padding-inline:9px } }
+
+.enemyPower { color:#ffdf99; font:14px Georgia,serif; margin-left:10px; white-space:nowrap }
+#actor1.warded .cameo { box-shadow:0 0 0 3px #dfffff,0 0 0 6px #44c9ea,0 0 29px 6px #74edff }
+#window>#gallery {
+  display:flex; align-items:center; gap:4px; position:absolute; z-index:3;
+  left:calc(max(10px,env(safe-area-inset-left)) + 114px); top:calc(var(--edge) + 82px);
+  color:#ffebbc; border:1px solid #dfbf7f; border-radius:5px 14px; background:#102d46ed;
+  font:18px var(--brush); padding:5px 9px; min-height:44px
+}
+#window>#gallery svg { width:26px; height:24px; stroke:#ffe5ae }
+#window.clean>#gallery { visibility:hidden }
+#detail.retreat { background:linear-gradient(140deg,#16364a,#081e30); border:1px solid #c2a876; border-radius:9px }
+.retreat #sheet { padding:0 }
+.retreatView {
+  background:linear-gradient(#071d34d9,transparent 47%,#122f42 100%),url('panorama.webp') 92% 64% / auto 195%;
+  padding:22px 12px 14px; text-shadow:0 2px 4px #041323
+}
+.retreatView small,.retreatView b { color:#fff2ce }
+.retreatView b { font:17px var(--brush) }
+.retreatSeat { display:grid; place-items:center; margin:16px auto }
+.retreatSeat .face { height:clamp(55px,10dvh,96px); box-shadow:0 0 0 4px #654528,0 0 0 5px #ffe9ac,0 0 34px 6px #fff3be }
+.retreatBody { padding:14px 6% 9px }
+.qiLine,.spring { display:flex; align-items:center; justify-content:space-between; text-align:left; gap:8px }
+.qiLine b { color:#ffe1a3; font:20px var(--brush) }
+.qiLine span,.spring span { color:#c4dfe6; font-size:13px }
+.spring { margin:10px auto 20px; padding:12px 14px; border-block:1px solid #749e9a; background:linear-gradient(110deg,#1f5055,#153c48) }
+#pool { color:#fff8cd; font:30px Georgia,serif }
+#sheet #takeQi { background:#246768; color:#fff4cb; border:1px solid #f2d8a0; border-radius:5px }
+#takeQi:disabled { opacity:.55 }
+.qiTrack { background:#071c29; border:1px solid #527176; border-radius:20px; overflow:hidden; margin:10px auto 0 }
+.qiTrack div { height:8px; background:linear-gradient(90deg,#349482,#acf7d0) }
+#sheet #advanceHint { margin:10px 0 14px; color:#cae6eb; font-size:14px }
+.arrayLock { margin:19px auto 4px; padding-top:12px; border-top:1px solid #c7ab724d; color:#acc3ce; font:13px/1.7 serif }
+.arrayLock b { color:#e3c99b; font:19px var(--brush) }
+@media(max-width:360px),(max-height:650px) {
+ .retreatView { padding:12px }
+ .retreatSeat { margin:10px auto }
+ .retreatBody { padding:10px 5% 6px }
+ .spring { margin:6px auto 12px; padding:6px 10px }
+ .arrayLock { margin-top:12px; padding-top:8px }
+ .qiLine b { font-size:17px }
+ .qiLine span { font-size:12px }
+}
+@media(max-height:500px) and (orientation:landscape) {
+ #window>#gallery { top:calc(var(--edge) + 58px) }
+ #detail.retreat { width:min(94vw,760px) }
+ .retreat #sheet { display:grid; grid-template-columns:38% auto }
+ .retreatView { display:grid; align-content:center; background-size:auto,auto 120% }
+}
+@media(max-height:600px) and (orientation:portrait) {
+ .retreat #sheet .retreatView h2 { margin:3px 0 6px; font-size:27px }
+ .retreatView { padding:8px }
+ .retreatSeat { margin:6px auto }
+ #sheet #advanceHint { margin:6px 0 }
+ .retreatBody .arrayLock { margin:7px auto 0; padding-top:5px }
+}
+@media(max-height:500px) and (orientation:landscape) {
+ .retreatBody>.qiLine:first-child { padding-right:38px }
+ .retreatBody .arrayLock { margin-top:9px; padding-top:6px }
+}
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1013,6 +1073,11 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
           <path stroke="#754427" stroke-width="2" d="M30 13v28M13 14q8 1 12 4m-12 3q8 1 12 4m-12 3q8 1 12 4m10-14q4-3 12-4m-12 11q4-3 12-4m-12 11q4-3 12-4"/></svg>
         图鉴
       </button>
+      <button id="cave" hidden aria-haspopup="dialog">
+        <svg viewBox="0 0 60 52" aria-hidden="true"><path fill="#355a62" d="M4 40 7 22 18 9 34 4 50 16 56 39H39V26a9 9 0 0 0-18 0v14Z"/>
+        <path d="M8 32 14 19 26 10M39 12l7 8 4 13M15 44h30M7 48h46"/><path fill="url(#gold)" d="M30 19q-13 18 0 19 13-1 0-19Z"/></svg>
+        洞府
+      </button>
     </nav>
     <output id="gain" aria-live="polite"></output>
   </footer>
@@ -1494,7 +1559,9 @@ const route=opening.Route;
 const routeByKey=new Map(route.Stages.map(row=>[row.Key,row]));
 const checkpoint=i=>pilgrimage.lookup(1,i+1);
 const challengeAt=i=>routeByKey.get(checkpoint(i)?.key);
-const layerText=k=>'炼气'+'一二三四'[k-1]+'层';
+const maxLayer=opening.need.length;
+const hasCave=()=>cleared>=10;
+const layerText=k=>'炼气'+'一二三四五六'[k-1]+'层';
 const earned=i=>i<3?encounters[i][3]:challengeAt(i).Reward;
 const freshGrowth=level=>({level,gear:0,since:Date.now(),collected:0,history:{}});
 let growth=freshGrowth(1);
@@ -1503,14 +1570,14 @@ const skillOrder=s=>typeof s==='string'&&s.length===6&&[...s].sort().join('')===
 const spirit=()=>Array.from({length:cleared},(_,i)=>earned(i)).reduce((a,b)=>a+b,growth.collected)-
   opening.need.slice(0,growth.level-1).reduce((a,b)=>a+b,0);
 const threshold=()=>opening.need[growth.level-1];
-const canAdvance=()=>cleared>=3&&growth.level<4&&spirit()>=threshold();
+const canAdvance=()=>cleared>=3&&growth.level<maxLayer&&spirit()>=threshold();
 const tickMS=3600000/opening.hourly;
 const pendingQi=(now=Date.now())=>Math.min(opening.hourly*24,Math.max(0,Math.floor((now-growth.since)/tickMS)));
 function loadGrowth(it){
   growth=it.growth??freshGrowth(advanced?2:1);
   const g=growth;
   if(!it.growth&&cleared>3)throw Error('缺少历练进度');
-  if(!Number.isInteger(g.level)||g.level<1||g.level>4||advanced!==(g.level>1)||
+  if(!Number.isInteger(g.level)||g.level<1||g.level>maxLayer||advanced!==(g.level>1)||
     !Number.isInteger(g.gear)||g.gear<0||g.gear>15||(cleared<8&&g.gear)||
     !Number.isSafeInteger(g.since)||g.since<0||!Number.isSafeInteger(g.collected)||g.collected<0||
     (!advanced&&(g.collected||cleared>3))||spirit()<0||!g.history||typeof g.history!=='object'||Array.isArray(g.history))throw Error('修炼进度异常');
@@ -1528,17 +1595,17 @@ function commitGrowth(next,stages=cleared){
   if(!save()){growth=old;cleared=n;advanced=old.level>1;return false}
   refresh(false);return true
 }
-function collectQi(){
+function collectQi(reopen=character){
   const now=Date.now(),amount=pendingQi(now);
   if(!advanced||!amount)return;
   const since=amount===opening.hourly*24?now:growth.since+amount*tickMS;
-  if(commitGrowth({...growth,since,collected:growth.collected+amount}))character()
+  if(commitGrowth({...growth,since,collected:growth.collected+amount}))reopen()
 }
 function breakthrough(){
   if(!canAdvance())return;
   const before=Number($('power').textContent);
   if(!commitGrowth({...growth,level:growth.level+1}))return;
-  path();
+  if(hasCave())cave();else path();
   const msg=document.createElement('div');
   msg.className='powerUp';
   msg.textContent=layerText(growth.level)+'　战力 +'+(statsAt().Power-before);
@@ -1548,7 +1615,7 @@ function breakthrough(){
 function character(){
   const ready=canAdvance(), k=growth.level;
   const stats=advanced?statsAt().Stats:opening.panels[0];
-  const note=k===4?'本段修炼已完成，多余灵气保留。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
+  const note=k===maxLayer?'本段修炼已完成，多余灵气保留。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
     advanced?'历练首通和挂机都能获得灵气。':'通关主线前三战，攒满灵气后回到道身突破。';
   panel(heroName(),`<i class="face figure"></i><p>${layerText(k)}　战力 ${$('power').textContent}</p>
     <div class="stats">${['气血','法力','攻击','防御','聚气'].map((v,i)=>`<span>${v} ${stats[i]}</span>`).join('')}
@@ -1556,7 +1623,7 @@ function character(){
     <div class="restQi"><small>挂机每小时 ${opening.hourly} · 最多暂存 24 小时</small>
       <button data-act="collect" id="harvest" ${advanced?'':'disabled'}></button></div>
     ${cleared>=8?'<button class="kit" data-act="gear">法器 · 穿戴 '+route.Items.filter((_,i)=>growth.gear&(1<<i)).length+' / 4</button>':''}
-    <p>${note}</p>`,ready?'突破':advanced?'继续历练':'返回山门',ready?'advance':advanced?'path':'close');
+    <p>${note}</p>`,ready?'突破':hasCave()?'回洞府':advanced?'继续历练':'返回山门',ready?'advance':hasCave()?'cave':advanced?'path':'close');
   if(!savedRun)$('sheet').insertAdjacentHTML('beforeend','<button class="fine" data-act="originTour">重温创角与序章</button>');
   if(ready){
     dialog.classList.add('promotion');
@@ -1587,6 +1654,45 @@ function equipment(){
 }
 function wear(mask){
   if(cleared>=8&&mask>=0&&mask<16&&commitGrowth({...growth,gear:mask}))equipment()
+}
+
+// The retreat and the character sheet draw from the same offline clock.
+// Elemental qi belongs to the locked array and never enters this balance.
+function cave(){
+  if(!hasCave())return;
+  const k=growth.level,need=threshold(),have=spirit();
+  const ratio=Math.min(100,100*have/need);
+  show(`<div class="retreatView">
+    <small>清玄宗　·　后山</small><h2 id="place">${heroName()}的洞府</h2>
+    <div class="retreatSeat"><i class="face"></i></div>
+    <b>${layerText(k)}　·　战力 ${statsAt().Power}</b>
+  </div>
+  <section class="retreatBody">
+    <div class="qiLine"><b>静修灵气</b><span>每小时 ${opening.hourly} · 暂存 24 小时</span></div>
+    <div class="spring"><span><strong id="pool"></strong><br><span id="untilFull"></span></span>
+      <button id="takeQi" data-act="caveCollect">收取</button></div>
+    <div class="qiLine"><b>修炼进度</b><span id="heldQi">${have} / ${need}</span></div>
+    <div class="qiTrack"><div style="width:${ratio}%"></div></div>
+    <p id="advanceHint"></p>
+    <button class="primary" data-act="cultivate">${canAdvance()?'前往道身突破':'查看道身'}</button>
+    <div class="arrayLock"><b>聚灵阵 · 五行灵根</b><br>炼气七层开放 · 五行灵气单独积攒</div>
+    <button class="fine" data-act="path">返回历练</button>
+  </section>`,'retreat');
+  const button=$('takeQi');
+  function pulse(){
+    if(!button.isConnected||!dialog.open)return;
+    const now=Date.now(),n=pendingQi(now);
+    const seconds=Math.max(0,Math.ceil((growth.since+86400000-now)/1000));
+    const full=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,'0')).join(':');
+    $('pool').textContent=n;
+    $('untilFull').textContent=seconds?'距存满 '+full:'已存满，请收取';
+    button.disabled=n===0;
+    $('advanceHint').textContent=k===maxLayer?'试玩暂至'+layerText(k)+'，多余灵气保留。':
+      have>=need?'灵气已足，可突破至'+layerText(k+1)+'。':
+      have+n>=need?'收取后可突破至'+layerText(k+1)+'。':'还差 '+(need-have)+' 灵气突破至'+layerText(k+1)+'。';
+    setTimeout(pulse,1000)
+  }
+  pulse()
 }
 </script>
 <script>// Display groups only. Neither the original trial save nor its stage IDs change.
@@ -1631,7 +1737,7 @@ function selectGroup(g, slot = Math.min(2,Math.max(0,cleared-(g-1)*3))) {
     if (slot>cleared) { action='current';label='回到当前关'; }
     else if (phase!=='ready') { action='prepare';label=stages[phase][0]; }
     content = `${phase==='ready'&&!cleared&&!slot?guide("battle"):'<div class="speech">'+speech+'</div>'}<div class="talk"><div class="rival r${slot}"></div>
-      <div><small>${site} · 炼气${slot===2?'二':'一'}层</small><b>${name}</b></div></div>
+      <div><small>${site} · 炼气${slot===2?'二':'一'}层 · 战力 ${slot===2?opening.bossPower:opening.startPower}</small><b>${name}</b></div></div>
       <div class="commands"><span>灵气 ${spirit()} / ${threshold()}</span>
       <button class="primary" data-act="${action}" data-fight="${slot}">${label}</button></div>`;
   } else {
@@ -1639,9 +1745,9 @@ function selectGroup(g, slot = Math.min(2,Math.max(0,cleared-(g-1)*3))) {
     const e=pilgrimage.lookup(ch,(n-1)%10+1);
     const entry=routeByKey.get(e.key);
     const playable=entry&&advanced&&n<=cleared+1;
-    const hint=entry?(n<=cleared?'已通关':n===8?'灵气 +'+entry.Reward+' · 四件法器':'首通灵气 +'+entry.Reward):n===10?'首领预览':'关卡预览';
+    const hint=entry?(n<=cleared?'已通关':n===8?'灵气 +'+entry.Reward+' · 四件法器':'首通灵气 +'+entry.Reward):'关卡预览';
     content=`<div class="mapCaption"><span>${e.location} · 第${n}战</span><span>${hint}</span></div>
-      ${atlas.line(e)}
+      ${atlas.line(e,entry)}
       <div class="trip"><button data-act="current">返回首段</button>
       ${advanced&&n===4?'<button data-act="trial">免费试战</button>':n===9&&cleared>=8?'<button data-act="gear">法器</button>':'<button data-lord="'+ch+'">首领小传</button>'}
       ${playable?`<button data-act="play" data-fight="${n-1}">${n<=cleared?'回看斗法':'开始斗法'}</button>`:
@@ -1782,8 +1888,8 @@ const atlas = (() => {
     document.querySelectorAll('[data-stop]').forEach(p=>p.setAttribute('aria-pressed',+p.dataset.stop===battle));
     frame(document.querySelector('[data-stop="'+battle+'"]'));
   }
-  function line(e) {
-    return `<div class="atlasLine">${head(e)}<div><b>${e.name}</b>${e.boss?'<em>首领</em>':''}<p>${e.line}</p></div></div>`;
+  function line(e,entry) {
+    return `<div class="atlasLine">${head(e)}<div><b>${e.name}</b>${e.boss?'<em>首领</em>':''}${entry?`<span class="enemyPower">战力 ${route.EnemyPower[e.key]}</span>`:''}<p>${e.line}</p></div></div>`;
   }
   function frame(mark) {
     const scroller=$('climb');
@@ -1985,13 +2091,15 @@ function encounter(i){
 }
 function battleRecord(i,deck,scene) {
   const foe=challengeAt(i);
-  const names=[heroName(),checkpoint(i).name], skills=[deck,foe?[...foe.Deck].map(v=>initial.concat(pinned)[+v]):initial];
+  const names=[heroName(),checkpoint(i).name], skills=[deck,foe?[...foe.Deck].map(v=>initial.concat(pinned,'凝气盾')[+v]):initial];
   const prologue=!!scene.robeBlocked;
   const damage=Array(6).fill(0), casts=Array(6).fill(0);
   const turns=scene.turns.map(t=>{
     const total=t.hits.reduce((a,h)=>a+h.lost,0);
     if(!t.side && !t.skipped){damage[t.slot-1]+=total;casts[t.slot-1]++;}
-    const note=prologue&&!t.side&&t.round===1?'护体灵纹 · 少受 '+scene.robeBlocked+' 点伤害':t.applied?'施加破甲 · 防御降低 '+t.applied/100+'%':t.active?'破甲生效 · 防御降低 '+t.active/100+'%':'';
+    const status=prologue&&!t.side&&t.round===1?'护体灵纹 · 少受 '+scene.robeBlocked+' 点伤害':t.applied?'施加破甲 · 防御降低 '+t.applied/100+'%':t.active?'破甲生效 · 防御降低 '+t.active/100+'%':'';
+    const absorbed=t.hits.reduce((n,h)=>n+(h.absorbed||0),0);
+    const note=[status,t.shieldAdded?'护盾 +'+t.shieldAdded:'',absorbed?'对方护盾抵消 '+absorbed:''].filter(Boolean).join(' · ');
     return {...t,note, name:names[t.side], spell:t.skipped?"定身 · 停招":skills[t.side][t.slot-1], total};
   });
   const top=damage.indexOf(Math.max(...damage)), sum=damage.reduce((a,b)=>a+b,0);
@@ -2022,20 +2130,20 @@ function victory(i,record) {
     const history={...growth.history,[e.key]:{scene:record.scene,order:record.order}};
     if(!commitGrowth({...growth,history},i+1))return path()
   }
-  const action=!first?'path':i===7?'gear':canAdvance()?'cultivate':i<8?'next':'path';
-  const message=first?('灵气 +'+earned(i)+(i===2?'　追回灵石 ×10':i===7?'　法器 ×4':'')):'回看 · 首通奖励已领取';
+  const action=!first?'path':i===7?'gear':i===9?'cave':canAdvance()?'cultivate':i<9?'next':'path';
+  const message=first?('灵气 +'+earned(i)+(i===2?'　追回灵石 ×10':i===7?'　法器 ×4':i===9?'　洞府已开放':'')):'回看 · 首通奖励已领取';
   show(`<div class="triumph"><div class="heroArt"></div>
     <div class="best"><h2 id="place">胜利</h2><small>伤害最高</small>
       ${jade(skills[0][top])}<strong>${damage[top]}　${share(top)}</strong></div>
     <section><small>清玄宗 · ${e.location}　${e.number}</small>
       <br><b>${message}</b><br>
-      <button class="primary" data-act="${action}">${{gear:'穿戴法器',cultivate:'前往道身',next:'下一关',path:'返回地图'}[action]}</button>
+      <button class="primary" data-act="${action}">${{gear:'穿戴法器',cave:'进入洞府',cultivate:'前往道身',next:'下一关',path:'返回地图'}[action]}</button>
       <div><button data-act="play" data-fight="${i}">回看</button><button id="report" aria-expanded="false">战报</button></div>
     </section></div><section hidden id="log"></section>`,'duel victory');
   bindReport(record);
 }
 async function play(i,practice=false,quick=false,teaching=false){
-  if(phase!=='ready'||placed!==3||!Number.isInteger(i)||i<0||i>8||i>cleared||
+  if(phase!=='ready'||placed!==3||!Number.isInteger(i)||i<0||i>=3+route.Stages.length||i>cleared||
     (i>=3&&(!advanced||!challengeAt(i)))||(practice&&(i!==2||cleared<3)))return;
   const key=checkpoint(i).key, past=!practice&&growth.history[key];
   const order=past?.order??(!teaching&&(practice||i>=3)?free:'023145');
@@ -2156,7 +2264,7 @@ function animateBattle(i,record,practice){
     if(scene.won)return victory(i,record);
     const hint=challengeAt(i)?.Advice;
     panel('落败','<p>本次没有通关，未领取奖励。</p>'+(hint?`<p>${hint}</p>
-      ${i===8&&growth.gear!==15?'<button data-act="gear">穿戴法器</button>':
+      ${i>=8&&growth.gear!==15?'<button data-act="gear">穿戴法器</button>':
         canAdvance()?'<button data-act="cultivate">前往突破</button>':
         record.order!=='023145'?'<button data-act="retry">本场用教学顺序再战</button>':''}
       <button data-act="trial">调整招序</button>`:''),'返回历练','path');
@@ -2254,7 +2362,10 @@ function animateBattle(i,record,practice){
     const lightning=['落雷术','青电指','青霄引雷诀'].includes(t.spell);
     while(applied<t.hits.length && ms>=640+applied*175){
       if(prologue&&!src&&t.round===1&&!reduced)actors[dst].classList.add('wardFlash');
-      hp[dst]-=t.hits[applied++].lost;
+      const hit=t.hits[applied++];
+      if(t.shieldAdded)actors[src].classList.add('warded');
+      if(hit.absorbed)actors[dst].classList.remove('warded');
+      hp[dst]-=hit.lost;
       gauge(dst,0,hp[dst],max[dst]);
       chime(lightning?'thunder':'hit');
     }
@@ -2514,8 +2625,11 @@ function refresh(write=true) {
   const [goal,target] = stages[phase];
   if(write)save();
   paintIdentity();
+  $('cave').hidden=!hasCave();
+  if(hasCave())$('atlasOpen').after($('gallery'));
+  else if($('gallery').parentElement!==$('cave').parentElement)$('cave').before($('gallery'));
   homeGuide();
-  $('goal').textContent = canAdvance()?'道身突破':advanced?'继续历练':goal;
+  $('goal').textContent = canAdvance()?'道身突破':hasCave()?'洞府静修':advanced?'继续历练':goal;
   $('power').textContent = advanced ? statsAt().Power : placed ? opening.powers[placed-1] : opening.startPower;
   $('stones').textContent = stoneCount();
   document.querySelector('#profile small').textContent = layerText(growth.level);
@@ -2567,6 +2681,7 @@ syncGallery();
 
 $('atlasOpen').onclick=()=>atlas.index();
 $('legendClose').onclick=()=>$('legend').close();
+$('cave').onclick=cave;
 $('profile').onclick = $('cultivate').onclick = character;
 $('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 0</span></div><p>${cleared>=3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
 function inJourney(){
@@ -2826,7 +2941,8 @@ function validScene(r){
     !pair(r.hp)||!pair(r.mana)||!pair(r.power)||!Array.isArray(r.turns)||!r.turns.length||r.turns.length>36)return false;
   return r.turns.every(t=>[0,1].includes(t.side)&&Number.isInteger(t.slot)&&t.slot>=1&&t.slot<=6&&
     Number.isInteger(t.round)&&pair(t.hp)&&pair(t.mana)&&pair(t.charge)&&Array.isArray(t.hits)&&
-    t.hits.length&&t.hits.every(h=>Number.isInteger(h.lost)))
+    (t.shieldAdded==null||Number.isSafeInteger(t.shieldAdded))&&
+    t.hits.length&&t.hits.every(h=>Number.isInteger(h.lost)&&(h.absorbed==null||Number.isSafeInteger(h.absorbed))))
 }
 function paintIdentity(){
   document.body.classList.toggle('female',hero?.sex==='女');
@@ -2978,7 +3094,7 @@ function restore(){
  stored=localStorage.getItem(saveKey);
  if(stored===null){hero=newHero();return}
  const it=JSON.parse(stored);
- if(!it||!Number.isInteger(it.placed)||it.placed<0||it.placed>3||!Number.isInteger(it.cleared)||it.cleared<0||it.cleared>9)throw Error('存档格式错误');
+ if(!it||!Number.isInteger(it.placed)||it.placed<0||it.placed>3||!Number.isInteger(it.cleared)||it.cleared<0||it.cleared>3+route.Stages.length)throw Error('存档格式错误');
  hero=it.hero??null;
  if(hero!==null&&!validHero(hero))throw Error('角色记录错误');
  placed=it.placed;phase=placed===3?'ready':it.phase==='learned'?'learned':'defeated';
@@ -3188,6 +3304,8 @@ panelBody.onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
  const {act,spellinfo,pick,pos}=b.dataset;
  if(act==='retry'&&advanced&&cleared>=3)return play(cleared,false,false,true);
+ if(act==='cave')return cave();
+ if(act==='caveCollect'&&hasCave())return collectQi(cave);
  if(act==='collect')return collectQi();
  if(act==='gear')return equipment();
  if(act==='suit')return wear(growth.gear===15?0:15);
@@ -3223,7 +3341,7 @@ panelBody.onclick=async e=>{
 
 $('arts').onclick=spells;
 $('journey').onclick=()=>path();
-$('task').onclick=()=>{seek(home,false);if(phase==='learned')spells();else if(canAdvance())character();else road()};
+$('task').onclick=()=>{seek(home,false);if(phase==='learned')spells();else if(canAdvance())character();else if(hasCave())cave();else road()};
 dialog.addEventListener('cancel',e=>{if(waiting)e.preventDefault()});
 dialog.addEventListener('close',()=>{held=null;if(!dialog.open){trial=false;homeGuide()}});
 $('window').insertAdjacentHTML('beforeend','<button hidden id="exitTour">退出重温</button>');
@@ -3235,7 +3353,7 @@ try{restore();refresh(false);resumeOrigin()}catch(e){
 }
 </script>
 <script>(() => {
-  const release = "a44b4e0ff1d69eff";
+  const release = "bee97c2160879767";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
