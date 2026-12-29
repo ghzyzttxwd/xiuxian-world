@@ -1350,9 +1350,9 @@ loadGate().catch(()=>{}); // A failed preload is retried on entering battle.
 </script>
 <script>// Public narrative only. Encounter keys are chapter + battle, never a power or reward table.
 const encounters = [
-  ['听松阶','赵虎的跟班','想找赵师兄？先过我这一关！',15],
-  ['云桥','守桥弟子','侥幸赢了一场，就敢来闯云桥？',15],
-  ['执事堂前','赵虎','又是你？还惦记那十块灵石？',20]
+  ['听松阶','赵虎的跟班','想找赵师兄？先过我这一关！'],
+  ['云桥','守桥弟子','侥幸赢了一场，就敢来闯云桥？'],
+  ['执事堂前','赵虎','又是你？还惦记那十块灵石？']
 ];
 const pilgrimage = (() => {
   const realms = [
@@ -1371,9 +1371,7 @@ const pilgrimage = (() => {
     {no:1, realm:0, place:'清玄宗·外门', title:'无名月俸',
      plot:'赵虎落下一张俸单。有人代领了十九年的月俸，弟子的名字却被刮掉了。', role:'外门执事',
      bio:'他每月替一个不在名册上的人领十块灵石，风雨无误。', stages:[
-       encounters[0],
-       encounters[1],
-       encounters[2],
+       ...encounters.map(([site,name,line],i)=>[site,name,-(i+1),line]),
        ["发俸窗","杜小满",28,"你等等，这一包少了领钱的朱印。"],
        ["西廊","韩济",33,"拿了自己的份，还要翻别人的账？"],
        ["账房","宋砚",40,"纸上刮得干净，背面可还有笔画。"],
@@ -1758,7 +1756,7 @@ const pilgrimage = (() => {
       key, chapter, battle, ordinal, location, name, line,
       number:chapter<=3 ? '1-'+group+'-'+(seat+1) : key,
       realm:realms[c.realm][0], boss:battle===10,
-      portrait:ordinal<=3 ? -ordinal : image,
+      portrait:image,
       tutorial:ordinal<=3 ? seat : null
     };
   }
@@ -1773,26 +1771,115 @@ const checkpoint=i=>pilgrimage.lookup(Math.floor(i/10)+1,i%10+1);
 const challengeAt=i=>routeByKey.get(checkpoint(i)?.key);
 const maxLayer=opening.need.length;
 const hasCave=()=>cleared>=10;
-const layerText=k=>k===12?'筑基二层':k===11?'筑基一层':k===10?'炼气大圆满':'炼气'+'一二三四五六七八九'[k-1]+'层';
+const layerText=k=>k===13?'筑基三层':k===12?'筑基二层':k===11?'筑基一层':k===10?'炼气大圆满':'炼气'+'一二三四五六七八九'[k-1]+'层';
 const hasPass=()=>cleared>=30;
 const abroad=()=>hasPass()&&growth.level>=11;
-const earned=i=>i<3?encounters[i][3]:challengeAt(i).Reward;
-const freshGrowth=level=>({level,gear:0,since:Date.now(),collected:0,history:{}});
+const earned=i=>i<3?opening.introQi[i]:challengeAt(i).Reward;
+const freshGrowth=(level,now=Date.now())=>({level,gear:0,since:now,collected:0,history:{},
+  version:2,checkpoint:{through:0,level:1},idle:newIdle(now)});
 let growth=freshGrowth(1);
 const panelFor=(mask,layer=growth.level)=>needsEngine()?
   JSON.parse(previewQingxuan(layer,mask,...loadoutArgs(mask))):route.Panels[layer-2][mask];
 const statsAt=()=>panelFor(growth.gear);
 const skillOrder=s=>typeof s==='string'&&s.length===6&&[...s].sort().join('')==='012345';
-const spirit=()=>Array.from({length:cleared},(_,i)=>earned(i)).reduce((a,b)=>a+b,growth.collected)+extraQi()-
-  opening.need.slice(0,growth.level-1).reduce((a,b)=>a+b,0);
+function spirit(){
+  const start=growth.checkpoint;
+  let balance=growth.collected;
+  for(let i=start.through;i<cleared;i++){
+    if(i<3||challengeAt(i).Layer<=growth.level)balance+=earned(i)
+  }
+  for(let k=start.level;k<growth.level;k++)balance-=opening.need[k-1];
+  return balance
+}
 const threshold=()=>opening.need[growth.level-1];
 const canAdvance=()=>cleared>=3&&growth.level<maxLayer&&spirit()>=threshold();
 const hourly=()=>opening.hourly[growth.level-1];
-const tickMS=()=>3600000/hourly();
-const pendingQi=(now=Date.now())=>Math.min(hourly()*24,Math.max(0,Math.floor((now-growth.since)/tickMS())));
+// The only clock for character resources. Residues are in resource × ms.
+const hourMs=3600000;
+function newIdle(now){
+  return {born:now,seed:crypto.getRandomValues(new Uint32Array(1))[0],qi:0,stone:0,elapsed:0,stones:0,posts:0};
+}
+function ticketSlots(idle,day){
+  // A stored character seed prevents reloading or splitting collections to reroll.
+  let x=(idle.seed^Math.imul(day,0x9e3779b1))>>>0;
+  const draw=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296};
+  const list=Array.from({length:144},(_,i)=>i+1),n=draw()<.5?2:3;
+  const start=day*dayMS-28800000,slots=[];
+  for(let i=0;i<n;i++){
+    const at=start+list.splice(Math.floor(draw()*list.length),1)[0]*periodMS;
+    if(at>idle.born)slots.push(at)
+  }
+  return slots
+}
+function accrual(now=Date.now()){
+  const g=growth,old=g.idle,dt=Math.max(0,Math.min(dayMS,now-g.since)),end=g.since+dt;
+  const qi=dt*hourly()+old.qi,stone=dt*(g.level>10?350:300)+old.stone;
+  let posts=0;
+  for(let day=localDay(g.since);day<=localDay(end);day++){
+    for(const at of ticketSlots(old,day))if(at>g.since&&at<=end)posts++
+  }
+  const earned=Math.floor(qi/hourMs),stones=Math.floor(stone/hourMs);
+  const idle={...old,elapsed:old.elapsed+dt,qi:qi%hourMs,stone:stone%hourMs,
+    posts:old.posts+posts,stones:old.stones+stones};
+  return {earned,stones,posts,idle,since:Math.max(g.since,now)}
+}
+const pendingQi=now=>accrual(now).earned;
+function settled(now=Date.now()){
+  const {earned,idle,since}=accrual(now);
+  return {...growth,idle,since,collected:growth.collected+earned}
+}
+function collectQi(reopen=character){
+  const now=Date.now(),a=accrual(now);
+  if(!advanced||!(a.earned||a.posts||a.stones))return;
+  if(commitGrowth(settled(now))){
+    reopen();
+    const el=document.createElement('div');
+    el.className='powerUp';
+    el.textContent='灵气 +'+a.earned+'　灵石 +'+a.stones+(a.posts?'　寻道帖 +'+a.posts:'');
+    $('sheet').append(el);setTimeout(()=>el.remove(),2200)
+  }
+}
+function lootLine(){
+  const a=growth.idle;
+  return '玄铁 '+Math.floor(a.elapsed/(3*hourMs))+'　悟道丹 '+Math.floor(a.elapsed/(6*hourMs))+
+    '　寻道帖 '+(a.posts+purse().dailyPosts)
+}
+// V2.09 and older: settle with the original per-stage receipts and old clock.
+// The checkpoint closes that prefix permanently, including any overlevel clears.
+function migrateIdle(g,n,now=Date.now()){
+  const old=[15,15,20,45,45,60,120,120,160,180,180,240,270,270,360,450,450,600,720,720,960,1080,1080,1440,1620,1620,2160,2160,2160,2880,1200,1440,1800,600,1800,1800];
+  const need=[50,150,400,600,900,1500,2400,3600,5400,10200,5040];
+  if(n>old.length||g.level>12||!Number.isSafeInteger(g.since)||g.since<0||!Number.isSafeInteger(g.collected)||g.collected<0)throw Error('旧进度异常');
+  const sum=(v,k)=>v.slice(0,k).reduce((a,b)=>a+b,0);
+  const p=g.purse,l=blankLedger();
+  let total=g.collected+sum(old,n)-sum(need,g.level-1);
+  if(p){
+    if(g.level<10||![p.first,p.second,p.failed,p.signs].every(validAmount)||p.second>p.first||p.first>p.signs||p.used>2||
+       p.used>=1&&!p.first||p.used===2&&!p.second)throw Error('旧加速异常');
+    Object.assign(l,{day:p.day,signs:p.signs,used:p.used,bought:p.bought,taken:p.taken,failed:p.failed,
+      gifts:p.signs*600,spent:p.first*100+p.second*200});
+    total+=(p.first+p.second)*1200-p.failed*1020
+  }
+  if(total<0||(!advanced&&g.collected))throw Error('旧灵气异常');
+  const since=Math.max(g.since,now),idle=newIdle(since);
+  const owed=Math.min(dayMS,since-g.since)*(g.level>10?1200:600);
+  idle.qi=owed%hourMs;
+  return {...g,since,idle,purse:l,collected:total+Math.floor(owed/hourMs),
+    checkpoint:{through:n,level:g.level},version:2}
+}
+function checkIdle(g){
+  const a=g.idle,m=g.checkpoint;
+  if(g.version!==2||!a||!['born','seed','qi','stone','elapsed','stones','posts'].every(k=>validAmount(a[k]))||
+     a.born>g.since||a.elapsed>g.since-a.born||a.qi>=hourMs||a.stone>=hourMs||
+     !m||!validAmount(m.through)||m.through>cleared||!validAmount(m.level)||m.level<1||m.level>g.level)
+    throw Error('挂机记录异常')
+}
 function loadGrowth(it){
   growth=it.growth??freshGrowth(advanced?2:1);
+  if(growth.version===undefined)growth=migrateIdle(growth,cleared);
   const g=growth;
+  checkIdle(g);
+  if(cleared>37&&g.level<13)throw Error("伏虎坡需筑基三层");
   validateVault(g);
   validatePurse(g);
   if(cleared>34&&g.level<12)throw Error("乱石坳需筑基二层");
@@ -1801,7 +1888,7 @@ function loadGrowth(it){
   if(!Number.isInteger(g.level)||g.level<1||g.level>maxLayer||advanced!==(g.level>1)||
     !Number.isInteger(g.gear)||g.gear<0||g.gear>15||(cleared<8&&g.gear)||
     !Number.isSafeInteger(g.since)||g.since<0||!Number.isSafeInteger(g.collected)||g.collected<0||
-    (!advanced&&(g.collected||cleared>3))||spirit()<0||!g.history||typeof g.history!=='object'||Array.isArray(g.history))throw Error('修炼进度异常');
+    (!advanced&&cleared>3)||!validAmount(spirit())||!g.history||typeof g.history!=='object'||Array.isArray(g.history))throw Error('修炼进度异常');
   validateGrove(g,cleared);
   const keys=Array.from({length:cleared},(_,i)=>checkpoint(i).key);
   if(Object.keys(g.history).some(k=>!keys.includes(k)))throw Error('超出通关进度');
@@ -1818,17 +1905,11 @@ function commitGrowth(next,stages=cleared){
   if(!save()){growth=old;cleared=n;advanced=old.level>1;return false}
   refresh(false);return true
 }
-function collectQi(reopen=character){
-  const now=Date.now(),amount=pendingQi(now);
-  if(!advanced||!amount)return;
-  const since=amount===hourly()*24?now:growth.since+amount*tickMS();
-  if(commitGrowth({...growth,since,collected:growth.collected+amount}))reopen()
-}
 function breakthrough(){
   if(growth.level===10)return foundationPanel();
   if(!canAdvance())return;
   const before=Number($('power').textContent);
-  if(!commitGrowth({...growth,level:growth.level+1}))return;
+  if(!commitGrowth({...settled(),level:growth.level+1}))return;
   if(hasCave()&&(cleared===10||cleared===20||hasPass()||growth.level===7))cave();else path();
   const msg=document.createElement('div');
   msg.className='powerUp';
@@ -1839,13 +1920,14 @@ function breakthrough(){
 function character(){
   const ready=canAdvance(), k=growth.level;
   const stats=advanced?statsAt().Stats:opening.panels[0];
-  const note=k===maxLayer?'当前开放至筑基二层，多余灵气保留。':k===10?'筑基可直接尝试，也可用丹药提高成功率。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
+  const note=k===maxLayer?'当前开放至筑基三层，多余灵气保留。':k===10?'筑基可直接尝试，也可用丹药提高成功率。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
     advanced?'历练首通和挂机都能获得灵气。':'通关主线前三战，攒满灵气后回到道身突破。';
   panel(heroName(),`<i class="face figure"></i><p>${layerText(k)}　战力 ${$('power').textContent}</p>
     <div class="stats">${['气血','法力','攻击','防御','聚气'].map((v,i)=>`<span>${v} ${stats[i]}</span>`).join('')}
       <span>灵气 ${spirit()} / ${threshold()}</span></div>
     <div class="restQi"><small>挂机每小时 ${hourly()} · 最多暂存 24 小时</small>
       <button data-act="collect" id="harvest" ${advanced?'':'disabled'}></button></div>
+    ${speedButton()}
     ${cleared>=8?'<button class="kit" data-act="gear">'+(k>=11?'法宝阁':'法器')+' · 穿戴 '+route.Items.filter((_,i)=>growth.gear&(1<<i)).length+' / 4</button>':''}
     ${growth.grove?'<button class="kit" data-act="roots">五行灵根 · 暴伤 '+statsAt().CritDamage/100+'%</button>':''}
     ${k>=11?`<p>开战气血 ${statsAt().CombatHP} · 开战攻击 ${statsAt().CombatAttack}</p>`:''}
@@ -1900,21 +1982,24 @@ function cave(){
       <button id="takeQi" data-act="caveCollect">收取</button></div>
     <div class="qiLine"><b>修炼进度</b><span id="heldQi">${have} / ${need}</span></div>
     <div class="qiTrack"><div style="width:${ratio}%"></div></div>
-    <p id="advanceHint"></p>
+    <p id="materials"></p><p id="advanceHint"></p>
     <button class="primary" data-act="${k===10?'foundation':'cultivate'}">${k===10?'前往筑基':canAdvance()?'前往道身突破':'查看道身'}</button>
-    ${growth.grove?'<button class="toRoots" data-act="roots">聚灵阵 · 五行灵根　›</button>':'<div class="arrayLock"><b>聚灵阵 · 五行灵根</b><br>炼气七层开放 · 五行灵气单独积攒</div>'}
+    ${speedButton()}
+    ${growth.grove?'<button class="toRoots" data-act="roots">聚灵阵 · 五行灵根　›</button>':'<div class="arrayLock"><b>聚灵阵 · 五行灵根</b><br>炼气七层开放 · 灵机单独积攒</div>'}
     <button class="fine" data-act="path">返回历练</button>
   </section>`,'retreat');
   const button=$('takeQi');
   function pulse(){
     if(!button.isConnected||!dialog.open)return;
-    const now=Date.now(),n=pendingQi(now);
+    const now=Date.now(),a=accrual(now),n=a.earned;
     const seconds=Math.max(0,Math.ceil((growth.since+86400000-now)/1000));
     const full=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,'0')).join(':');
-    $('pool').textContent=n;
+    $('pool').textContent='灵气 '+n+' · 灵石 '+a.stones;
     $('untilFull').textContent=seconds?'距存满 '+full:'已存满，请收取';
-    button.disabled=n===0;
-    $('advanceHint').textContent=k===maxLayer?'当前开放至筑基二层，多余灵气保留。':
+    button.disabled=!(n||a.stones||a.posts);
+    $('materials').textContent='待收玄铁 '+(Math.floor(a.idle.elapsed/(3*hourMs))-Math.floor(growth.idle.elapsed/(3*hourMs)))+
+      ' · 悟道丹 '+(Math.floor(a.idle.elapsed/(6*hourMs))-Math.floor(growth.idle.elapsed/(6*hourMs)))+' · 寻道帖 '+a.posts;
+    $('advanceHint').textContent=k===maxLayer?'当前开放至筑基三层，多余灵气保留。':
       have>=need?'灵气已足，可突破至'+layerText(k+1)+'。':
       have+n>=need?'收取后可突破至'+layerText(k+1)+'。':'还差 '+(need-have)+' 灵气突破至'+layerText(k+1)+'。';
     setTimeout(pulse,1000)
@@ -1922,37 +2007,67 @@ function cave(){
   pulse()
 }
 </script>
-<script>// Gift jade is local to this offline character. No purchases with real money.
-// Keep counts rather than a second spendable balance. Only the two ordinary
-// daily accelerations at the Qi Refining rate are enabled in this slice.
+<script>// Offline characters have no payment provider. Entitlement and voucher grants
+// are separate inputs, never inferred from free jade or the number of draws.
 const boundary=opening.foundation;
-const signGift=600;
-const blankLedger=()=>({day:-1,signs:0,used:0,first:0,second:0,bought:0,taken:0,failed:0});
+const validAmount=x=>Number.isSafeInteger(x)&&x>=0;
+const blankLedger=()=>({day:-1,signs:0,used:0,spent:0,gifts:0,dailyPosts:0,bought:0,taken:0,failed:0});
 const purse=()=>growth.purse??blankLedger();
-const crystals=(p=purse(),v=vault())=>p.signs*signGift-p.bought*boundary.cost-
-  p.first*opening.boosts[0][0]-p.second*opening.boosts[1][0]-jadeSpent(v);
+const crystals=(p=purse(),v=vault())=>p.gifts-p.bought*boundary.cost-p.spent-jadeSpent(v);
 const pills=p=>p.bought-p.taken;
-function extraQi(){
-  const p=purse();
-  return (p.first*opening.boosts[0][1]+p.second*opening.boosts[1][1])*opening.hourly[9]-p.failed*boundary.loss
-}
+const vipLimit=(g=growth)=>opening.vipLimits[Math.min(g.vip??0,opening.vipLimits.length-1)];
+const signGift=(day=localDay(Date.now()))=>opening.gifts[Math.min(opening.gifts.length-1,Math.max(0,day-localDay(growth.idle.born)))];
 function validatePurse(g){
-  const p=g.purse;
-  if(p===undefined&&g.level<=10)return;
-  if(!p||Array.isArray(p)||g.level<10||!Object.keys(blankLedger()).every(k=>Number.isSafeInteger(p[k])&&p[k]>=(k==="day"?-1:0)&&p[k]<1e8)||
-    p.day<p.signs-1||(p.day===-1)!==(p.signs===0)||p.used>opening.boosts.length||p.first>p.signs||p.second>p.first||
-    (p.used>=1&&p.first===0)||(p.used===2&&p.second===0)||crystals(p,g.vault??blankVault())<0||pills(p)<0||pills(p)>boundary.limit||
-    p.taken>p.failed*(boundary.limit-1)+(g.level>10?boundary.limit:0))throw Error('筑基记录异常')
+  const p=g.purse??blankLedger();
+  if(!p||Array.isArray(p)||!validAmount(g.vip??0)||!validAmount(g.symbols??0)||
+     !Object.keys(blankLedger()).every(k=>Number.isSafeInteger(p[k])&&p[k]>=(k==="day"?-1:0))||
+     p.day<p.signs-1||(p.day===-1)!==(p.signs===0)||p.used>vipLimit(g)||
+     (p.signs>0&&g.level<4)||p.used>0&&!p.signs||p.spent>p.gifts||
+     !validAmount(crystals(p,g.vault??blankVault()))||pills(p)<0||pills(p)>boundary.limit||
+     g.level<10&&(p.bought||p.failed)||p.taken>p.failed*(boundary.limit-1)+(g.level>10?boundary.limit:0))throw Error('修炼记录异常')
 }
 function claimJade(reopen){
   const p=purse(),day=localDay(Date.now());
-  if(growth.level<10||day<=p.day)return;
-  if(commitGrowth({...growth,purse:{...p,day,signs:p.signs+1,used:0}}))reopen()
+  if(growth.level<4||day<=p.day||Date.now()<growth.since)return;
+  const bonus=3-ticketSlots(growth.idle,day).length;
+  const next={...p,day,gifts:p.gifts+signGift(day),dailyPosts:p.dailyPosts+bonus,signs:p.signs+1,used:0};
+  if(commitGrowth({...growth,purse:next}))reopen()
+}
+function accelerateQi(count=0){
+  const p=purse(),day=localDay(Date.now());
+  if(growth.level<4||!validAmount(count)||Date.now()<growth.since||p.day>day)return false;
+  if(count){
+    if(count>(growth.symbols??0))return false;
+    return commitGrowth({...growth,symbols:growth.symbols-count,collected:growth.collected+count*opening.boosts[0][1]*hourly()})
+  }
+  if(day!==p.day||p.used>=vipLimit())return false;
+  const [cost,hours]=opening.boosts[p.used];
+  if(crystals()<cost)return false;
+  return commitGrowth({...growth,collected:growth.collected+hourly()*hours,
+    purse:{...p,used:p.used+1,spent:p.spent+cost}})
+}
+function speedButton(){
+  if(growth.level<4)return '';
+  const p=purse(),left=vipLimit()-(p.day===localDay(Date.now())?p.used:0);
+  return '<button class="kit" data-act="speed">修炼加速 · 剩余 '+left+' 次</button>'
+}
+function speedPanel(msg=''){
+  if(growth.level<4)return;
+  const p=purse(),day=localDay(Date.now()),signed=day===p.day,used=signed?p.used:0;
+  const n=vipLimit()-used,boost=n&&opening.boosts[used],bad=day<p.day||growth.since>Date.now();
+  const bonus=3-ticketSlots(growth.idle,day).length;
+  panel('修炼加速','<p>'+layerText(growth.level)+'　灵气 '+spirit()+' / '+threshold()+'</p>'+
+    '<div class="stats"><span>仙玉 '+crystals()+'</span><span>今日剩余 '+n+' / '+vipLimit()+'</span></div>'+
+    '<p>每次获得 2 小时灵气。挂机计时保留，其他物资随自然挂机产出。</p>'+
+    (bad?'<p>请校准时间</p>':!signed?'<button data-act="speedSign">签到领 '+signGift()+' 仙玉'+(bonus?' · 寻道帖 × '+bonus:'')+'</button>':
+      boost?'<button data-act="speedBuy" '+(crystals()<boost[0]?'disabled':'')+'>'+boost[0]+' 仙玉加速 · 灵气 +'+hourly()*boost[1]+'</button>':'<p>今日已满，明日零点恢复。</p>')+
+    (growth.symbols?'<button data-act="speedSymbol">太虚流光符 × '+growth.symbols+' · 使用一张</button>':'')+
+    '<p role="status">'+msg+'</p>',canAdvance()?'前往突破':'返回道身','cultivate')
 }
 function foundationPanel(count=0,message=''){
   if(growth.level!==10)return;
   const p=purse(),now=localDay(Date.now()),ready=canAdvance();
-  const signed=p.day===now,boost=opening.boosts[signed?p.used:0];
+  const signed=p.day===now,boost=(!signed||p.used<vipLimit())&&opening.boosts[signed?p.used:0];
   const have=spirit(),need=threshold(),rate=boundary.rate+5*count;
   const future=panelFor(growth.gear,11),current=statsAt();
   const missing=Math.max(0,count-pills(p)),price=missing*boundary.cost;
@@ -1964,8 +2079,8 @@ function foundationPanel(count=0,message=''){
     <div class="qiLine"><b>灵气 ${have} / ${need}</b><button data-act="gather"></button></div>
     <div class="qiTrack"><div style="width:${Math.min(100,100*have/need)}%"></div></div>
     <div class="qiLine"><span>仙玉 ${crystals()}　·　${boundary.pill} ${pills(p)} 颗</span>
-    <button data-act="sign" ${now<=p.day?'disabled':''}>${now<p.day?'请校准时间':signed?'今日已签到':'签到领 '+signGift+' 仙玉'}</button></div>
-    ${!ready&&boost?`<button data-act="boost" ${!signed||crystals()<boost[0]?'disabled':''}>${boost[0]} 仙玉加速 · 灵气 +${hourly()*boost[1]}（余 ${opening.boosts.length-(signed?p.used:0)} 次）</button>`:''}
+    <button data-act="sign" ${now<=p.day?'disabled':''}>${now<p.day?'请校准时间':signed?'今日已签到':'签到领 '+signGift()+' 仙玉'}</button></div>
+    ${!ready&&boost?`<button data-act="boost" ${!signed||crystals()<boost[0]?'disabled':''}>${boost[0]} 仙玉加速 · 灵气 +${hourly()*boost[1]}（余 ${vipLimit()-(signed?p.used:0)} 次）</button>`:''}
     <div class="qiLine"><b>成功率 ${rate}%</b><span>每颗筑基丹 +5%</span></div>
     <div class="doses">${Array.from({length:boundary.limit+1},(_,i)=>`<button data-dose="${i}" aria-pressed="${i===count}">${i?i+' 颗':'不用丹'}</button>`).join('')}</div>
     <p>成功消耗 ${need} 灵气，保留余量。${rate<100?'失败仅扣 '+boundary.loss+' 灵气，不掉层。':'本次必成。'}${count?'所选丹药在尝试时消耗。':''}</p>
@@ -1996,12 +2111,11 @@ function foundationPanel(count=0,message=''){
     switch(b.dataset.act){
       case 'gather':return collectQi(()=>foundationPanel(count));
       case 'sign':
-        claimJade(()=>foundationPanel(count,'签到成功，仙玉 +'+signGift));
+        claimJade(()=>foundationPanel(count,'签到成功，仙玉 +'+signGift(now)));
         break;
       case 'boost':
         if(signed&&boost&&!ready&&crystals()>=boost[0]){
-          const field=p.used?'second':'first';
-          apply({...p,used:p.used+1,[field]:p[field]+1},'加速成功，灵气 +'+hourly()*boost[1])
+          if(accelerateQi())foundationPanel(count,'加速成功，灵气 +'+hourly()*boost[1])
         }
         break;
       case 'buyPills':
@@ -2024,14 +2138,12 @@ function attemptFoundation(count){
   const won=rate===100||Math.random()*100<rate;
   const next={...p,taken:p.taken+count,failed:p.failed+Number(!won)};
   if(!won){
-    if(commitGrowth({...growth,purse:next}))panel('筑基未成',`<p>灵气 −${boundary.loss}　筑基丹 −${count} 颗</p><p>仍为炼气大圆满，剩余 ${spirit()} 灵气。${canAdvance()?'可再次尝试。':'还差 '+(threshold()-spirit())+' 灵气。'}</p>`,'返回筑基','foundation');
+    if(commitGrowth({...growth,collected:growth.collected-boundary.loss,purse:next}))panel('筑基未成',`<p>灵气 −${boundary.loss}　筑基丹 −${count} 颗</p><p>仍为炼气大圆满，剩余 ${spirit()} 灵气。${canAdvance()?'可再次尝试。':'还差 '+(threshold()-spirit())+' 灵气。'}</p>`,'返回筑基','foundation');
     return
   }
   // Settle the old rate exactly once, including any uncollected time.
   const now=Date.now(),held=pendingQi(now),before=statsAt();
-  const left=held===hourly()*24?0:Math.max(0,now-growth.since-held*tickMS());
-  const since=Math.max(growth.since,now-Math.floor(left*hourly()/opening.hourly[10]));
-  if(!commitGrowth({...growth,level:11,collected:growth.collected+held,since,purse:next}))return;
+  if(!commitGrowth({...settled(now),level:11,purse:next}))return;
   const after=statsAt();
   show(`<div class="ascentSky"><small>破境成功</small><h2 id="place">筑基一层</h2>
     <b>战力 ${before.Power} → ${after.Power}</b></div>
@@ -2064,7 +2176,7 @@ function validateGrove(state,n){
     g.held>Math.floor(g.elapsed/periodMS)*opening.arrays[g.tier-1][0]||
     g.credit>=(g.elapsed%periodMS)*opening.arrays[g.tier-1][0]+periodMS||
     !(g.claimed?valid(g.day)&&g.day<100000000&&g.claimed<=g.day+1:g.day===-1)||
-    timber(g)<0||10+(n-10)*100<arraySpent(g)||rootBalance(g)<0)throw Error('洞府记录异常')
+    timber(g)<0||10+(n-10)*100+state.idle.stones<arraySpent(g)||rootBalance(g)<0)throw Error('洞府记录异常')
 }
 // Credit is qi × milliseconds. Complete the first mixed-rate tick before
 // adding whole intervals, keeping sub-unit credit even after a withdrawal.
@@ -2139,7 +2251,7 @@ function garden(gain=0){
   }).join('');
   show(`<section class="springs">
     <h2 id="place">聚灵阵 · 下品${'一二三四五六七八九十'[g.tier-1]}阶</h2>
-    <small>每 10 分钟产 ${rate} 五行灵气 · 最多暂存 24 小时</small>
+    <small>每 10 分钟产 ${rate} 灵机 · 最多暂存 24 小时</small>
     <div class="spring"><span>待收 <strong id="available"></strong><br><span id="remaining"></span></span>
     <button data-grove="gather">收取</button></div>
     <div>木头 ${timber(g)}　石块 ${timber(g)}　灵石 ${stoneCount()}</div>
@@ -2148,7 +2260,7 @@ function garden(gain=0){
     <small>${next?'升阵后每 10 分钟产 '+next[0]+' · 后山、大比首通得灵石':'更高品阶暂未开放'}</small>
   </section><section class="elements">
     <div class="qiLine"><b>五行灵根</b><span>战力 ${statsAt().Power} ${gain?' ↑'+gain:''}</span></div>
-    <div class="qiLine"><span>共用灵气 <strong>${balance}</strong></span>
+    <div class="qiLine"><span>共用灵机 <strong>${balance}</strong></span>
       <button data-grove="train" data-root="-1" ${ready&&balance>=opening.roots[Math.min(...g.levels)+1]?.[0]?'':'disabled'}>均衡培养</button></div>
     ${rows}<small>点 ＋ 升一级，长按连升该系至余额不足<br>均衡培养从最低级开始，依次升金木水火土</small>
     <button class="fine" data-act="cave">返回洞府</button>
@@ -2385,6 +2497,8 @@ const figures=(()=>{
 
   sheet('j',['黄巾哨',111,41,72,true],['崖眼金雕',126,54,102,true],['探风郎',108,45,88,true]);
   sheet('k',['黑风力士',111,31,61,true],['黑鬃狼',129,46,89,true],['霍六娘',111,36,68,true]);
+  sheet('l',['驿丞的影子',116,29,57,true],['守隘客',114,32,67,true]);
+  sheet('m',['护寨山猫',120,45,85,true],['骆九岭',110,31,64,true]);
   const guide={name:'灵溪',location:'山门接引',line:'',chapter:1};
   const cast=[guide];
   for(let i=0;i<3+route.Stages.length;i++){
@@ -2920,7 +3034,7 @@ function victory(i,record) {
     if(!commitGrowth({...growth,history},i+1))return path()
   }
   const action=!first?'path':i===29?'pass':i===7?'gear':i===9||i===19?'cave':canAdvance()?'cultivate':i<2+route.Stages.length?'next':'path';
-  const message=first?('灵气 +'+earned(i)+(i===2?'　追回灵石 ×10':i===7?'　法器 ×4':i===9?'　洞府已开放':i>=10?'　灵石 +100':'')):'回看 · 首通奖励已领取';
+  const message=first?((i>=3&&challengeAt(i).Layer>growth.level?layerText(challengeAt(i).Layer)+'到账 · ':'')+'灵气 +'+earned(i)+(i===2?'　追回灵石 ×10':i===7?'　法器 ×4':i===9?'　洞府已开放':i>=10?'　灵石 +100':'')):'回看 · 首通奖励已领取';
   show(`<div class="triumph"><div class="heroArt"></div>
     <div class="best"><h2 id="place">胜利</h2><small>伤害最高</small>
       ${jade(skills[0][top])}<strong>${damage[top]}　${share(top)}</strong></div>
@@ -3475,7 +3589,7 @@ $('atlasOpen').onclick=()=>atlas.index();
 $('legendClose').onclick=()=>$('legend').close();
 $('cave').onclick=cave;
 $('profile').onclick = $('cultivate').onclick = character;
-$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 ${crystals()}</span></div>${growth.level>=10?`<p>筑基丹 ${pills(purse())} 颗</p>`:''}${ticketButton()}${growth.level>=11&&localDay(Date.now())>purse().day?`<button data-act="walletSign">签到领 ${signGift} 仙玉</button>`:''}${growth.level===10?'<button data-act="foundation">筑基 · 签到与丹药</button>':''}${hasPass()?'<button data-act="pass">出山令 · 清玄宗魁首</button>':''}<p>${cleared>=3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
+$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 ${crystals()}</span></div>${growth.level>=10?`<p>筑基丹 ${pills(purse())} 颗</p>`:''}<p>${lootLine()}</p>${speedButton()}${ticketButton()}${growth.level>=4&&localDay(Date.now())>purse().day?`<button data-act="walletSign">签到领 ${signGift()} 仙玉</button>`:''}${growth.level===10?'<button data-act="foundation">筑基 · 签到与丹药</button>':''}${hasPass()?'<button data-act="pass">出山令 · 清玄宗魁首</button>':''}<p>${cleared>=3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
 function inJourney(){
   return dialog.matches('.duel,.promotion,.origin,.originLoading');
 }
@@ -3726,7 +3840,7 @@ const cardsInfo={
 let hero=null;
 const newHero=()=>({name:'清宁',sex:'男',step:'register'});
 const heroName=()=>hero?.name??'清宁';
-const stoneCount=()=>cleared>=3?10+100*Math.max(0,cleared-10)-(growth.grove?arraySpent(growth.grove):0):hero?.step==='challenge'?10:0;
+const stoneCount=()=>cleared>=3?10+growth.idle.stones+100*Math.max(0,cleared-10)-(growth.grove?arraySpent(growth.grove):0):hero?.step==='challenge'?10:0;
 const validTitle=t=>typeof t==='string'&&/^[\p{L}\p{Nd}·]{1,12}$/u.test(t);
 function validHero(h){
   if(!validTitle(h.name)||!['男','女'].includes(h.sex))return false;
@@ -3904,7 +4018,7 @@ function restore(){
  detailsRead=!!it.detailsRead;
  if(skillOrder(it.free))free=it.free;
  loadGrowth(it);
- if(!it.growth)save()
+ if(!it.growth||it.growth.version===undefined)save()
 }
 function formation(){return initial.map((n,i)=>i<placed?pinned[i]:n)}
 const voice={
@@ -4107,7 +4221,16 @@ panelBody.onclick=async e=>{
  const {act,spellinfo,pick,pos}=b.dataset;
  if(handleRoots(b)||handleVault(b))return;
  if(act==='retry'&&advanced&&cleared>=3)return play(cleared,false,false,true);
- if(act==='walletSign'&&growth.level>=11)return claimJade(()=>$('wallet').click());
+ if(act==='speed')return speedPanel();
+ if(act==='speedSign')return claimJade(()=>speedPanel('已领取今日赠礼'));
+ if(act==='speedBuy'||act==='speedSymbol'){
+   if(!b.isConnected||b.disabled)return;
+   const before=spirit();
+   if(accelerateQi(act==='speedSymbol'?1:0))speedPanel('灵气 +'+(spirit()-before));
+   else speedPanel('请核对今日次数与余额');
+   return
+ }
+ if(act==='walletSign'&&growth.level>=4)return claimJade(()=>$('wallet').click());
  if(act==='foundation')return foundationPanel();
  if(act==='cave')return cave();
  if(act==='caveCollect'&&hasCave())return collectQi(cave);
@@ -4170,7 +4293,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "d52e27911d1e5e41";
+  const release = "56d63f15e4e7ca07";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
