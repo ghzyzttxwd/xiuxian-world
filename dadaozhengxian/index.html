@@ -478,6 +478,20 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  background:linear-gradient(#071526cf, #18314245 47%, #122c35),url('summit.webp') center 38% / cover
 }
 #sheet .passVista h2 { color:#fff2c9; margin:6px 0 13px; font:42px var(--brush); letter-spacing:.18em; padding-left:.18em }
+.passVista.valley {
+ padding-bottom:0; overflow:hidden; isolation:isolate; position:relative;
+ background:radial-gradient(ellipse at 50% 70%,#ba7652,#56293e 82%);
+}
+.valley .sisters { display:flex; height:min(29vh,54vw,235px); gap:3%; justify-content:center; width:100%;
+ mask-image:linear-gradient(#000 85%, transparent); filter:drop-shadow(0 0 9px #37181d99) }
+.valley .sisters .standing { margin:0; flex:none }
+.valley .sisters .standing:last-child { transform:scaleX(-1) }
+#sheet .valley + .passStory .primary { font-size:clamp(17px,5.2vw,21px); padding-inline:6px }
+@media(orientation:portrait) and (max-height:800px) {
+ .valley .sisters { height:min(54vw,clamp(108px,65vh - 260px,207px)) }
+ #sheet .passVista.valley h2 { margin:2px 0 4px; font-size:30px }
+ #sheet .valley + .passStory p { margin:5px 0; font-size:clamp(14px,4vw,15px); line-height:1.5 }
+}
 .passSeal { font:25px/1 var(--brush); letter-spacing:.12em; padding:7px 4px 7px 8px; color:#ffe6b7; background:#922819;
  border:3px double #f3ce87; border-radius:7px; box-shadow:0 0 0 3px #762119,0 4px 12px #1722399c; transform:rotate(-6deg) }
 .passVista b { margin:16px auto 3px; font:clamp(18px,5vw,24px) var(--brush); overflow-wrap:anywhere }
@@ -1048,6 +1062,9 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 .seal.flat b{right:4%;color:#fffbed;top:45%;font-size:min(12.5cqh,25cqw)}
 .seal.flat .stars{bottom:5%}
 .seal.grade4 i{background-image:url('armor7.webp');background-size:cover;background-position:center}
+.seal.grade4.metal i,.seal.grade4.water i{background-size:500% 200%;background-position:var(--x) var(--y)}
+.seal.grade4.metal i{background-image:url('metal.webp')}
+.seal.grade4.water i{background-image:url('water.webp')}
 .seal.grade5 i{background-image:url('great0.webp');background-size:cover;background-position:center}
 .seal.grade5 b{font-size:min(10cqh,22cqw)}
 .seal.grade6 i{background-image:url('kaitian.webp')}.seal.grade7 i{background-image:url('zixiao.webp')}
@@ -1771,7 +1788,8 @@ const checkpoint=i=>pilgrimage.lookup(Math.floor(i/10)+1,i%10+1);
 const challengeAt=i=>routeByKey.get(checkpoint(i)?.key);
 const maxLayer=opening.need.length;
 const hasCave=()=>cleared>=10;
-const layerText=k=>k===13?'筑基三层':k===12?'筑基二层':k===11?'筑基一层':k===10?'炼气大圆满':'炼气'+'一二三四五六七八九'[k-1]+'层';
+const layerText=k=>(k>10?'筑基':'炼气')+(k%10?'一二三四五六七八九'[(k-1)%10]+'层':'大圆满');
+const capNote='当前开放至'+layerText(maxLayer)+'，多余灵气保留。';
 const hasPass=()=>cleared>=30;
 const abroad=()=>hasPass()&&growth.level>=11;
 const earned=i=>i<3?opening.introQi[i]:challengeAt(i).Reward;
@@ -1879,11 +1897,9 @@ function loadGrowth(it){
   if(growth.version===undefined)growth=migrateIdle(growth,cleared);
   const g=growth;
   checkIdle(g);
-  if(cleared>37&&g.level<13)throw Error("伏虎坡需筑基三层");
+  if(cleared>30&&g.level<challengeAt(cleared-1).Layer)throw Error('通关进度高于修炼层数');
   validateVault(g);
   validatePurse(g);
-  if(cleared>34&&g.level<12)throw Error("乱石坳需筑基二层");
-  if(cleared>30&&g.level<11)throw Error('未筑基不能进入黑风山');
   if(!it.growth&&cleared>3)throw Error('缺少历练进度');
   if(!Number.isInteger(g.level)||g.level<1||g.level>maxLayer||advanced!==(g.level>1)||
     !Number.isInteger(g.gear)||g.gear<0||g.gear>15||(cleared<8&&g.gear)||
@@ -1920,7 +1936,7 @@ function breakthrough(){
 function character(){
   const ready=canAdvance(), k=growth.level;
   const stats=advanced?statsAt().Stats:opening.panels[0];
-  const note=k===maxLayer?'当前开放至筑基三层，多余灵气保留。':k===10?'筑基可直接尝试，也可用丹药提高成功率。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
+  const note=k===maxLayer?capNote:k===10?'筑基可直接尝试，也可用丹药提高成功率。':ready?'可消耗 '+threshold()+' 灵气突破至'+layerText(k+1)+'。':
     advanced?'历练首通和挂机都能获得灵气。':'通关主线前三战，攒满灵气后回到道身突破。';
   panel(heroName(),`<i class="face figure"></i><p>${layerText(k)}　战力 ${$('power').textContent}</p>
     <div class="stats">${['气血','法力','攻击','防御','聚气'].map((v,i)=>`<span>${v} ${stats[i]}</span>`).join('')}
@@ -1999,7 +2015,7 @@ function cave(){
     button.disabled=!(n||a.stones||a.posts);
     $('materials').textContent='待收玄铁 '+(Math.floor(a.idle.elapsed/(3*hourMs))-Math.floor(growth.idle.elapsed/(3*hourMs)))+
       ' · 悟道丹 '+(Math.floor(a.idle.elapsed/(6*hourMs))-Math.floor(growth.idle.elapsed/(6*hourMs)))+' · 寻道帖 '+a.posts;
-    $('advanceHint').textContent=k===maxLayer?'当前开放至筑基三层，多余灵气保留。':
+    $('advanceHint').textContent=k===maxLayer?capNote:
       have>=need?'灵气已足，可突破至'+layerText(k+1)+'。':
       have+n>=need?'收取后可突破至'+layerText(k+1)+'。':'还差 '+(need-have)+' 灵气突破至'+layerText(k+1)+'。';
     setTimeout(pulse,1000)
@@ -2499,6 +2515,11 @@ const figures=(()=>{
   sheet('k',['黑风力士',111,31,61,true],['黑鬃狼',129,46,89,true],['霍六娘',111,36,68,true]);
   sheet('l',['驿丞的影子',116,29,57,true],['守隘客',114,32,67,true]);
   sheet('m',['护寨山猫',120,45,85,true],['骆九岭',110,31,64,true]);
+  sheet('n',['阿芷',113,36,63,true],['赤尾灵狐',157,103,83]);
+  sheet('o',['纪百草',139,43,70,true],['守井青虺',143,44,84,true]);
+  sheet('p',['挑药客',114,33,62,true],['花间魅',101,35,68,true]);
+  sheet('q',['红衣药使',111,43,66,true],['验方人',112,37,67,true]);
+  sheet('r',['乔小霞',116,40,65,true],['乔丹霞',112,39,67,true]);
   const guide={name:'灵溪',location:'山门接引',line:'',chapter:1};
   const cast=[guide];
   for(let i=0;i<3+route.Stages.length;i++){
@@ -2579,7 +2600,10 @@ function trail(points) {
     <path d="${route}"/><path d="${route}" class="thread"/></svg>`;
 }
 function path(group,slot) {
-  if(group===undefined&&abroad())return atlas.visit(4,checkpoint(Math.min(cleared,route.Stages.length+2)).battle);
+  if(group===undefined&&abroad()){
+    const next=checkpoint(Math.min(cleared,route.Stages.length+2));
+    return atlas.visit(next.chapter,next.battle);
+  }
   group??=advanced?Math.min(landmarks.length,Math.floor(cleared/3)+1):1;
   const marks = landmarks.map(([x,y],i)=>`<button class="point" data-node="${i+1}"
     style="left:${x}%;top:${y}%" aria-label="清玄宗 1-${i+1}"><span>1-${i+1}</span></button>`).join('');
@@ -2635,7 +2659,9 @@ function goFirst(){
 function command(act,button){
   if(atlas.handle(act,button))return;
   if(act==='pass'&&hasPass())return mountainPass();
+  if(act==='prescription'&&cleared>=50)return prescription();
   if(act==='blackWind'&&hasPass())return atlas.visit(4);
+  if(act==='bloodGate'&&cleared>=50)return atlas.visit(6);
   if(act==='prepare')return road();
   if(act==='continue'){
     const n=+button.dataset.ordinal;
@@ -2681,6 +2707,23 @@ function mountainPass(){
       <button class="primary" data-act="blackWind">${abroad()?'前往黑风山':'预览黑风山'}　›</button>
       <div><button data-act="play" data-fight="29">回看决战</button>
         ${growth.level===10?'<button data-act="foundation">前往筑基</button>':''}<button data-act="close">返回山门</button></div>
+    </section>`,'mountainPass')
+}
+
+// This epilogue reads the two existing portraits and the saved victory.
+function prescription(){
+  const sister=checkpoint(48),healer=checkpoint(49);
+  show(`<div class="passVista valley">
+      <small>落霞谷　·　丹霞阁</small><h2 id="place">药方背面</h2>
+      <div class="sisters">${figures.sprite(sister)}${figures.sprite(healer)}</div>
+    </div>
+    <section class="passStory">
+      <div><strong>乔小霞</strong><span>第五章　·　尾声</span></div>
+      <p>「姐姐，你再看看，背面还有字。」</p>
+      <p>乔丹霞把映魂草的汁液抹上纸背。十七个名字一一浮出，每个名字旁都落着一枚焦黑的雷印。</p>
+      <p>她把药方递给你，又折回来替小霞理好发簪。「奇怪……我怎么知道你喜欢簪在左边？」</p>
+      <button class="primary" data-act="bloodGate">循印寻人 · 预览血煞门　›</button>
+      <div><button data-act="play" data-fight="49">回看决战</button><button data-act="path">返回落霞谷</button></div>
     </section>`,'mountainPass')
 }
 
@@ -2764,7 +2807,7 @@ const atlas = (() => {
     const points=routes[no].map((x,i)=>[x,93-9.35*i,lookup(no,i+1)]);
     const markers=points.map(([x,y,e])=>`<button data-stop="${e.battle}" class="waypoint${e.boss?' chief':''}" style="left:${x}%;top:${y}%" aria-label="${e.number} ${e.location}">${e.boss?head(e):''}<span><i>${e.battle}</i>${e.location}</span></button>`).join('');
     show(`<div class="range"><button data-realm="${c.realm}">‹ 九境图</button><h2 id="place">${c.place}</h2>
-          <small>${realms[c.realm][0]} · 第 ${no} 章 · ${no===4&&abroad()?"历练":"预览"}</small><button class="weather" data-act="vista">赏景</button></div>
+          <small>${realms[c.realm][0]} · 第 ${no} 章 · ${abroad()&&routeByKey.has(no+'-1')&&cleared>=(no-1)*10?"历练":"预览"}</small><button class="weather" data-act="vista">赏景</button></div>
       <div id="climb"><div id="mountains" class="farMap" style="${scene(no)}">
         <div class="tileArt"></div>${trail(points)}${markers}
       </div></div>
@@ -2775,7 +2818,8 @@ const atlas = (() => {
     const e=lookup(current,battle);
     selected=battle;
     const c=chapter(current);
-    const next=battle<10?'下一战　›':current<27?'下一章　›':'终章余韵';
+    const finale=e.key==='5-10'&&cleared>=e.ordinal;
+    const next=finale?'药方背面　›':battle<10?'下一战　›':current<27?'下一章　›':'终章余韵';
     const entry=routeByKey.get(e.key),reachable=entry&&abroad()&&e.ordinal<=cleared+1;
     const blocked=reachable&&growth.level<entry.Layer,playable=reachable&&!blocked;
     const control=playable?`<button data-act="play" data-fight="${e.ordinal-1}">${e.ordinal<=cleared?'回看斗法':'开始斗法'}</button>`:
@@ -2786,7 +2830,7 @@ const atlas = (() => {
       ${line(e,entry)}
       <div class="trip"><button data-act="prior">${battle===1?'‹　上一章':'‹　上一战'}</button>
       ${control}
-      <button data-act="onward">${next}</button></div>`;
+      <button data-act="${finale?'prescription':'onward'}">${next}</button></div>`;
     document.querySelectorAll('[data-stop]').forEach(p=>p.setAttribute('aria-pressed',+p.dataset.stop===battle));
     frame(document.querySelector('[data-stop="'+battle+'"]'));
   }
@@ -2858,7 +2902,8 @@ function starRow(level){
 function jade(name, level=1) {
   const stars=Math.min(20,Math.max(1,Math.trunc(level)||1));
   const tier=cardsInfo[name].grade;
-  const [sheet,n]=tier<4?cardsInfo[name].art:['rare',0],cols=sheet==='atlas'?4:3;
+  const [sheet,n]=cardsInfo[name].art||['rare',0];
+  const cols=sheet==='atlas'?4:['metal','water'].includes(sheet)?5:3;
   const picture=sheet==='opening'?'array':sheet;
   const x = (n%cols)*100/(cols-1), y = n>=cols?100:0;
   return `<span class="seal ${picture} grade${tier} ${tier<4?'flat':tier>=6?'original':''}" data-spell="${name}" data-grade="${tier}"
@@ -2944,6 +2989,9 @@ function jadeQueue(arena, record, reduced) {
     decks.forEach((deck,side)=>{
       deck.onclick=()=>{
         const viewer=$('inspect');
+        // Keep the actor and the original mana pool even when replaying after a breakthrough.
+        viewer.dataset.side=side;
+        viewer.dataset.mana=record.scene.mana[side];
         viewer.innerHTML=`<h2>${record.names[side]} · 六式</h2>${collection(record.skills[side],first[side])}
           <button class="primary" id="dismiss">收起六式</button>`;
         viewer.hidden=false;
@@ -2993,16 +3041,18 @@ function encounter(i){
 }
 function battleRecord(i,deck,scene) {
   const foe=challengeAt(i);
-  const names=[heroName(),checkpoint(i).name], skills=[deck,foe?[...foe.Deck].map(v=>initial.concat(pinned,'凝气盾','百川归海')[parseInt(v,36)]):initial];
+  const names=[heroName(),checkpoint(i).name], skills=[deck,foe?[...foe.Deck].map(v=>initial.concat(pinned,'凝气盾','百川归海','碧瘴蚀骨','赤潮回元诀','枯藤缠魂')[parseInt(v,36)]):initial];
   const prologue=!!scene.robeBlocked;
   const damage=Array(6).fill(0), casts=Array(6).fill(0);
   const turns=scene.turns.map(t=>{
-    const total=t.hits.reduce((a,h)=>a+h.lost,0);
+    const total=t.hits.reduce((a,h)=>a+(h.self?0:h.lost),0);
     if(!t.side && !t.skipped){damage[t.slot-1]+=total;casts[t.slot-1]++;}
     const status=prologue&&!t.side&&t.round===1?'护体灵纹 · 少受 '+scene.robeBlocked+' 点伤害':t.applied?'施加破甲 · 防御降低 '+t.applied/100+'%':t.active?'破甲生效 · 防御降低 '+t.active/100+'%':'';
     const absorbed=t.hits.reduce((n,h)=>n+(h.absorbed||0),0);
     const charge=t.stored?'获得蓄势 · 下一招增伤 '+t.stored/100+'%':t.used?'消耗蓄势 · 本招增伤 '+t.used/100+'%':'';
-    const note=[status,charge,t.shieldAdded?'护盾 +'+t.shieldAdded:'',absorbed?'对方护盾抵消 '+absorbed:''].filter(Boolean).join(' · ');
+    const note=[status,charge,t.poisonLayers?'中毒 · '+t.poisonLayers+' 层':'',
+      t.extended?'中毒延长 '+t.extended+' 次':'',t.slow?'聚气减速 '+t.slow/100+'%':'',
+      t.healed?'回血 +'+t.healed:'',t.shieldAdded?'护盾 +'+t.shieldAdded:'',absorbed?'对方护盾抵消 '+absorbed:''].filter(Boolean).join(' · ');
     return {...t,note, name:names[t.side], spell:t.skipped?"定身 · 停招":skills[t.side][t.slot-1], total};
   });
   const top=damage.indexOf(Math.max(...damage)), sum=damage.reduce((a,b)=>a+b,0);
@@ -3015,7 +3065,7 @@ function bindReport(record,freeze=()=>{}) {
     <table><thead><tr><th>招式</th><th>次数</th><th>伤害</th><th>占比</th></tr></thead>
     <tbody>${skills[0].map((s,j)=>`<tr><td>${s}</td><td>${casts[j]}</td><td>${damage[j]}</td><td>${share(j)}</td></tr>`).join('')}</tbody></table>
     <h3>逐招详录</h3>${turns.map(t=>`<p>第${t.round}回合　${t.name} · ${t.spell}${t.note?'<span class="proc">'+t.note+'</span>':' '}<br>
-    ${t.hits.map(h=>h.miss?'闪避':(h.combo?'连击 ':'')+(h.crit?'暴击 ':'')+h.lost).join(' ＋ ')}　余血 ${t.hp[1-t.side]}${!t.hp[1-t.side]?'<span class="proc">制胜一击</span>':''}</p>`).join('')}<small>剑光化形 · 可灵 4.5 Preview · AI 生成</small>`;
+    ${t.hits.map(h=>h.miss?'闪避':h.poison?(h.self?'自身中毒 −':'中毒 −')+h.lost:(h.combo?'连击 ':'')+(h.crit?'暴击 ':'')+h.lost).join(' ＋ ')}　余血 ${t.hp[1-t.side]}${t.healed||t.hits.some(h=>h.self)?'　自身余血 '+t.hp[t.side]:''}${!t.hp[1-t.side]?'<span class="proc">制胜一击</span>':!t.hp[t.side]?'<span class="proc">中毒倒下</span>':''}</p>`).join('')}<small>剑光化形 · 可灵 4.5 Preview · AI 生成</small>`;
   $('collapse').onclick=$('report').onclick=()=>{
     const open=$('log').hidden;
     $('log').hidden=!open;
@@ -3033,14 +3083,14 @@ function victory(i,record) {
     const history={...growth.history,[e.key]:{scene:record.scene,order:record.order}};
     if(!commitGrowth({...growth,history},i+1))return path()
   }
-  const action=!first?'path':i===29?'pass':i===7?'gear':i===9||i===19?'cave':canAdvance()?'cultivate':i<2+route.Stages.length?'next':'path';
+  const action=!first?'path':e.key==='5-10'?'prescription':i===29?'pass':i===7?'gear':i===9||i===19?'cave':canAdvance()?'cultivate':i<2+route.Stages.length?'next':'path';
   const message=first?((i>=3&&challengeAt(i).Layer>growth.level?layerText(challengeAt(i).Layer)+'到账 · ':'')+'灵气 +'+earned(i)+(i===2?'　追回灵石 ×10':i===7?'　法器 ×4':i===9?'　洞府已开放':i>=10?'　灵石 +100':'')):'回看 · 首通奖励已领取';
   show(`<div class="triumph"><div class="heroArt"></div>
     <div class="best"><h2 id="place">胜利</h2><small>伤害最高</small>
       ${jade(skills[0][top])}<strong>${damage[top]}　${share(top)}</strong></div>
-    <section><small>${e.chapter===4?'黑风山':'清玄宗'} · ${e.location}　${e.number}</small>
+    <section><small>${e.chapter>3?pilgrimage.chapters[e.chapter-1].place:'清玄宗'} · ${e.location}　${e.number}</small>
       <br><b>${message}</b><br>
-      <button class="primary" data-act="${action}">${{pass:'查看出山令',gear:'穿戴法器',cave:'进入洞府',cultivate:'前往道身',next:'下一关',path:'返回地图'}[action]}</button>
+      <button class="primary" data-act="${action}">${{prescription:'查看药方背面',pass:'查看出山令',gear:'穿戴法器',cave:'进入洞府',cultivate:'前往道身',next:'下一关',path:'返回地图'}[action]}</button>
       <div><button data-act="play" data-fight="${i}">回看</button><button id="report" aria-expanded="false">战报</button></div>
     </section></div><section hidden id="log"></section>`,'duel victory');
   bindReport(record);
@@ -3250,10 +3300,14 @@ function animateBattle(i,record,practice){
     if(!started){
       t.charge.forEach((q,j)=>{
         const from=!last||last.side===j?0:last.charge[j];
-        gauge(j,2,from+(q-from)*Math.min(1,elapsed/fill),1);
+        gauge(j,2,Math.min(1,from+(q-from)*Math.min(1,elapsed/fill)),1);
       });
       if(ms>=0) {
         started=true;
+        if(t.healed){
+          hp[src]=Math.min(max[src],hp[src]+t.healed);
+          gauge(src,0,hp[src],max[src]);
+        }
         gauge(src,1,t.mana[src],mana[src]);gauge(src,2,0,1);
         $('cast').textContent=t.spell;$('statusNote').textContent=t.note;
         $('cast').className=src?'enemy':'self';
@@ -3268,14 +3322,15 @@ function animateBattle(i,record,practice){
       const hit=t.hits[applied++];
       if(t.shieldAdded)actors[src].classList.add('warded');
       if(hit.absorbed)actors[dst].classList.remove('warded');
-      hp[dst]-=hit.lost;
-      gauge(dst,0,hp[dst],max[dst]);
+      const target=hit.self?src:dst;
+      hp[target]-=hit.lost;
+      gauge(target,0,hp[target],max[target]);
       chime(lightning?'thunder':'hit');
     }
     if(!reduced) effects(ctx,points,t,ms,clock,field,h,lightning,ms>=0&&ms<370?queue.origin(t):null);
     t.hits.forEach((hit,k)=>{
       const p=(ms-640-175*k)/590;
-      if(p>=0&&p<1) floatLoss(ctx,hit,points[dst],k,p,Math.min(field,h*.69),reduced);
+      if(p>=0&&p<1) floatLoss(ctx,hit,points[hit.self?src:dst],k,p,Math.min(field,h*.69),reduced);
     });
     if(ms>=end+570) advance();
   }
@@ -3392,6 +3447,7 @@ function effects(c,pts,t,ms,clock,w,h,lightning,origin){
   }
   if(ms<460) shine(c,[x,y],w*.105*Math.sin(ms/460*Math.PI),color);
   t.hits.forEach((hit,k)=>{
+    if(hit.poison)return;
     const dt=ms-640-k*175;
     if(dt>=-510&&dt<0){
       const p=1+dt/510;
@@ -3433,9 +3489,9 @@ function floatLoss(c,hit,[x,y],k,p,w,reduced){
   c.save();c.translate(x,y-w*.17-(reduced?k*22:p*Math.min(115,w*.28)));
   c.globalAlpha=Math.min(1,(1-p)*4);c.textAlign='center';
   c.font='bold '+Math.min(24,w*.055)+'px serif';
-  const label=hit.miss?'闪避':(hit.combo?'连击':'')+(hit.crit?'暴击 ':'')+'−'+hit.lost;
+  const label=hit.poison?'中毒 −'+hit.lost:hit.miss?'闪避':(hit.combo?'连击':'')+(hit.crit?'暴击 ':'')+'−'+hit.lost;
   c.strokeStyle='#4b2019';c.lineWidth=3.5;c.strokeText(label,0,0);
-  c.fillStyle=hit.crit?'#ffe98d':'white';c.fillText(label,0,0);c.restore();
+  c.fillStyle=hit.poison?'#baff87':hit.crit?'#ffe98d':'white';c.fillText(label,0,0);c.restore();
 }
 </script>
 <script>
@@ -3827,12 +3883,40 @@ const cardsInfo={
  },
  "百川归海": {
   "grade": 4,
+  "art": [
+   "water",
+   0
+  ],
   "kind": "术法",
   "cost": 1,
   "verse": "百川归于海，潮起待风来。",
   "effect": "纳百川之水于掌中，放出一道潮头探路，造成攻击力108%的伤害。获得1级蓄势，强化下一门攻击神通。",
   "status": "1级蓄势",
   "meaning": "受强化的攻击神通伤害提高12%。多份蓄势可以叠加。施放辅助神通不消耗蓄势。"
+ },
+ "碧瘴蚀骨": {
+  "grade": 4,
+  "art": [
+   "metal",
+   3
+  ],
+  "kind": "术法",
+  "cost": 1,
+  "verse": "碧雾随风入，奇毒蚀骨深。",
+  "effect": "以草木瘴气炼成碧雾，随风侵入敌人筋骨，造成攻击力95%的伤害。命中后附加1级中毒，增加1层，持续3回合。叠毒刷新持续时间，已有毒层保留原伤害和引毒效果。",
+  "status": "1级中毒",
+  "meaning": "每层每回合造成施法者攻击力12%的伤害。从施加当次起，施法者每次行动结束时所有毒层一起生效，最多3层。再次施毒刷新持续时间，已有毒层保留原等级，新增毒层按本次等级计算。"
+ },
+ "枯藤缠魂": {
+  "grade": 4,
+  "art": [
+   "metal",
+   4
+  ],
+  "kind": "剑术",
+  "cost": 1,
+  "verse": "一缕毒未尽，枯藤又缠身。",
+  "effect": "唤枯藤破土而出，藤梢如鞭抽向敌人，造成攻击力117%的伤害。命中已中毒的敌人时，所有毒层的持续时间延长2回合，最多剩余5回合。敌人下次聚气速度降低12%。中毒解除时，减速也随之消失。"
  }
 };
 </script>
@@ -3856,9 +3940,9 @@ function validScene(r){
     !pair(r.hp)||!pair(r.mana)||!pair(r.power)||!Array.isArray(r.turns)||!r.turns.length||r.turns.length>36)return false;
   return r.turns.every(t=>[0,1].includes(t.side)&&Number.isInteger(t.slot)&&t.slot>=1&&t.slot<=6&&
     Number.isInteger(t.round)&&pair(t.hp)&&pair(t.mana)&&pair(t.charge)&&Array.isArray(t.hits)&&
-    [t.stored,t.used].every(x=>x==null||Number.isSafeInteger(x)&&x>=0)&&
+    [t.stored,t.used,t.healed,t.slow,t.poisonLayers,t.extended].every(x=>x==null||Number.isSafeInteger(x)&&x>=0)&&
     (t.shieldAdded==null||Number.isSafeInteger(t.shieldAdded))&&
-    t.hits.length&&t.hits.every(h=>Number.isInteger(h.lost)&&(h.absorbed==null||Number.isSafeInteger(h.absorbed))))
+    t.hits.length&&t.hits.every(h=>(h.self==null||typeof h.self==='boolean')&&(h.poison==null||typeof h.poison==='boolean')&&Number.isInteger(h.lost)&&(h.absorbed==null||Number.isSafeInteger(h.absorbed))))
 }
 function paintIdentity(){
   document.body.classList.toggle('female',hero?.sex==='女');
@@ -4056,7 +4140,8 @@ focusBox.onkeydown=e=>{if(e.target.tagName!=='BUTTON'&&(e.key==='Enter'||e.key==
 async function focusCard(n,tag,target,rareShow=false,read=false){
  if(focusBox.open)return;
  const {grade:k,kind,cost,verse,effect,status,meaning}=cardsInfo[n];
- const mp=Math.round((advanced?statsAt().Stats:opening.panels[0])[1]*cost/100);
+ const pool=target?.closest('#inspect')?.dataset.mana??(advanced?statsAt().Stats:opening.panels[0])[1];
+ const mp=Math.round(pool*cost/100);
  const halo=k>=4&&rareShow;
  focusBox.style.setProperty('--light',colors[k-4]||['','#f1f6ff','#87e5c3','#dab4ff'][k]);
  focusBox.className=halo?'glory':'detailCard';
@@ -4153,7 +4238,9 @@ function drawHint(){
 function speak(t){if($('say'))$('say').innerHTML=guide('hint',t)}
 async function readSkill(n,el){
  const first=phase==='learned'&&!detailsRead&&n===pinned[0]&&dialog.classList.contains('setup');
- await focusCard(n,initial.includes(n)?'入门法术':'十连所得',el,false,first);
+ const side=el.closest('#inspect')?.dataset.side;
+ const tag=side==='1'?'对手招式':side==='0'?'我方招式':initial.includes(n)?'入门法术':'十连所得';
+ await focusCard(n,tag,el,false,first);
  if(first){detailsRead=true;save();if(dialog.open&&dialog.classList.contains('setup'))arrange()}
 }
 function equip(i,j){
@@ -4293,7 +4380,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "56d63f15e4e7ca07";
+  const release = "c4fc4a30e634ed39";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
