@@ -659,6 +659,68 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  .found .relicCard { animation:unseal .34s ease-out backwards }
  @keyframes unseal { from { transform:translateY(9px); opacity:.2 } }
 }
+
+/* The same book is reached from the bag and the speed-up panel. */
+#wallet.hasGift { position:relative }
+#wallet.hasGift::after { content:""; position:absolute; right:-1px; top:4px; width:9px; height:9px;
+ border:1px solid #ffedb4; background:#c8482a; border-radius:50%; box-shadow:0 1px 4px #40170e }
+#detail.gifts { color:#ecf2eb; background:#102b35; border:1px solid #ddbc81; border-radius:8px }
+.gifts #sheet { padding:0; font:15px/1.55 serif }
+.giftSky { padding:16px 12px 10px; color:#ffe4ae; background:linear-gradient(#11252e9e,#122f3f52 38%,#102b35),url('summit.webp') center 32%/cover; text-shadow:0 2px 5px #122a37 }
+#sheet .giftSky h2 { font:38px/1.15 var(--brush); margin:4px 0 11px; letter-spacing:.18em; text-indent:.18em }
+.giftDays,.giftTotals { display:flex; align-items:center; justify-content:center }
+.giftDays { gap:4px; font-size:12px }
+.giftDays div { flex:1; padding:5px 0; border-radius:4px; background:#102732d9; border:1px solid #eed39854 }
+.giftDays .today { color:#4b2411; background:linear-gradient(#fff3c5,#ebb66d); text-shadow:none }
+.giftDays .past { color:#aac9c8 }
+.giftTotals { color:#bfdbdb; padding-bottom:7px }
+.giftDays b,.giftTotals b { display:block; font: bold 14px/1.3 Georgia,serif }
+.giftTotals b { color:#ffe0a1; font-size:19px }
+.giftTotals span { flex:1; border-right:1px solid #dfcfa75c }
+.giftTotals span:last-child { border:0 }
+.giftBody { padding:0 5% 10px }
+.giftLine span { display:inline-block; margin-inline:5px }
+.giftLine { color:#fae7c0; font-size:14px; overflow-wrap:anywhere }
+#sheet .giftBody small { letter-spacing:0; color:#bfd5d6; font-size:13px; display:block; text-wrap:balance }
+#sheet .giftBody .primary { width:100%; margin:7px 0 }
+.giftPick { padding:8px 4px; margin:5px 0; background:#e0fff508; border:1px solid #e0c59269; border-radius:4px }
+.giftPick>b { display:block; color:#ffde9e; font:21px/1.4 var(--brush) }
+#sheet .giftPick button { min-width:42%; padding:6px; margin:6px 2%; min-height:42px; border:1px solid #e2c184; border-radius:4px; background:#24434b; font-size:18px }
+.giftSeals>div { display:flex; align-items:center; justify-content:space-between; padding:7px 0;
+ font-size:13px; color:#bed2cd; border-bottom:1px solid #d6cd9d40 }
+.giftSeals b { font-weight:normal; color:#f8e4c4; font-size:14px }
+.giftSeals .stored span:last-child { color:#96edcf }
+.giftSeals { margin-bottom:6px }
+.giftBody details { color:#cbdcd7; font-size:14px }
+.giftBody details div { margin:5px 0; text-align:left }
+.giftBody summary { padding:10px 0; color:#ffdda3; cursor:pointer }
+@media(max-width:360px) {
+ .giftSky { padding:12px 7px 6px }
+ .giftBody { padding:0 3.5% 6px }
+ .giftDays { gap:2px }
+ .giftDays b { font-size:12px }
+ .giftSeals b { font-size:13px }
+ #sheet .giftSky h2 { font-size:30px }
+}
+@media(orientation:portrait) and (max-height:660px) {
+ .giftSky { padding-top:7px }
+ #sheet .giftSky h2 { margin:1px auto 6px; font-size:27px }
+ .giftDays div,.giftSeals>div { padding-block:3px }
+ .giftBody { font-size:14px }
+ .giftPick { margin-block:3px; padding:4px }
+ .giftPick>b { font-size:18px }
+ #sheet .giftPick button { margin-block:4px; padding:3px 5px }
+ #sheet .giftBody small { font-size:12px }
+ .giftBody summary { padding-block:7px }
+}
+@media(orientation:landscape) and (min-width:700px) {
+ #detail.gifts { width:min(94vw,820px) }
+ .gifts #sheet { display:grid; grid-template-columns:38% auto }
+ .giftSky { display:flex; flex-direction:column; justify-content:center; background-position:center }
+ .giftBody { padding-top:24px }
+ .giftDays { flex-wrap:wrap }
+ .giftDays div { min-width:21% }
+}
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1821,7 +1883,7 @@ function ticketSlots(idle,day){
   // A stored character seed prevents reloading or splitting collections to reroll.
   let x=(idle.seed^Math.imul(day,0x9e3779b1))>>>0;
   const draw=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296};
-  const list=Array.from({length:144},(_,i)=>i+1),n=draw()<.5?2:3;
+  const list=Array.from({length:144},(_,i)=>i+1),n=opening.benefits.permanent-(draw()<.5?1:0);
   const start=day*dayMS-28800000,slots=[];
   for(let i=0;i<n;i++){
     const at=start+list.splice(Math.floor(draw()*list.length),1)[0]*periodMS;
@@ -1860,7 +1922,7 @@ function collectQi(reopen=character){
 function lootLine(){
   const a=growth.idle;
   return '玄铁 '+Math.floor(a.elapsed/(3*hourMs))+'　悟道丹 '+Math.floor(a.elapsed/(6*hourMs))+
-    '　寻道帖 '+(a.posts+purse().dailyPosts)
+    '　寻道帖 '+postCount()
 }
 // V2.09 and older: settle with the original per-stage receipts and old clock.
 // The checkpoint closes that prefix permanently, including any overlevel clears.
@@ -1875,7 +1937,7 @@ function migrateIdle(g,n,now=Date.now()){
     if(g.level<10||![p.first,p.second,p.failed,p.signs].every(validAmount)||p.second>p.first||p.first>p.signs||p.used>2||
        p.used>=1&&!p.first||p.used===2&&!p.second)throw Error('旧加速异常');
     Object.assign(l,{day:p.day,signs:p.signs,used:p.used,bought:p.bought,taken:p.taken,failed:p.failed,
-      gifts:p.signs*600,spent:p.first*100+p.second*200});
+      gifts:p.signs*600,covered:0,spent:p.first*100+p.second*200});
     total+=(p.first+p.second)*1200-p.failed*1020
   }
   if(total<0||(!advanced&&g.collected))throw Error('旧灵气异常');
@@ -1898,6 +1960,7 @@ function loadGrowth(it){
   const g=growth;
   checkIdle(g);
   if(cleared>30&&g.level<challengeAt(cleared-1).Layer)throw Error('通关进度高于修炼层数');
+  validateBenefits(g);
   validateVault(g);
   validatePurse(g);
   if(!it.growth&&cleared>3)throw Error('缺少历练进度');
@@ -2032,7 +2095,7 @@ const purse=()=>growth.purse??blankLedger();
 const crystals=(p=purse(),v=vault())=>p.gifts-p.bought*boundary.cost-p.spent-jadeSpent(v);
 const pills=p=>p.bought-p.taken;
 const vipLimit=(g=growth)=>opening.vipLimits[Math.min(g.vip??0,opening.vipLimits.length-1)];
-const signGift=(day=localDay(Date.now()))=>opening.gifts[Math.min(opening.gifts.length-1,Math.max(0,day-localDay(growth.idle.born)))];
+const signGift=(day=localDay(Date.now()))=>opening.benefits.base+subsidy(day);
 function validatePurse(g){
   const p=g.purse??blankLedger();
   if(!p||Array.isArray(p)||!validAmount(g.vip??0)||!validAmount(g.symbols??0)||
@@ -2045,8 +2108,7 @@ function validatePurse(g){
 function claimJade(reopen){
   const p=purse(),day=localDay(Date.now());
   if(growth.level<4||day<=p.day||Date.now()<growth.since)return;
-  const bonus=3-ticketSlots(growth.idle,day).length;
-  const next={...p,day,gifts:p.gifts+signGift(day),dailyPosts:p.dailyPosts+bonus,signs:p.signs+1,used:0};
+  const next=signedPurse(day);
   if(commitGrowth({...growth,purse:next}))reopen()
 }
 function accelerateQi(count=0){
@@ -2071,14 +2133,15 @@ function speedPanel(msg=''){
   if(growth.level<4)return;
   const p=purse(),day=localDay(Date.now()),signed=day===p.day,used=signed?p.used:0;
   const n=vipLimit()-used,boost=n&&opening.boosts[used],bad=day<p.day||growth.since>Date.now();
-  const bonus=3-ticketSlots(growth.idle,day).length;
+  const bonus=signPosts(day);
   panel('修炼加速','<p>'+layerText(growth.level)+'　灵气 '+spirit()+' / '+threshold()+'</p>'+
     '<div class="stats"><span>仙玉 '+crystals()+'</span><span>今日剩余 '+n+' / '+vipLimit()+'</span></div>'+
+    (growth.level===maxLayer?'<p>'+capNote+'</p>':'')+
     '<p>每次获得 2 小时灵气。挂机计时保留，其他物资随自然挂机产出。</p>'+
     (bad?'<p>请校准时间</p>':!signed?'<button data-act="speedSign">签到领 '+signGift()+' 仙玉'+(bonus?' · 寻道帖 × '+bonus:'')+'</button>':
       boost?'<button data-act="speedBuy" '+(crystals()<boost[0]?'disabled':'')+'>'+boost[0]+' 仙玉加速 · 灵气 +'+hourly()*boost[1]+'</button>':'<p>今日已满，明日零点恢复。</p>')+
     (growth.symbols?'<button data-act="speedSymbol">太虚流光符 × '+growth.symbols+' · 使用一张</button>':'')+
-    '<p role="status">'+msg+'</p>',canAdvance()?'前往突破':'返回道身','cultivate')
+    '<p role="status">'+msg+'</p>'+benefitsButton(),canAdvance()?'前往突破':'返回道身','cultivate')
 }
 function foundationPanel(count=0,message=''){
   if(growth.level!==10)return;
@@ -2314,8 +2377,8 @@ const partOf=n=>parts.indexOf(relics[n].part);
 const blankVault=()=>({day:-1,claimed:0,used:0,single:0,ten:0,bag:{},slots:['','','','']});
 const vault=()=>growth.vault??blankVault();
 const jadeSpent=(v=vault())=>300*v.single+2700*v.ten;
-const tokens=(v=vault())=>opening.tickets*v.claimed-v.used;
-const essence=(v=vault())=>Object.values(v.bag).reduce((s,r)=>s+10*r.scrap-30*r.trade,0);
+const tokens=(v=vault(),g=growth)=>opening.tickets*v.claimed+welcome(g).treasure*opening.benefits.weekly-v.used;
+const essence=(v=vault(),g=growth)=>Object.values(v.bag).reduce((s,r)=>s+10*r.scrap-30*r.trade,bonusEssence(g));
 const starCost=k=>Math.ceil(k/5);
 function spare(r){
   let left=r.draw+r.trade-r.scrap-1;
@@ -2328,7 +2391,7 @@ function validateVault(g){
   const bad=()=>{throw Error('寻宝记录异常')};
   const count=x=>Number.isSafeInteger(x)&&x>=0&&x<1e8;
   if(!v||!Number.isInteger(v.day)||!count(v.day+1)||!['claimed','used','single','ten'].every(k=>count(v[k]))||
-    v.day<v.claimed-1||(v.day===-1)!==(v.claimed===0)||tokens(v)<0||
+    v.day<v.claimed-1||(v.day===-1)!==(v.claimed===0)||tokens(v,g)<0||
     !Array.isArray(v.slots)||v.slots.length!==4||!v.bag||typeof v.bag!=='object'||Array.isArray(v.bag))bad();
   let total=0;
   for(const [n,r] of Object.entries(v.bag)){
@@ -2336,7 +2399,7 @@ function validateVault(g){
       r.star<1||r.star>20||spare(r)<0)bad();
     total+=r.draw
   }
-  if(total!==v.used+v.single+10*v.ten||essence(v)<0||(g.level<11&&total))bad();
+  if(total!==v.used+v.single+10*v.ten||essence(v,g)<0||(g.level<11&&total))bad();
   v.slots.forEach((n,i)=>{if(n!==''&&(!relicPool.includes(n)||!v.bag[n]||partOf(n)!==i))bad()})
 }
 const needsEngine=()=>growth.grove?.levels.some(Boolean)||growth.vault?.slots.some(Boolean);
@@ -2455,9 +2518,8 @@ function handleVault(b){
   const v=structuredClone(vault());
   if(act==='gift'){
     const day=localDay(Date.now());
-    if(day>v.day){
-      v.day=day;v.claimed++;
-      if(recordVault(v))dialog.matches('.treasury')?pavilion():$('wallet').click()
+    if(day>v.day&&Date.now()>=growth.since){
+      if(recordVault(giftedVault(day)))dialog.matches('.treasury')?pavilion():$('wallet').click()
     }
     return true
   }
@@ -2481,6 +2543,146 @@ function handleVault(b){
     confirmVault('分解','消耗 '+title+' 的 1 件副本，获得 10 精华。',()=>{r.scrap++;finish('获得 10 精华')},()=>relicDetail(n))
   }else if(act==='star'&&r&&r.star<20&&spare(r)>=starCost(r.star+1)){
     confirmVault('升星','消耗 '+starCost(r.star+1)+' 件同名副本，将 '+title+' 升至 '+(r.star+1)+' 星。',()=>{r.star++;finish('升星成功')},()=>relicDetail(n))
+  }
+  return true
+}
+</script>
+<script>// All days are relative to character creation, reset at midnight in China.
+// The last credited day is sufficient because a claim collects all eligible mail.
+const offers=opening.benefits;
+const welcome=(g=growth)=>g.welcome??{through:0,week:0,spell:0,treasure:0,last:''};
+const ageOn=day=>day-localDay(growth.idle.born)+1;
+const subsidy=day=>offers.jade[ageOn(day)-1]??0;
+const toDay=(values,n)=>values.slice(0,Math.max(0,n)).reduce((a,b)=>a+b,0);
+const postCount=()=>growth.idle.posts+purse().dailyPosts+toDay(offers.posts,welcome().through)+welcome().spell*offers.weekly;
+const bonusEssence=g=>welcome(g).through>=offers.seals[2]?offers.essence:0;
+const signPosts=day=>offers.permanent-ticketSlots(growth.idle,day).length;
+const giftedVault=day=>({...vault(),day,claimed:vault().claimed+1});
+const sealTitles=['神通自选匣','无上神通自选匣','已学神通自选匣'];
+
+function validateBenefits(g){
+  const w=welcome(g),p=g.purse;
+  if(g.welcome===null||!['through','week','spell','treasure'].every(k=>validAmount(w[k]))||
+    w.through>offers.posts.length||w.week>1e7||w.spell+w.treasure>w.week||
+    (w.week===0?w.last!=='':!['treasure','spell'].includes(w.last)||!w[w.last])||
+    (g.level<4&&g.welcome!==undefined)||
+    (p?.covered!==undefined&&(!validAmount(p.covered)||p.covered>toDay(offers.jade,offers.jade.length))))
+    throw Error('仙缘簿领取记录异常')
+}
+
+// V2.10/11 recorded combined sign-in jade, not a day list. For mixed older
+// ledgers also allow the prior 600-jade sign-ins. Only recover a proven gap.
+function paidSubsidy(p){
+  if(p.covered!==undefined)return p.covered;
+  const signed=p.gifts-p.signs*offers.base;
+  if(growth.checkpoint.level<10)return signed;
+  let paid=Math.max(0,signed);
+  const available=toDay(offers.jade,ageOn(p.day));
+  for(let old=1;old<=p.signs;old++){
+    const amount=signed+old*(offers.base-600);
+    if(amount>available||amount>toDay(offers.jade,p.signs-old))break;
+    if(amount>=0)paid=amount
+  }
+  return paid
+}
+function signedPurse(day){
+  const p=purse();
+  return {...p,day,gifts:p.gifts+signGift(day),covered:paidSubsidy(p)+subsidy(day),
+    dailyPosts:p.dailyPosts+signPosts(day),signs:p.signs+1,used:0}
+}
+function mail(now=Date.now()){
+  const day=localDay(now),age=ageOn(day),week=Math.ceil(age/7),w=welcome();
+  const blocked=now<growth.since||age<1||day<purse().day||day<vault().day||week<w.week||age<w.through;
+  const p=day>purse().day?signedPurse(day):purse(),v=day>vault().day?giftedVault(day):vault();
+  const through=age<=offers.until?Math.min(offers.posts.length,age):w.through;
+  const credit=paidSubsidy(p);
+  const back=age<=offers.jade.length?Math.max(0,toDay(offers.jade,age)-credit):0;
+  const jade=p.gifts+back-purse().gifts, tickets=tokens(v)-tokens();
+  const extra=toDay(offers.posts,through)-toDay(offers.posts,w.through);
+  const posts=extra+p.dailyPosts-purse().dailyPosts;
+  const boxes=offers.seals.filter(d=>w.through<d&&d<=through);
+  const next={...growth,vault:v,purse:{...p,gifts:p.gifts+back,covered:credit+back},
+    welcome:{...w,through}};
+  return {day,age,week,blocked,back,jade,tickets,posts,boxes,next,
+    ready:!!(jade||tickets||posts||boxes.length),choice:week>w.week}
+}
+function giftsOpen(){return !savedRun&&growth.level>=4}
+function hasMail(){
+  if(!giftsOpen())return false;
+  const m=mail();
+  return !m.blocked&&(m.ready||m.choice)
+}
+function showGiftFlag(){
+  const has=hasMail();
+  $('wallet').classList.toggle('hasGift',has);
+  $('wallet').setAttribute('aria-label','储物袋，灵石与仙玉'+(has?'，仙缘簿有礼可领':''))
+}
+function benefitsButton(){
+  if(!giftsOpen())return '';
+  return '<button data-gift="open" class="kit">仙缘簿 · '+(hasMail()?'有礼可领':'查看收支')+'</button>'
+}
+
+function benefitsPage(note='',choice=''){
+  if(!giftsOpen())return;
+  const m=mail(),w=welcome(),p=purse();
+  const dayCards=Array.from({length:7},(_,i)=>{
+    const day=(m.week-1)*7+i+1;
+    const status=day===m.age?'today':day<m.age?'past':'';
+    return `<div class="${status}"><span>${day===m.age?'今日':day+'日'}</span><b>${offers.base+(offers.jade[day-1]??0)}</b></div>`
+  }).join('');
+  const seals=offers.seals.map((day,i)=>{
+    const got=day<=w.through;
+    return `<div class="${got?'stored':''}"><span>第 ${day} 天</span><b>${sealTitles[i]}${i===2?' ＋ '+offers.essence+' 精华':''}</b><span>${got?'已入袋':m.age>offers.until?'已过期':day<=m.age?'可领':'未到'}</span></div>`
+  }).join('');
+  const items=[m.jade?'仙玉 +'+m.jade:'',m.posts?'寻道帖 +'+m.posts:'',m.tickets?'寻宝令 +'+m.tickets:'',
+    ...m.boxes.map(day=>sealTitles[offers.seals.indexOf(day)]+(day===offers.seals[2]?'和炼宝精华 × '+offers.essence:''))].filter(Boolean).map(item=>'<span>'+item+'</span>').join('');
+  const label=k=>k==='treasure'?'寻宝令':'寻道帖';
+  const choiceText=label(choice)+' × '+offers.weekly;
+  const action=m.blocked?'请校准时间':m.ready?'一键领取':'今日已领';
+  show(`<section class="giftSky"><small>入宗第 ${m.age} 天　·　第 ${m.week} 周</small>
+    <h2 id="place">仙缘簿</h2>
+    <div class="giftDays" aria-label="本周每日赠玉">${dayCards}</div></section>
+    <div class="giftBody" data-day="${m.day}">
+      <div class="giftTotals"><span>仙玉<b>${crystals()}</b></span><span>寻道帖<b>${postCount()}</b></span><span>寻宝令<b>${tokens()}</b></span></div>
+      <div class="giftLine" role="status">${m.blocked?'当前时间早于领取记录。':note||items||'今日赠礼已入储物袋'}</div>
+      ${m.back&&!m.blocked?'<small>含往日补贴 '+m.back+' 仙玉</small>':''}
+      <button class="primary" data-gift="daily" ${!m.ready||m.blocked?'disabled':''}>${action}</button>
+      <section class="giftPick"><b>每周十连　·　整组二选一</b>
+      ${!m.choice?'本周已领 '+label(w.last)+' × '+offers.weekly:
+        choice?`<div>确定领取${choiceText}？本周无法改选。</div>
+          <button data-gift="cancel">返回</button><button data-gift="confirm" data-kind="${choice}">确认领取</button>`:
+        `<div><button data-gift="spell">寻道帖 × ${offers.weekly}</button><button data-gift="treasure">寻宝令 × ${offers.weekly}</button></div>`}
+      <small>寻道帖暂存，待常驻寻法开放。寻宝令筑基后可用。</small></section>
+      <div class="giftSeals">${seals}</div>
+      <small>自选匣先保留，待对应秘籍开放后再选。</small>
+      <details><summary>查看收支与补领规则</summary>
+      <div>当前${layerText(growth.level)}，已过 ${cleared} 战。灵气 ${spirit()}，待收 ${pendingQi()}，每小时 ${hourly()}。</div>
+      <div>挂机已收灵石 ${growth.idle.stones}，玄铁 ${Math.floor(growth.idle.elapsed/(3*hourMs))}，悟道丹 ${Math.floor(growth.idle.elapsed/(6*hourMs))}。</div>
+      <div>赠玉共 ${p.gifts}，加速花费 ${p.spent}，购丹 ${p.bought*boundary.cost}，寻宝 ${jadeSpent()}。</div>
+      <div>寻道帖来自挂机 ${growth.idle.posts}，签到 ${p.dailyPosts}，新服 ${toDay(offers.posts,w.through)}，周选 ${w.spell*offers.weekly}。</div>
+      <div>寻宝令来自日常 ${vault().claimed*opening.tickets}，周选 ${w.treasure*offers.weekly}，已用 ${vault().used}。</div>
+      <div>每日零点按北京时间换日。常驻寻道帖每天共 ${offers.permanent} 张，含挂机掉落。新服额外赠帖另计。请在 24 小时内收取挂机。</div>
+      <div>赠玉补贴可补至第 ${offers.jade.length} 天，额外寻道帖与自选匣可补至第 ${offers.until} 天。常驻日礼和每周十连过期不补。</div></details>
+      <button class="fine" data-gift="bag">返回储物袋</button>
+    </div>`,'gifts');
+}
+function handleBenefits(b){
+  const kind=b.dataset.gift;
+  if(!kind||!giftsOpen())return false;
+  if(!b.isConnected||b.disabled)return true;
+  if(kind==='open'||kind==='cancel'){benefitsPage();return true}
+  if(kind==='bag'){$('wallet').click();return true}
+  const m=mail();
+  if(m.blocked||Number(b.closest('.giftBody')?.dataset.day)!==m.day){
+    benefitsPage('日期已更新，请重新核对。');return true
+  }
+  if(kind==='daily'&&m.ready){
+    if(commitGrowth(m.next))benefitsPage('已领取，奖励已入储物袋。')
+  }else if(m.choice&&['spell','treasure'].includes(kind)){
+    benefitsPage('',kind)
+  }else if(kind==='confirm'&&m.choice&&['spell','treasure'].includes(b.dataset.kind)){
+    const k=b.dataset.kind,w=welcome();
+    if(commitGrowth({...growth,welcome:{...w,week:m.week,last:k,[k]:w[k]+1}}))benefitsPage()
   }
   return true
 }
@@ -2599,9 +2801,10 @@ function trail(points) {
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <path d="${route}"/><path d="${route}" class="thread"/></svg>`;
 }
+const currentStop=()=>checkpoint(Math.min(cleared,route.Stages.length+2));
 function path(group,slot) {
   if(group===undefined&&abroad()){
-    const next=checkpoint(Math.min(cleared,route.Stages.length+2));
+    const next=currentStop();
     return atlas.visit(next.chapter,next.battle);
   }
   group??=advanced?Math.min(landmarks.length,Math.floor(cleared/3)+1):1;
@@ -3590,10 +3793,11 @@ function refresh(write=true) {
   if(hasCave())$('atlasOpen').after($('gallery'));
   else if($('gallery').parentElement!==$('cave').parentElement)$('cave').before($('gallery'));
   homeGuide();
-  $('goal').textContent = abroad()?'黑风山历练':hasPass()&&growth.level===10?'冲击筑基':canAdvance()?'道身突破':hasPass()?'查看出山令':advanced?'继续历练':goal;
+  $('goal').textContent = abroad()?pilgrimage.chapters[currentStop().chapter-1].place+'历练':hasPass()&&growth.level===10?'冲击筑基':canAdvance()?'道身突破':hasPass()?'查看出山令':advanced?'继续历练':goal;
   $('power').textContent = advanced ? statsAt().Power : placed ? opening.powers[placed-1] : opening.startPower;
   $('stones').textContent = stoneCount();
   $('crystals').textContent=crystals();
+  showGiftFlag();
   document.querySelector('#profile small').textContent = layerText(growth.level);
   document.querySelectorAll('.pin').forEach(pin=>pin.classList.toggle('active',phase!=='learned' && pin.id===target && (cleared!==3 || advanced)));
 }
@@ -3645,7 +3849,7 @@ $('atlasOpen').onclick=()=>atlas.index();
 $('legendClose').onclick=()=>$('legend').close();
 $('cave').onclick=cave;
 $('profile').onclick = $('cultivate').onclick = character;
-$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 ${crystals()}</span></div>${growth.level>=10?`<p>筑基丹 ${pills(purse())} 颗</p>`:''}<p>${lootLine()}</p>${speedButton()}${ticketButton()}${growth.level>=4&&localDay(Date.now())>purse().day?`<button data-act="walletSign">签到领 ${signGift()} 仙玉</button>`:''}${growth.level===10?'<button data-act="foundation">筑基 · 签到与丹药</button>':''}${hasPass()?'<button data-act="pass">出山令 · 清玄宗魁首</button>':''}<p>${cleared>=3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
+$('wallet').onclick = () => panel('储物袋',`<p>${phase==='defeated'?'弟子令 · 免费十连一次':'弟子令 · 已使用'}</p><div class="stats"><span>灵石 ${stoneCount()}</span><span>仙玉 ${crystals()}</span></div>${growth.level>=10?`<p>筑基丹 ${pills(purse())} 颗</p>`:''}<p>${lootLine()}</p>${benefitsButton()}${speedButton()}${ticketButton()}${growth.level>=4&&localDay(Date.now())>purse().day?`<button data-act="walletSign">签到领 ${signGift()} 仙玉</button>`:''}${growth.level===10?'<button data-act="foundation">筑基 · 签到与丹药</button>':''}${hasPass()?'<button data-act="pass">出山令 · 清玄宗魁首</button>':''}<p>${cleared>=3?'已从赵虎手里夺回月俸。':'通关主线 1-1-3 后可取回月俸。'}</p><button class="fine" data-act="memoir">${hero?.record?'回看序章':'体验序章'} · 执事堂前</button>`);
 function inJourney(){
   return dialog.matches('.duel,.promotion,.origin,.originLoading');
 }
@@ -4306,7 +4510,7 @@ panelBody.onclick=async e=>{
  if(waiting||performance.now()<blockClick&&dialog.matches('.setup'))return;
  const b=e.target.closest('button');if(!b)return;
  const {act,spellinfo,pick,pos}=b.dataset;
- if(handleRoots(b)||handleVault(b))return;
+ if(handleRoots(b)||handleVault(b)||handleBenefits(b))return;
  if(act==='retry'&&advanced&&cleared>=3)return play(cleared,false,false,true);
  if(act==='speed')return speedPanel();
  if(act==='speedSign')return claimJade(()=>speedPanel('已领取今日赠礼'));
@@ -4380,7 +4584,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "c4fc4a30e634ed39";
+  const release = "124cc47be5483d0e";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
