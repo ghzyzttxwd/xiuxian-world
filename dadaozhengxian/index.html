@@ -812,6 +812,19 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet .rankPicks button { min-height:40px; margin:0; padding:7px 10px; font-size:16px; border-top:none }
 #detail.thirdHall #sheet .throne .peak:disabled { opacity:1 }
 #detail.thirdHall .throne .peak:disabled em { background:#102132a6; border-radius:3px; color:#e5e9ec }
+#towerGate {
+  position:absolute; left:max(10px,env(safe-area-inset-left)); top:calc(var(--edge) + 134px);
+  pointer-events:auto; z-index:3; min-height:44px; display:flex; align-items:center; gap:5px; padding:5px 9px;
+  font:18px var(--brush); color:#ffebbc; border:1px solid #dfbf7f; border-radius:5px 14px;
+  background:linear-gradient(125deg,#10253bf5,#135052ed); box-shadow:inset 0 0 0 2px #102c41,0 3px 8px #13263770
+}
+#towerGate svg { width:28px; height:26px; stroke:currentColor; stroke-width:1.6; fill:none; stroke-linejoin:round }
+#window.clean #towerGate { visibility:hidden }
+#sheet .towerActions { display:flex; gap:8px; justify-content:center; margin:12px 0 }
+#sheet .towerActions button { flex:1; margin:0; min-height:46px; padding:8px 4px; font:20px var(--brush) }
+#sheet .towerLast { padding:10px 6px; border-block:1px solid #bcab754d; color:#c3ede0; line-height:1.65; font-size:15px }
+#sheet .towerLast b { color:#ffe2a2 }
+@media (max-height:490px) and (orientation:landscape) { #towerGate { top:calc(var(--edge) + 110px) } }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1416,6 +1429,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
     </div>
   </header>
     <button id="atlasOpen" data-hp="100,180,360,450,560,700,810,990,1250" aria-label="九境山河图"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 25 12 9l5 8L26 3l12 22ZM8 25l5-8 5 8M17 25l9-16 5 8M3 28h34"/><circle cx="7" cy="5" r="3" fill="currentColor" stroke="none"/></svg>九境图</button>
+    <button id="towerGate" data-tower="open" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v4M5 12l11-7 11 7H5Zm5 0v4l-6 4h24l-6-4v-4M9 20v4l-6 5h26l-6-5v-4M14 29v-5h4v5"/></svg>试剑塔</button>
     <button class="round" id="eye" aria-label="隐藏地名与控件" aria-pressed="false">
       <svg viewBox="0 0 24 24"><g class="hide"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></g><path class="reveal" d="M2 4h20v16H2zM6 8h12M6 12h6M6 16h10"/></svg>
     </button>
@@ -2100,6 +2114,7 @@ function character(){
       <span>灵气 ${spirit()} / ${threshold()}</span></div>
     <div class="restQi"><small>挂机每小时 ${hourly()} · 最多暂存 24 小时</small>
       <button data-act="collect" id="harvest" ${advanced?'':'disabled'}></button></div>
+    ${k>=5&&!savedRun?'<button class="fine" data-tower="open">试剑塔 · 已过 '+(growth.tower?.Best??0)+' 层</button>':''}
     ${k>=3&&!savedRun?'<div class="thirdLinks"><button data-hall="study">功法阁 · '+(bookStage()===3?'已学':'首本')+'</button><button data-hall="rank">斗法台</button></div>':''}
     ${speedButton()}
     ${cleared>=8?'<button class="kit" data-act="gear">'+(k>=11?'法宝阁':'法器')+' · 穿戴 '+route.Items.filter((_,i)=>growth.gear&(1<<i)).length+' / 4</button>':''}
@@ -2158,6 +2173,7 @@ function cave(){
     <div class="qiTrack"><div style="width:${ratio}%"></div></div>
     <p id="materials"></p><p id="advanceHint"></p>
     <button class="primary" data-act="${k===10?'foundation':'cultivate'}">${k===10?'前往筑基':canAdvance()?'前往道身突破':'查看道身'}</button>
+    ${k>=5&&!savedRun?'<button class="fine" data-tower="open">试剑塔 · 已过 '+(growth.tower?.Best??0)+' 层</button>':''}
     ${k>=3&&!savedRun?'<div class="thirdLinks"><button data-hall="study">功法阁 · '+(bookStage()===3?'已学':'首本')+'</button><button data-hall="rank">斗法台</button></div>':''}
     ${speedButton()}
     ${growth.grove?'<button class="toRoots" data-act="roots">聚灵阵 · 五行灵根　›</button>':'<div class="arrayLock"><b>聚灵阵 · 五行灵根</b><br>炼气七层开放 · 灵机单独积攒</div>'}
@@ -2189,6 +2205,11 @@ function bookStage(g=growth){
 }
 function arenaNet(g){return (g.ladder?.income??0)-(g.ladder?.cost??0)}
 function validateThird(g){
+  const t=g.tower;
+  if(t!==undefined&&(!t||g.level<5||![t.Best,t.Actions,t.Stones,t.Last?.Floor,t.Last?.Rounds,t.Last?.Actions].every(validAmount)||
+     t.Best>9999||typeof t.SweepDay!=='string'||typeof t.Last.Won!=='boolean'||
+     t.Last.Floor!==t.Best+(t.Last.Won?0:1)||!Array.isArray(t.Last.HP)||t.Last.HP.length!==2||
+     !t.Last.HP.every(Number.isSafeInteger)))throw Error('试剑塔记录异常');
   const b=g.firstBook, a=g.ladder;
   if((b||a)&&g.level<3)throw Error('三层进度异常');
   if(b&&(!Number.isInteger(b.card)||b.card<0||b.card>6||
@@ -2321,6 +2342,67 @@ document.addEventListener('click',event=>{
   const b=event.target.closest('[data-hall],#rankGate,#studyGate');
   if(!b||b.disabled)return;
   hallAction(b.dataset.hall??(b.id==='rankGate'?'rank':'study'),Number(b.dataset.val||0),Number(b.dataset.price||0))
+});
+
+// The browser saves only settled floors. A timer never owns rewards or a run.
+let towerTimer=0,towerBusy=false;
+function towerCall(op='',floor=0){
+  const gear=growth.gear,[roots,kit]=loadoutArgs(gear);
+  const raw=towerQingxuan(JSON.stringify({State:growth.tower,Now:Date.now(),Name:heroName(),Order:free,
+    Level:growth.level,Gear:gear,Roots:roots,Kit:kit?JSON.parse(kit):undefined,Book:bookStage()===3,Op:op,Floor:floor}));
+  if(!raw||raw[0]!=='{')throw Error(raw||'试剑塔暂时不可用');
+  return JSON.parse(raw)
+}
+function towerHall(v,auto=false,notice=''){
+  const n=v.Best+1,b=v.Last;
+  const last=b.Floor?`<b>第 ${b.Floor} 层 · ${b.Won?'胜　灵石 +'+v.First:'未通过'}</b>　${b.Rounds} 回合<br>我方行动 ${b.Actions} 次　剑傀余血 ${Math.max(0,b.HP[1])}`:'首通每层得 '+v.First+' 灵石';
+  const play=auto?'<button class="primary" data-tower="pause">停止连爬</button>':
+    v.NextPower?`<button data-tower="tower">${b.Floor===n?'免费再战':'挑战一层'}</button><button class="primary" data-tower="auto">一键连爬</button>`:'已登顶';
+  show(`<small>清玄宗 · 登仙录</small><h2 id="place">试剑塔</h2>
+    <div class="rankInfo"><strong>已通关 ${v.Best} 层</strong>
+    ${v.NextPower?'第 '+n+' 层 · 守塔剑傀　战力 '+v.NextLabel:'剑塔已全部通过'}<br>我的战力 ${$('power').textContent}　灵石 ${stoneCount()}</div>
+    <div class="towerLast" role="status">${notice||last}</div>
+    <div class="towerActions">${play}</div>
+    <button data-tower="sweep" ${auto||!v.CanSweep?'disabled':''}>${!v.Best?'通关后可扫荡':v.CanSweep?'扫荡第 '+v.Best+' 层 · 灵石 +'+v.Sweep:'今日已扫荡'}</button>
+    <p class="hallNote">每日可免费扫荡一次，按北京时间零点刷新。<br>连爬遇败即停，随时可从未过层继续。</p>
+    <details class="rankRules"><summary>登仙录 · 本机纪录</summary>
+    <p>${v.Best?'第 '+v.Best+' 层 · 行动 '+v.Actions+' 次':'尚未通关'}<br>本服排名需连接服务器。试玩站仅保存本机成绩。</p></details>`,'thirdHall towerHall')
+}
+function haltTower(){
+  clearTimeout(towerTimer);towerTimer=0
+}
+async function towerAction(action){
+  if(savedRun||growth.level<5||towerBusy)return;
+  towerBusy=true;haltTower();
+  try{
+    if(action==='open'){
+      await loadGate();
+      return towerHall(towerCall())
+    }
+    if(!dialog.open||!dialog.matches('.towerHall'))return;
+    if(action==='pause')return towerHall(towerCall());
+    const best=growth.tower?.Best??0,sweep=action==='sweep';
+    const v=towerCall(sweep?'sweep':'tower',sweep?best:best+1);
+    const {Best,Actions,Stones,SweepDay,Last}=v;
+    const next={...growth,tower:{Best,Actions,Stones,SweepDay,Last}};
+    const gain=Stones-(growth.tower?.Stones??0);
+    validateThird(next);
+    if(!commitGrowth(next))return towerHall(towerCall(),false,'本层未保存，请重试');
+    const auto=action==='auto'&&Last.Won&&v.NextPower&&!document.hidden;
+    towerHall(v,auto,sweep?'扫荡完成　灵石 +'+gain:'');
+    if(auto)towerTimer=setTimeout(()=>towerAction('auto'),750)
+  }catch(e){
+    show('<h2 id="place">试剑塔</h2><p id="towerError"></p>','thirdHall');
+    $('towerError').textContent=e.message
+  }finally{towerBusy=false}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tower]');
+  if(b&&!b.disabled)towerAction(b.dataset.tower)
+});
+document.getElementById('detail').addEventListener('close',haltTower);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&towerTimer)towerAction('pause')
 });
 </script>
 <script>// Offline characters have no payment provider. Entitlement and voucher grants
@@ -2492,7 +2574,7 @@ function validateGrove(state,n){
     g.held>Math.floor(g.elapsed/periodMS)*opening.arrays[g.tier-1][0]||
     g.credit>=(g.elapsed%periodMS)*opening.arrays[g.tier-1][0]+periodMS||
     !(g.claimed?valid(g.day)&&g.day<100000000&&g.claimed<=g.day+1:g.day===-1)||
-    timber(g)<0||10+(n-10)*100+state.idle.stones<arraySpent(g)||rootBalance(g)<0)throw Error('洞府记录异常')
+    timber(g)<0||availableStones(state,n)<0||rootBalance(g)<0)throw Error('洞府记录异常')
 }
 // Credit is qi × milliseconds. Complete the first mixed-rate tick before
 // adding whole intervals, keeping sub-unit credit even after a withdrawal.
@@ -4029,6 +4111,7 @@ function refresh(write=true) {
   $('treasure').firstElementChild.textContent=growth.level>=11?'法宝阁':'临水阁';
   const access=growth.level>=3&&!savedRun;
   $('thirdGate').hidden=!access;
+  $('towerGate').hidden=!access||growth.level<5;
   document.querySelector('#wealth .location').hidden=access;
   $('studyGate').classList.toggle('unread',access&&bookStage()<3);
   $('cave').hidden=!hasCave();
@@ -4410,7 +4493,8 @@ const cardsInfo={
 let hero=null;
 const newHero=()=>({name:'清宁',sex:'男',step:'register'});
 const heroName=()=>hero?.name??'清宁';
-const stoneCount=()=>cleared>=3?10+growth.idle.stones+100*Math.max(0,cleared-10)-(growth.grove?arraySpent(growth.grove):0):hero?.step==='challenge'?10:0;
+const availableStones=(g,n)=>10+g.idle.stones+100*Math.max(0,n-10)+(g.tower?.Stones??0)-(g.grove?arraySpent(g.grove):0);
+const stoneCount=()=>cleared>=3?availableStones(growth,cleared):hero?.step==='challenge'?10:0;
 const validTitle=t=>typeof t==='string'&&/^[\p{L}\p{Nd}·]{1,12}$/u.test(t);
 function validHero(h){
   if(!validTitle(h.name)||!['男','女'].includes(h.sex))return false;
@@ -4866,7 +4950,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "692a0da2e6b6cbcf";
+  const release = "e7ce5c98b79b543d";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
