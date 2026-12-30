@@ -721,6 +721,25 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  .giftDays { flex-wrap:wrap }
  .giftDays div { min-width:21% }
 }
+
+#detail.exhibition { max-height:92dvh; background:radial-gradient(ellipse at 50% 15%,#244e5c,#0c2338 72%) }
+.exhibition .sparSides { display:grid; grid-template-columns:1fr 1fr; position:relative; padding:12px 0; border-block:1px solid #c3985a88; background:linear-gradient(90deg,#519e9930,transparent,#c2804d2e) }
+.sparSides div { display:grid; gap:5px; font-size:14px; color:#b3eae2 }
+.sparSides div+div { color:#ffd4ac }
+.sparSides b { font:28px/1.2 var(--brush); color:#ffefce }
+.sparSides em { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:30px var(--brush); color:var(--gold) }
+#sparTurn { margin:14px 0 8px; font-size:16px; color:#ffdf9d }
+.sparSteps,.sparHead { display:flex; align-items:center; justify-content:space-between }
+#sheet .sparSteps button { padding:4px 14px; font-size:19px }
+.sparSteps button:disabled { opacity:.4 }
+.sparHead { margin:18px 6px 6px; font-size:13px; color:#adcbda }
+#sparLog { position:relative; max-height:25dvh; overflow:auto; overscroll-behavior:contain; font-variant-numeric:tabular-nums }
+#sheet #sparLog button { display:flex; align-items:center; gap:8px; width:100%; padding:6px; min-height:42px; font:13px/1.4 sans-serif; border:none; border-bottom:1px solid #bedde027; color:#dae8e9; text-align:left }
+#sparLog button b { flex:1; font-weight:500 }
+#sheet #sparLog [aria-pressed=true] { background:#98713747; box-shadow:inset 2px 0 #efc478; color:#ffe1a3 }
+#sheet #sparLog+p { color:var(--gold); margin-top:14px }
+#sheet #sparLog+p span { color:#9cbecc; font:12px monospace }
+#detail.exhibition p { font-size:13px; margin:6px 0 10px }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1300,7 +1319,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   <main id="world" tabindex="0" aria-label="清玄宗全景，可左右滑动或按方向键移动，按 Home 回到山门">
     <figure id="scene">
       <img src="panorama.webp" alt="白玉天门高悬云海，执事堂与藏法阁由云阶相连，西侧是演武台，东侧临水莲池。" draggable="false">
-      <button class="pin" style="--x:13%;--y:49%;--w:16%;--h:21%" data-note="古松下剑光交错。外门弟子在此切磋，试演新学的招式。"><span>演武台</span></button>
+      <button class="pin" style="--x:13%;--y:49%;--w:16%;--h:21%" id="sparHall" aria-haspopup="dialog"><span>演武台</span></button>
       <button class="pin" style="--x:39%;--y:61%;--w:14%;--h:19%" data-note="外门弟子在此领月俸。今日你刚领到十块灵石，就被赵虎拦在了堂前。"><span>执事堂</span></button>
       <button class="pin" id="road" style="--x:49%;--y:30%;--w:13%;--h:22%;--plate:45%"><span>历练</span></button>
       <button class="pin" id="library" style="--x:61%;--y:51%;--w:13%;--h:25%;--plate:5%"><span>藏法阁</span></button>
@@ -3766,6 +3785,7 @@ world.onclick = e => {
   if (ignoreClick && e.detail) return;
   const pin = e.target.closest('.pin');
   if (!pin) return;
+  if (pin.id==='sparHall') return exhibition();
   if (pin.id==='library') return archive();
   if(pin.id==='treasure'&&growth.level>=11)return pavilion();
   if (pin.id==='road') return road();
@@ -3809,6 +3829,45 @@ function show(body, style='') {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   $('back').focus({preventScroll:true});
+}
+// Read-only match from tools/check_sparring.py. No save, request or reward path.
+function exhibition(){
+  const record={"ref":"3c84153a","names":["清衡","晚照"],"moves":[[1,1,"扫剑诀",1607,1750],[1,0,"扫剑诀",1607,1607],[2,1,"落雷术",1413,1607],[2,0,"落雷术",1413,1413],[3,1,"青电指",1207,1413],[3,0,"青电指",1207,1207],[4,1,"剑气化虹",864,1207],[4,0,"剑气化虹",864,864],[5,1,"火弹术",693,864],[5,0,"火弹术",693,864],[6,1,"赤焰指",507,864],[6,0,"赤焰指",507,585],[7,1,"扫剑诀",364,585],[7,0,"扫剑诀",364,442],[8,1,"落雷术",170,442],[8,0,"落雷术",170,248],[9,1,"青电指",0,248]],"rounds":8,"winner":1,"reason":"knockout"};
+  const {moves,names,winner}=record;
+  const result=winner===0||winner===1?names[winner]+'胜':'平局';
+  const end=moves[moves.length-1][0];
+  const sides=['攻','守'];
+  const rows=moves.map(([round,i,spell,a,b],index)=>
+    `<button data-move="${index}"><span>第${round}回</span><b>${names[i]} · ${spell}</b><span>${a} / ${b}</span></button>`).join('');
+  show(`<small>演武台 · 测试修士实录</small><h2 id="place">同门切磋</h2>
+    <div class="sparSides">${names.map((name,i)=>`<div><small>${sides[i]}方</small><b>${name}</b><span id="hp${i}"></span></div>`).join('')}<em>斗</em></div>
+    <div id="sparTurn" aria-live="polite"></div>
+    <div class="sparSteps"><button id="sparPrev">上一招</button><span id="sparCount"></span><button id="sparNext">下一招</button></div>
+    <div class="sparHead">逐招战报<span>攻方 / 守方余血</span></div>
+    <div id="sparLog">${rows}</div>
+    <p>第 ${end} 回合 · ${result}　<span>录号 ${record.ref}</span></p>
+    <p>仅供回看，暂未开放联网挑战。</p>
+    <button data-act="close">返回山门</button>`,'exhibition');
+  const list=$('sparLog'), items=[...list.children];
+  let index=0;
+  function choose(n){
+    if(n<0||n>=moves.length)return;
+    index=n;
+    const [round,i,spell,a,b]=moves[n];
+    $('hp0').textContent='气血 '+a;
+    $('hp1').textContent='气血 '+b;
+    $('sparTurn').textContent='第'+round+'回合　'+names[i]+' · '+spell;
+    $('sparCount').textContent=(n+1)+' / '+moves.length;
+    $('sparPrev').disabled=n===0;
+    $('sparNext').disabled=n===moves.length-1;
+    items.forEach((item,j)=>item.setAttribute('aria-pressed',j===n));
+    const item=items[n];
+    list.scrollTop=item.offsetTop-(list.clientHeight-item.offsetHeight)/2;
+  }
+  $('sparPrev').onclick=()=>choose(index-1);
+  $('sparNext').onclick=()=>choose(index+1);
+  items.forEach((item,n)=>item.onclick=()=>choose(n));
+  choose(0);
 }
 function panel(title,body,button='返回山门',action='close') {
   show(`<small>清玄宗 · 外门</small><h2 id="place">${title}</h2>${body}
@@ -4584,7 +4643,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "124cc47be5483d0e";
+  const release = "4b762d09c55ccdf5";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
