@@ -844,6 +844,22 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet .scoreList small { display:block; font:13px/1.6 sans-serif; color:#c4ddde }
 #sheet .scoreList em { color:#b7f3dc; font:17px serif }
 #shareText { display:block; width:100%; min-height:155px; margin:20px 0; padding:12px; resize:vertical; color:#fff1d4; border:1px solid #dbbf8560; background:#081b2e; font:16px/1.7 serif }
+#dutyGate {
+  position:absolute; left:calc(max(10px,env(safe-area-inset-left)) + 204px); top:calc(var(--edge) + 134px);
+  z-index:3; display:flex; align-items:center; gap:4px; padding:5px 9px; min-height:44px;
+  font:18px var(--brush); color:#ffedbc; border:1px solid #dfbf7f; border-radius:5px 14px;
+  background:linear-gradient(130deg,#193735,#385f4c); box-shadow:inset 0 0 0 2px #172d27,0 3px 8px #13263770
+}
+#dutyGate svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.5; fill:none }
+#window.clean #dutyGate { visibility:hidden }
+#dutyGate.ready:after { position:absolute; top:-2px; right:0; content:""; background:#f56344; border:1px solid #ffeda1; width:9px; height:9px; border-radius:50% }
+@media (max-height:490px) and (orientation:landscape) { #dutyGate { top:calc(var(--edge) + 110px) } }
+#sheet .dutyRow { display:flex; align-items:center; justify-content:space-between; text-align:left; padding:12px 1px; gap:7px; border-bottom:1px solid #c2b59155; font:15px/1.6 sans-serif; color:#f9eac9 }
+#sheet .dutyRow small { display:block; color:#b7d8d4; font-size:13px }
+#sheet .dutyRow button { margin:0; padding:6px 10px; min-width:58px; min-height:42px; flex-shrink:0; background:#83532b; border-radius:6px; font-size:17px }
+#sheet .dutyRow button:disabled { color:#bad8df; background:#0c2936 }
+#sheet .dutyRow strong { font-size:14px; color:#eac375 }
+#sheet .dutyLine { font:14px/1.6 sans-serif; margin:9px 0; color:#bee9e0 }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1449,6 +1465,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
   </header>
     <button id="atlasOpen" data-hp="100,180,360,450,560,700,810,990,1250" aria-label="九境山河图"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 25 12 9l5 8L26 3l12 22ZM8 25l5-8 5 8M17 25l9-16 5 8M3 28h34"/><circle cx="7" cy="5" r="3" fill="currentColor" stroke="none"/></svg>九境图</button>
     <button id="honorGate" data-honor="power" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28h26M6 25V13h6v12m1 0V5h6v20m1 0v-8h6v8"/></svg>排行</button>
+    <button id="dutyGate" data-duty="day" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v15H4zM7 2h13v15M7 9h7m-7 4h7m-7 4h4"/></svg>日课</button>
     <button id="towerGate" data-tower="open" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v4M5 12l11-7 11 7H5Zm5 0v4l-6 4h24l-6-4v-4M9 20v4l-6 5h26l-6-5v-4M14 29v-5h4v5"/></svg>试剑塔</button>
     <button class="round" id="eye" aria-label="隐藏地名与控件" aria-pressed="false">
       <svg viewBox="0 0 24 24"><g class="hide"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></g><path class="reveal" d="M2 4h20v16H2zM6 8h12M6 12h6M6 16h10"/></svg>
@@ -2087,6 +2104,7 @@ function loadGrowth(it){
   checkIdle(g);
   if(cleared>30&&g.level<challengeAt(cleared-1).Layer)throw Error('通关进度高于修炼层数');
   validateThird(g);
+  checkDuty(g);
   validateBenefits(g);
   validateVault(g);
   validatePurse(g);
@@ -2104,8 +2122,9 @@ function loadGrowth(it){
     if(!past||!skillOrder(past.order)||!validScene(past.scene)||!past.scene.won)throw Error('首通记录异常')
   }
 }
-function commitGrowth(next,stages=cleared){
+function commitGrowth(next,stages=cleared,event=""){
   const old=growth,n=cleared;
+  next=earnDuties(old,next,event);
   if(stages>=10&&next.level>=7&&!next.grove)next={...next,grove:freshGrove()};
   growth=next;cleared=stages;advanced=growth.level>1;
   if(!save()){growth=old;cleared=n;advanced=old.level>1;return false}
@@ -2353,7 +2372,7 @@ async function hallAction(action,n=0,price=0){
       validateThird(next);
       validatePurse(next);
       if(crystals(purse(),vault(),next)!==r.Balance)throw Error('余额校验失败');
-      if(commitGrowth(next))rankResult(rec)
+      if(commitGrowth(next,cleared,'arena'))rankResult(rec)
     }
   }catch(e){
     show('<h2 id="place">请重新查看</h2><p id="hallError"></p><button data-act="close">返回山门</button>');
@@ -2409,7 +2428,7 @@ async function towerAction(action){
     const next={...growth,tower:{Best,Actions,Stones,SweepDay,Last}};
     const gain=Stones-(growth.tower?.Stones??0);
     validateThird(next);
-    if(!commitGrowth(next))return towerHall(towerCall(),false,'本层未保存，请重试');
+    if(!commitGrowth(next,cleared,sweep?'':'tower'))return towerHall(towerCall(),false,'本层未保存，请重试');
     const auto=action==='auto'&&Last.Won&&v.NextPower&&!document.hidden;
     towerHall(v,auto,sweep?'扫荡完成　灵石 +'+gain:'');
     if(auto)towerTimer=setTimeout(()=>towerAction('auto'),750)
@@ -2433,7 +2452,7 @@ const boundary=opening.foundation;
 const validAmount=x=>Number.isSafeInteger(x)&&x>=0;
 const blankLedger=()=>({day:-1,signs:0,used:0,spent:0,gifts:0,dailyPosts:0,bought:0,taken:0,failed:0});
 const purse=()=>growth.purse??blankLedger();
-const crystals=(p=purse(),v=vault(),g=growth)=>p.gifts+arenaNet(g)-p.bought*boundary.cost-p.spent-jadeSpent(v);
+const crystals=(p=purse(),v=vault(),g=growth)=>p.gifts+arenaNet(g)-p.bought*boundary.cost-p.spent-jadeSpent(v)-shopSpent(g);
 const pills=p=>p.bought-p.taken;
 const vipLimit=(g=growth)=>opening.vipLimits[Math.min(g.vip??0,opening.vipLimits.length-1)];
 const signGift=(day=localDay(Date.now()))=>opening.benefits.base+subsidy(day);
@@ -2954,6 +2973,7 @@ function hasMail(){
   return !m.blocked&&(m.ready||m.choice)
 }
 function showGiftFlag(){
+  dutyFlag();
   const has=hasMail();
   $('wallet').classList.toggle('hasGift',has);
   $('wallet').setAttribute('aria-label','储物袋，灵石与仙玉'+(has?'，仙缘簿有礼可领':''))
@@ -2999,12 +3019,12 @@ function benefitsPage(note='',choice=''){
       <details><summary>查看收支与补领规则</summary>
       <div>当前${layerText(growth.level)}，已过 ${cleared} 战。灵气 ${spirit()}，待收 ${pendingQi()}，每小时 ${hourly()}。</div>
       <div>挂机已收灵石 ${growth.idle.stones}，玄铁 ${Math.floor(growth.idle.elapsed/(3*hourMs))}，悟道丹 ${Math.floor(growth.idle.elapsed/(6*hourMs))}。</div>
-      <div>赠玉共 ${p.gifts}，加速花费 ${p.spent}，购丹 ${p.bought*boundary.cost}，寻宝 ${jadeSpent()}，斗法净得 ${arenaNet(growth)}。</div>
+      <div>赠玉共 ${p.gifts}，加速花费 ${p.spent}，购丹 ${p.bought*boundary.cost}，寻宝 ${jadeSpent()}，仙市 ${shopSpent(growth)}，斗法净得 ${arenaNet(growth)}。</div>
       <div>寻道帖来自挂机 ${growth.idle.posts}，签到 ${p.dailyPosts}，新服 ${toDay(offers.posts,w.through)}，周选 ${w.spell*offers.weekly}。</div>
       <div>寻宝令来自日常 ${vault().claimed*opening.tickets}，周选 ${w.treasure*offers.weekly}，已用 ${vault().used}。</div>
       <div>每日零点按北京时间换日。常驻寻道帖每天共 ${offers.permanent} 张，含挂机掉落。新服额外赠帖另计。请在 24 小时内收取挂机。</div>
       <div>赠玉补贴可补至第 ${offers.jade.length} 天，额外寻道帖与自选匣可补至第 ${offers.until} 天。常驻日礼和每周十连过期不补。</div></details>
-      <button class="fine" data-gift="bag">返回储物袋</button>
+      <button data-duty="day">宗门日课与传书</button><button class="fine" data-gift="bag">返回储物袋</button>
     </div>`,'gifts');
 }
 function handleBenefits(b){
@@ -4516,7 +4536,7 @@ const cardsInfo={
 let hero=null;
 const newHero=()=>({name:'清宁',sex:'男',step:'register'});
 const heroName=()=>hero?.name??'清宁';
-const availableStones=(g,n)=>10+g.idle.stones+100*Math.max(0,n-10)+(g.tower?.Stones??0)-(g.grove?arraySpent(g.grove):0);
+const availableStones=(g,n)=>10+g.idle.stones+100*Math.max(0,n-10)+(g.tower?.Stones??0)+(g.duty?.stones??0)-(g.grove?arraySpent(g.grove):0);
 const stoneCount=()=>cleared>=3?availableStones(growth,cleared):hero?.step==='challenge'?10:0;
 const validTitle=t=>typeof t==='string'&&/^[\p{L}\p{Nd}·]{1,12}$/u.test(t);
 function validHero(h){
@@ -4735,6 +4755,158 @@ document.addEventListener('click',async e=>{
     $('honorError').textContent=e.message
   }finally{hallBusy=false}
 });
+</script>
+<script>// V2.18. Keep pending letters across calendar changes. Prior saves can
+// prove permanent achievements, but not which week old fights belonged to.
+const dutyWeek=d=>Math.floor((d+3)/7);
+const dutyKey=(g,d)=>[g.period==='day'?'d'+d:g.period==='week'?'w'+dutyWeek(d):'life',g.metric,g.goal].join('/');
+const shopSpent=g=>g.duty?.spent??0;
+const dutyOpen=()=>!savedRun&&growth.level>=3;
+function dutyCount(x,g){
+  return x[g.period][g.metric]??0
+}
+function dutyState(g,d){
+  const prior=g.duty;
+  const x=prior?structuredClone(prior):{date:d,day:{},week:{},life:{arena:g.ladder?.history.length||0},
+    pending:{},paid:{},stones:0,spent:0,owned:{},used:{}};
+  if(d>x.date){
+    if(dutyWeek(d)!==dutyWeek(x.date))x.week={};
+    x.date=d;x.day={};x.paid=Object.fromEntries(Object.entries(x.paid).filter(([k])=>
+      k.startsWith('life/')||k.startsWith('w'+dutyWeek(d)+'/')))
+  }
+  return x
+}
+function evaluateDuty(x,g,d,event=''){
+  if(event){
+    x.day[event]=(x.day[event]||0)+1;
+    x.week.fight=(x.week.fight||0)+1;
+    if(event==='arena')x.life.arena++
+  }
+  const p=g.purse??blankLedger();
+  if(p.day===d&&!x.day.sign){
+    x.day.sign=1;
+    x.week.sign=(x.week.sign||0)+1
+  }
+  x.day.active=['sign','arena','tower'].filter(k=>x.day[k]).length;
+  Object.assign(x.life,{sign:p.signs,realm:g.level,book:Number(bookStage(g)===3)});
+  opening.duties.tasks.forEach((goal,i)=>{
+    const k=dutyKey(goal,d);
+    if(!x.paid[k]&&!x.pending[k]&&dutyCount(x,goal)>=goal.goal)
+      x.pending[k]={i,d,amount:goal.stones}
+  });
+  return x
+}
+function earnDuties(old,next,event){
+  if(savedRun||next.level<3||(!event&&next.level===old.level&&next.firstBook===old.firstBook&&
+     next.purse?.signs===old.purse?.signs))return next;
+  const d=localDay(Date.now()),x=dutyState(next,d);
+  if(d<x.date)return next;
+  return {...next,duty:evaluateDuty(x,next,d,event)}
+}
+function checkDuty(g){
+  const x=g.duty;
+  if(x===undefined)return;
+  const fields=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.values(o).every(validAmount);
+  if(!x||g.level<3||![x.date,x.spent,x.stones,x.life?.arena].every(validAmount)||
+    ![x.day,x.week,x.life,x.owned,x.used,x.paid].every(fields)||!x.pending||
+    Object.entries(x.pending).some(([key,m])=>{
+      const goal=opening.duties.tasks[m?.i];
+      return !goal||!validAmount(m.d)||m.d>x.date||!validAmount(m.amount)||x.paid[key]||key!==dutyKey(goal,m.d)
+    })||opening.shop.some(p=>(x.day[p.name]||0)>p.limit||(x.used[p.name]||0)>(x.owned[p.name]||0))||
+    opening.shop.reduce((n,p)=>n+p.price*(x.owned[p.name]||0),0)!==x.spent)
+    throw Error('宗门日课记录异常')
+}
+function currentDuty(){
+  const d=localDay(Date.now()),x=dutyState(growth,d);
+  const blocked=x.date>d||Date.now()<growth.since||d<Math.max(purse().day,vault().day);
+  if(!blocked)evaluateDuty(x,growth,d);
+  return {x,d,blocked,letters:Object.entries(x.pending)}
+}
+function dutyFlag(){
+  const gate=$('dutyGate');
+  gate.hidden=!dutyOpen();
+  if(gate.hidden)return;
+  const {blocked,letters}=currentDuty();
+  gate.classList.toggle('ready',!blocked&&!!letters.length)
+}
+function dutyPage(tab='day',note='',ask=-1){
+  if(!dutyOpen())return;
+  const {x,d,letters,blocked}=currentDuty();
+  const tabs={day:'日课',week:'周课',life:'成就',mail:'传书'+(letters.length||''),shop:'仙市',opening:'七日冲榜'};
+  const button=(op,title,i='',disabled=false)=>`<button data-duty="${op}" data-i="${i}" ${disabled||blocked?'disabled':''}>${title}</button>`;
+  const row=(title,sub,item)=>`<div class="dutyRow"><div>${title}<small>${sub}</small></div>${item}</div>`;
+  let body='';
+  if(tab==='shop'){
+    body='<p class="dutyLine">聚灵丹可囤积，服用时按聚灵阵当前时产折算。</p>';
+    opening.shop.forEach((p,i)=>{
+      const n=x.day[p.name]||0,left=(x.owned[p.name]||0)-(x.used[p.name]||0);
+      const buy=n===p.limit?'已售罄':crystals()<p.price?'仙玉不足':'买一颗';
+      const use=!!growth.grove&&left>0;
+      body+=row(p.name+' · '+p.price+' 仙玉',p.hours+' 小时灵气　今日 '+n+'/'+p.limit+'　持有 '+left,
+        button('ask',buy,i,buy!=='买一颗'));
+      if(i===ask)body+=row('消耗 '+p.price+' 仙玉','购入一颗'+p.name,button('buy','确认购买',i));
+      if(use)body+=row('服用一颗','聚灵阵灵气 +'+p.hours*opening.arrays[growth.grove.tier-1][0],button('take','服用',i))
+    });
+    if(!growth.grove)body+='<p class="hallNote">炼气七层并开启洞府后，可在此服用。</p>'
+  }else if(tab==='opening'){
+    body='<p class="dutyLine">本机预览 · 待七项玩法齐备后在本服开期</p>'+
+      opening.duties.days.map((name,i)=>row('第 '+(i+1)+' 天',name,'<strong>'+([4,5].includes(i)?'参与达标':'22 时截榜')+'</strong>')).join('')
+  }else if(tab==='mail'){
+    body=letters.map(([key,m],i)=>row(opening.duties.tasks[m.i].title,
+      (d===m.d?'今日':(d-m.d)+' 天前')+' · 灵石 +'+m.amount,button('collect','领取',i))).join('')||
+      '<p class="dutyLine">暂无待领取的传书</p>';
+    if(letters.length)body+=button('all','全部领取 · '+letters.reduce((n,[,m])=>n+m.amount,0)+' 灵石');
+    body+='<p class="hallNote">达标奖励自动保留。已直接领取的奖励不会再次寄送。</p>'
+  }else{
+    if(tab==='day')body+=giftsOpen()?'<button data-gift="open">仙缘簿 · '+(purse().day===d?'已签到':'签到领礼')+'</button>':'<p class="dutyLine">炼气四层开启仙缘簿签到</p>';
+    for(const g of opening.duties.tasks.filter(g=>g.period===tab)){
+      const k=dutyKey(g,d),n=Math.min(g.goal,dutyCount(x,g)),i=letters.findIndex(([key])=>key===k);
+      body+=row(g.title,n+'/'+g.goal+'　灵石 +'+g.stones,i>=0?button('collect','领取',i):'<strong>'+(x.paid[k]?'已领':'未达成')+'</strong>')
+    }
+    body+='<p class="hallNote">'+({day:'每日零点刷新。扫荡和回看不计挑战。',week:'周一零点刷新，挑战胜负都计入。',life:'累计签到 '+purse().signs+' 天，成就终身只领一次。'})[tab]+'</p>'
+  }
+  show(`<section id="duty" data-tab="${tab}" data-day="${d}">
+    <small>清玄宗　·　入宗第 ${ageOn(d)} 天</small><h2 id="place">宗门日课</h2>
+    <div class="rankInfo">仙玉 ${crystals()}　灵石 ${stoneCount()}</div>
+    <div class="honorTabs">${Object.entries(tabs).map(([key,title])=>`<button data-duty="${key}" aria-pressed="${key===tab}">${title}</button>`).join('')}</div>
+    <div role="status" class="dutyLine">${blocked?'请校准时间后再操作':note}</div>${body}
+    </section>`,'thirdHall')
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-duty]');
+  if(!b||!b.isConnected||b.disabled||!dutyOpen())return;
+  const op=b.dataset.duty,i=Number(b.dataset.i);
+  if(['day','week','life','mail','shop','opening'].includes(op))return dutyPage(op);
+  const el=b.closest('#duty');
+  if(!el)return;
+  const tab=el.dataset.tab,{x,d,blocked,letters}=currentDuty();
+  if(blocked||d!==Number(el.dataset.day))return dutyPage(tab,'日期已更新，请重新核对');
+  const p=opening.shop[i];
+  let note='',next={...growth,duty:x};
+  if(op==='collect'||op==='all'){
+    const list=op==='all'?letters:[letters[i]];
+    if(!list.length||!list[0])return dutyPage(tab);
+    const old=x.stones;
+    for(const [k,m] of list){
+      x.stones+=m.amount;
+      if(k===dutyKey(opening.duties.tasks[m.i],d))x.paid[k]=1;
+      delete x.pending[k]
+    }
+    note='已领取 '+list.length+' 项 · 灵石 +'+(x.stones-old)
+  }else if(op==='ask')return dutyPage(tab,'',i);
+  else if(op==='buy'&&p&&crystals()>=p.price&&(x.day[p.name]||0)<p.limit){
+    x.spent+=p.price;
+    x.day[p.name]=(x.day[p.name]||0)+1;
+    x.owned[p.name]=(x.owned[p.name]||0)+1;
+    note=p.name+' +1　仙玉 −'+p.price
+  }else if(op==='take'&&p&&growth.grove&&(x.owned[p.name]||0)>(x.used[p.name]||0)){
+    x.used[p.name]=(x.used[p.name]||0)+1;
+    const gain=p.hours*opening.arrays[growth.grove.tier-1][0];
+    next.grove={...growth.grove,collected:growth.grove.collected+gain};
+    note='已服用'+p.name+' · 聚灵阵灵气 +'+gain
+  }else return;
+  if(commitGrowth(next))dutyPage(tab,note)
+})
 </script>
 <script>const pinned=['庚金破甲诀','青霄引雷诀','剑气化虹'];
 const ten=['火弹术',pinned[1],pinned[2],'凝气盾','归雁回春诀','刺剑术','赤焰指',pinned[0],'星引会心诀','扫剑诀'];
@@ -5064,7 +5236,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "30a6e6b9eb5906ee";
+  const release = "a975a568fe70b36c";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
