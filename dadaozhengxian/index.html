@@ -903,6 +903,23 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
     top:max(var(--y),calc(var(--edge) + 292px))
   }
 }
+
+#contestGate {
+  position:absolute; z-index:3; pointer-events:auto; left:calc(max(10px,env(safe-area-inset-left)) + 204px);
+  top:calc(var(--edge) + 82px); width:clamp(52px,100vw - 270px,84px); min-height:44px; padding:0;
+  font:18px var(--brush); color:#ffedbc; border:1px solid #dfbf7f; border-radius:5px 14px;
+  background:linear-gradient(130deg,#533039,#803f32); box-shadow:inset 0 0 0 2px #312334,0 3px 8px #13263770
+}
+#window.clean #contestGate { visibility:hidden }
+#sheet #warRoom .clanTabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+#sheet #warRoom .clanTabs button { min-height:44px; font-size:16px }
+#sheet #warRoom .draft button { background:linear-gradient(#1e4d5b,#0f273b); line-height:1.4; min-height:65px }
+#sheet #warRoom .draft button[aria-pressed=true] { border-color:#ffe299; background:#6e4a2a }
+#warRoom small { font:13px/1.6 sans-serif; color:#b6dbdd; display:block }
+#warRoom .warScore { font:25px var(--brush); color:#ffda89; margin:16px auto 10px }
+#warRoom .line { margin:5px 0; padding:8px; border-bottom:1px solid #c39c614a; color:#f5e5be; font-size:17px }
+#warRoom button.warPrimary { background:linear-gradient(#86492a,#602923); border:1px solid #c6985f; padding:10px 22px; color:#ffe2af }
+#warWarn { color:#ffcb80; font-size:15px }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1512,6 +1529,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
     <button id="guildGate" data-guild="home" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 28V4m0 2q5-5 11-1t10 0v13q-5 4-10 0t-11 1M3 28h7m5-19 3 3-3 3-3-3Z"/></svg>仙盟</button>
     <button class="crossGate" id="peakGate" data-cross="peak" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 11 9l5 8 6-13 8 22zM8 15l3 2 3-2m4-3 4 3 4-3"/></svg>仙山</button>
     <button class="crossGate" id="shipGate" data-cross="ship" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 21 26-3-5 7H7zM15 19V3l11 12-11 1m-3-9-7 10 7-1zM4 29q3-2 6 0t6 0 6 0 6 0"/></svg>灵舟</button>
+    <button id="contestGate" data-contest="trio" hidden>三阵</button>
     <button id="towerGate" data-tower="open" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v4M5 12l11-7 11 7H5Zm5 0v4l-6 4h24l-6-4v-4M9 20v4l-6 5h26l-6-5v-4M14 29v-5h4v5"/></svg>试剑塔</button>
     <button class="round" id="eye" aria-label="隐藏地名与控件" aria-pressed="false">
       <svg viewBox="0 0 24 24"><g class="hide"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></g><path class="reveal" d="M2 4h20v16H2zM6 8h12M6 12h6M6 16h10"/></svg>
@@ -2153,6 +2171,8 @@ function loadGrowth(it){
   checkDuty(g);
   checkGuild(g,cleared);
   checkPassage(g,cleared);
+  if(g.formations!==undefined&&(!Array.isArray(g.formations)||g.formations.length!==3||!g.formations.every(skillOrder)))
+    throw Error("三阵预设无效");
   validateBenefits(g);
   validateVault(g);
   validatePurse(g);
@@ -4873,7 +4893,7 @@ function currentDuty(){
 }
 function dutyFlag(){
   $("shipGate").hidden=$("peakGate").hidden=!!savedRun||cleared<3;
-  $("guildGate").hidden=!!savedRun||cleared<3;
+  $("contestGate").hidden=$("guildGate").hidden=!!savedRun||cleared<3;
   const gate=$('dutyGate');
   gate.hidden=!dutyOpen();
   if(gate.hidden)return;
@@ -5035,6 +5055,7 @@ function clanPage(tab='home',msg='',leave=false){
   show(`<section id="clan" data-tab="${tab}" data-day="${c.Day}">
     <small>本机试玩　·　入宗第 ${c.Age} 天</small><h2 id="place">${({home:'仙盟',store:'贡献商店',world:'万妖伏诛',relay:'仙盟共斗'})[tab]}</h2>
     <div class="clanTabs">${Object.entries(clanTabs).map(([k,v])=>`<button data-guild="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</div>
+    ${tab==="home"?'<button data-contest="mine">仙盟夺脉 · 三路演练</button>':""}
     <span class="huntNote" id="huntResult" role="status"></span>${body}</section>`,'thirdHall');
   $('huntResult').textContent=blocked?'请校准时间后再操作':msg;
   if($('noticeText'))$('noticeText').textContent='盟内公告　'+(a.notice||'暂无公告');
@@ -5202,6 +5223,105 @@ document.addEventListener("click",async e=>{
     else show('<h2 id="place">山海行程</h2><p>请校准时间后重新打开。</p>',"thirdHall")
   }finally{crossingBusy=false}
 })
+</script>
+<script>// Local drills never create ranked players, currency or alliance points.
+(()=>{
+  const veins=["青岚","赤霞","玄霜"];
+  let plans,tab=0,first=-1,duel,raid,busy=false;
+  const button=(op,name,i=0,pressed=false)=>`<button data-contest="${op}" data-n="${i}" aria-pressed="${pressed}">${name}</button>`;
+  const primary=(op,name)=>`<button class="warPrimary" data-contest="${op}">${name}</button>`;
+  const note=s=>'<p class="hallNote">'+s+'</p>';
+  function setup(){
+    const gear=growth.gear,[roots,kit]=loadoutArgs(gear);
+    return {Name:heroName(),Level:growth.level,Gear:gear,Roots:roots,Kit:kit?JSON.parse(kit):undefined,Book:bookStage()===3}
+  }
+  function call(input){
+    const raw=contestQingxuan(JSON.stringify({...input,Seed:crypto.getRandomValues(new Uint32Array(1))[0]}));
+    if(!raw||raw[0]!=="{")throw Error(raw||"请重试");
+    return JSON.parse(raw)
+  }
+  function paint(mode){
+    const trio=mode==="trio";
+    let body="";
+    if(trio){
+      if(duel){
+        body='<div class="warScore">'+(duel.Score[0]===2?"胜":"负")+"　"+duel.Score.join(" ∶ ")+'</div>'+
+          duel.Rounds.map((x,i)=>'<div class="line">第'+(i+1)+'局 · '+(x.Winner?"负":"胜")+'　'+x.Turns+' 回合'+
+          '<small>'+queueNames[plans[i][0]]+' 起手 · '+x.Reason+'判胜</small><small>余血 '+x.HP.join(" / ")+'　余法 '+x.Mana.join(" / ")+'</small></div>').join("")+
+          button("edit","重新排阵")+primary("fight","再战一次")
+      }else{
+        body='<div class="clanTabs">'+plans.map((p,i)=>button("tab","第"+"一二三"[i]+"阵",i,i===tab)).join("")+'</div>'+
+          '<div class="clanTabs draft">'+[...plans[tab]].map((n,i)=>button("slot","<small>第"+"一二三四五六"[i]+"式</small>"+queueNames[n],i,first===i)).join("")+'</div>'+
+          note(first<0?"点两招换位，前两阵须不同。三局两胜。":"再点一招，与第"+(first+1)+"式换位。")+
+          button("save","保存三阵")+primary("fight","锁阵试战")
+      }
+      body+=note("同境傀儡，双方每局重新开战。平局先比法力，再看签位。正式场周一、三、五、日 12:00 开始，前五分钟交阵。")
+    }else{
+      const over=raid?.attempts===2;
+      if(!raid)body=note("选一处亲守，其余两处由傀儡协防。布防时锁定当前六式，双方各进攻两次。");
+      else body='<div class="warScore">'+(over?raid.last.Margin===0?"平分领地":raid.last.Margin>0?"夺脉获胜":"夺脉失利":"可进攻 "+(2-raid.attempts)+" 次")+'</div>'+
+        '<small>驻守'+veins[raid.guard]+' · '+raid.log.join("　")+'</small>';
+      body+=veins.map((v,i)=>{
+        const l=raid?.last.Field[i],owner=raid?.last.Owners[i];
+        return '<div class="dutyRow"><div>'+v+'脉'+(raid?'<small>攻胜 '+l.Wins.join(" / ")+'　失手 '+l.Losses.join(" / ")+'</small>':'')+
+          '</div>'+(over?(owner===0?"均分":owner>0?"我方":"敌方"):raid?button("attack","进攻",i):button("guard","驻守",i))+'</div>'
+      }).join("");
+      if(raid)body+=button("reset",over?"再演练一次":"重置演练");
+      body+=note("我方在前。先比攻胜，胜场相同再比净胜。正式夺脉开服第五天起逢周二、四、六 20:00 开放。")
+    }
+    show('<section id="warRoom" data-mode="'+mode+'"><small>本机演练 · 不发奖，不计榜</small><h2 id="place">'+(trio?"三阵斗法":"仙盟夺脉")+
+      '</h2><div class="thirdLinks">'+button("trio","三阵",0,trio)+button("mine","夺脉",0,!trio)+'</div><div role="status" id="warWarn"></div>'+body+'</section>',"thirdHall")
+  }
+  function run(op,n){
+    let mode=$("warRoom")?.dataset.mode||"trio",msg="";
+    if(!plans)plans=growth.formations?.slice()||[free,free.slice(2)+free.slice(0,2),free.slice(4)+free.slice(0,4)];
+    if(op==="trio"||op==="mine"){mode=op;first=-1}
+    if(op==="tab"){first=-1;tab=n}
+    if(op==="edit"){duel=null;first=-1}
+    if(op==="slot"){
+      if(first<0)first=n;
+      else{
+        const a=[...plans[tab]];
+        [a[first],a[n]]=[a[n],a[first]];
+        plans[tab]=a.join("");first=-1
+      }
+    }
+    if(op==="save"||op==="fight"){
+      if(plans[0]===plans[1])throw Error("前两阵招序相同，请调整。");
+      if(op==="fight")duel=call({...setup(),Op:"trio",Orders:plans});
+      else{
+        if(!commitGrowth({...growth,formations:plans.slice()}))return;
+        msg="已保存，不改变主线招序。"
+      }
+    }
+    if(op==="reset")raid=null;
+    if(op==="guard"&&!raid){
+      const s={guard:n,attempts:0,input:{...setup(),Orders:[free]},log:[]};
+      for(const i of [n,(n+1)%3]){
+        s.last=call({...s.input,Op:"guard",Floor:i+1,Field:s.last?.Field});
+        s.log.push(veins[i]+(s.last.Score[0]?"守住":"失守"))
+      }
+      raid=s
+    }
+    if(op==="attack"&&raid&&raid.attempts<2){
+      raid.last=call({...raid.input,Op:"mine",Floor:n+1,Field:raid.last.Field});
+      raid.log.push(veins[n]+(raid.last.Score[0]?"攻胜":"攻败"));raid.attempts++
+    }
+    paint(mode);$("warWarn").textContent=msg
+  }
+  document.addEventListener("click",async e=>{
+    const b=e.target.closest("[data-contest]");
+    if(!b||busy||savedRun||cleared<3)return;
+    busy=true;
+    try{
+      await loadGate();
+      if(b.isConnected&&!savedRun&&cleared>=3)run(b.dataset.contest,Number(b.dataset.n))
+    }catch(err){
+      if(!$("warWarn"))show('<h2 id="place">演练</h2><p id="warWarn"></p>',"thirdHall");
+      $("warWarn").textContent=err.message
+    }finally{busy=false}
+  })
+})();
 </script>
 <script>const pinned=['庚金破甲诀','青霄引雷诀','剑气化虹'];
 const ten=['火弹术',pinned[1],pinned[2],'凝气盾','归雁回春诀','刺剑术','赤焰指',pinned[0],'星引会心诀','扫剑诀'];
@@ -5531,7 +5651,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "26137b0b36c52836";
+  const release = "f52c030eb3a50228";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
