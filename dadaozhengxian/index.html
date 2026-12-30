@@ -860,6 +860,23 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet .dutyRow button:disabled { color:#bad8df; background:#0c2936 }
 #sheet .dutyRow strong { font-size:14px; color:#eac375 }
 #sheet .dutyLine { font:14px/1.6 sans-serif; margin:9px 0; color:#bee9e0 }
+#guildGate {
+  position:absolute; left:max(10px,env(safe-area-inset-left)); top:calc(var(--edge) + 186px);
+  z-index:3; display:flex; align-items:center; justify-content:center; gap:5px; width:103px; min-height:44px;
+  font:18px var(--brush); color:#fff0c9; border:1px solid #e0bb7d; border-radius:5px 14px;
+  background:linear-gradient(130deg,#34243c,#703754); box-shadow:inset 0 0 0 2px #2c172c,0 3px 8px #13263770
+}
+#guildGate svg { width:26px; height:26px; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linejoin:round }
+#window.clean #guildGate { visibility:hidden }
+@media (max-height:490px) and (orientation:landscape) { #guildGate { top:calc(var(--edge) + 162px) } }
+#sheet .clanTabs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin:12px 0 }
+#sheet .clanTabs button { padding:6px 0; font:clamp(16px,4.4vw,20px) var(--brush); margin:0; border:1px solid #b3975a6b; border-radius:4px; background:#142739 }
+#sheet .clanTabs [aria-pressed=true] { background:#655030; color:#ffe3aa; border-color:#e8c47f }
+#sheet #clan input { width:94%; padding:10px; margin:10px 0; background:#0d2335; color:#fff5d8; font-size:17px; border:1px solid #8ba2ad; border-radius:5px }
+#clan .huntMeter { height:10px; margin:10px 4px; border:1px solid #e1b47d80; background:#102738; border-radius:6px; overflow:hidden }
+#clan .huntMeter i { display:block; height:100%; background:linear-gradient(90deg,#db7549,#f4ce80) }
+#clan .huntNote { display:block; color:#d1e6e6; line-height:1.6; padding:7px 0; font-size:14px }
+#clan .huntNote:not(:empty) { border-bottom:1px solid #e4ca8333; margin-bottom:8px }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1466,6 +1483,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
     <button id="atlasOpen" data-hp="100,180,360,450,560,700,810,990,1250" aria-label="九境山河图"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 25 12 9l5 8L26 3l12 22ZM8 25l5-8 5 8M17 25l9-16 5 8M3 28h34"/><circle cx="7" cy="5" r="3" fill="currentColor" stroke="none"/></svg>九境图</button>
     <button id="honorGate" data-honor="power" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28h26M6 25V13h6v12m1 0V5h6v20m1 0v-8h6v8"/></svg>排行</button>
     <button id="dutyGate" data-duty="day" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v15H4zM7 2h13v15M7 9h7m-7 4h7m-7 4h4"/></svg>日课</button>
+    <button id="guildGate" data-guild="home" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 28V4m0 2q5-5 11-1t10 0v13q-5 4-10 0t-11 1M3 28h7m5-19 3 3-3 3-3-3Z"/></svg>仙盟</button>
     <button id="towerGate" data-tower="open" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v4M5 12l11-7 11 7H5Zm5 0v4l-6 4h24l-6-4v-4M9 20v4l-6 5h26l-6-5v-4M14 29v-5h4v5"/></svg>试剑塔</button>
     <button class="round" id="eye" aria-label="隐藏地名与控件" aria-pressed="false">
       <svg viewBox="0 0 24 24"><g class="hide"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></g><path class="reveal" d="M2 4h20v16H2zM6 8h12M6 12h6M6 16h10"/></svg>
@@ -2064,7 +2082,7 @@ function collectQi(reopen=character){
 }
 function lootLine(){
   const a=growth.idle;
-  return '玄铁 '+Math.floor(a.elapsed/(3*hourMs))+'　悟道丹 '+Math.floor(a.elapsed/(6*hourMs))+
+  return '玄铁 '+Math.floor(a.elapsed/(3*hourMs))+'　悟道丹 '+(Math.floor(a.elapsed/(6*hourMs))+(growth.guild?.pills??0))+
     '　寻道帖 '+postCount()
 }
 // V2.09 and older: settle with the original per-stage receipts and old clock.
@@ -2105,6 +2123,7 @@ function loadGrowth(it){
   if(cleared>30&&g.level<challengeAt(cleared-1).Layer)throw Error('通关进度高于修炼层数');
   validateThird(g);
   checkDuty(g);
+  checkGuild(g,cleared);
   validateBenefits(g);
   validateVault(g);
   validatePurse(g);
@@ -4536,7 +4555,7 @@ const cardsInfo={
 let hero=null;
 const newHero=()=>({name:'清宁',sex:'男',step:'register'});
 const heroName=()=>hero?.name??'清宁';
-const availableStones=(g,n)=>10+g.idle.stones+100*Math.max(0,n-10)+(g.tower?.Stones??0)+(g.duty?.stones??0)-(g.grove?arraySpent(g.grove):0);
+const availableStones=(g,n)=>10+g.idle.stones+100*Math.max(0,n-10)+(g.tower?.Stones??0)+(g.duty?.stones??0)+(g.guild?.stones??0)-(g.grove?arraySpent(g.grove):0);
 const stoneCount=()=>cleared>=3?availableStones(growth,cleared):hero?.step==='challenge'?10:0;
 const validTitle=t=>typeof t==='string'&&/^[\p{L}\p{Nd}·]{1,12}$/u.test(t);
 function validHero(h){
@@ -4689,6 +4708,7 @@ function honorSummary(){
   const ladder=growth.ladder?.state,t=growth.tower;
   return [
     heroName()+' · '+layerText(growth.level)+' · 战力 '+$('power').textContent,
+    ...(growth.guild?.team?['仙盟　'+growth.guild.team]:[]),
     '起手　'+[...free].slice(0,2).map(i=>queueNames[i]).join('、'),
     '斗法　'+(ladder?'第 '+ladder.Rank+' 名':'未挑战')+'　试剑塔　'+(t?.Best||0)+' 层'
   ]
@@ -4718,7 +4738,7 @@ function localHall(key){
       ${history.length?'<button data-share-bout="0">分享最近斗法战报</button>':''}
       <p class="hallNote">同服好友、私聊和世界频道需连接服务器。</p>`
   }else if(key==='guild'){
-    body='<p>仙盟联赛尚未开赛</p><p class="hallNote">按胜场和净胜矿脉数排名。</p>'
+    body='<button data-guild="home">前往仙盟</button><p>仙盟联赛尚未开赛</p><p class="hallNote">按胜场和净胜矿脉数排名。</p>'
   }else{
     const info={
       power:['战力 '+$('power').textContent,'按当前配装计算，切换装备会改变战力。','<button id="honorProfile">查看道身</button>'],
@@ -4823,6 +4843,7 @@ function currentDuty(){
   return {x,d,blocked,letters:Object.entries(x.pending)}
 }
 function dutyFlag(){
+  $("guildGate").hidden=!!savedRun||cleared<3;
   const gate=$('dutyGate');
   gate.hidden=!dutyOpen();
   if(gate.hidden)return;
@@ -4906,6 +4927,150 @@ document.addEventListener('click',e=>{
     note='已服用'+p.name+' · 聚灵阵灵气 +'+gain
   }else return;
   if(commitGrowth(next))dutyPage(tab,note)
+})
+</script>
+<script>// The fixed site has one real local hero. Never synthesize guild members,
+// global damage or a server rank. All combat and schedule rules come from Go.
+function checkGuild(g,n){
+  const a=g.guild;
+  if(a===undefined)return;
+  if(!a||n<3||![a.day,a.balance,a.stones,a.pills].every(validAmount)||!Array.isArray(a.log)||
+    !Array.isArray(a.retired)||typeof a.team!=='string'||typeof a.notice!=='string'||
+    (a.team&&(n<13||!validTitle(a.team)))||!a.bought||!Object.values(a.bought).every(validAmount)||
+    [a.world,a.relay].some(r=>r&&(!validAmount(r.Best)||!validAmount(r.Attempts)||r.Attempts>3||r.Day!==a.day||typeof r.Team!=='string'||r.Team&&!validTitle(r.Team)))||
+    a.log.some(r=>!r||!Number.isSafeInteger(r.delta)||!validAmount(r.left)||typeof r.reason!=='string'))
+    throw Error('仙盟记录异常')
+}
+const clanReady=()=>!savedRun&&cleared>=3;
+function localGuild(now=Date.now()){
+  const d=localDay(now);
+  const a=structuredClone(growth.guild||{day:d,team:'',retired:[],balance:0,stones:0,pills:0,bought:{},log:[],notice:''});
+  if(a.day<d)Object.assign(a,{day:d,sign:false,task:false,bought:{},world:null,relay:null,boss:null});
+  return a
+}
+function huntCall(a,op='',practice=false,now=Date.now()){
+  const gear=growth.gear,[roots,kit]=loadoutArgs(gear);
+  const raw=huntQingxuan(JSON.stringify({Now:now,Start:localDay(growth.idle.born),Name:heroName(),Order:free,
+    Level:growth.level,Gear:gear,Roots:roots,Kit:kit?JSON.parse(kit):undefined,Book:bookStage()===3,Op:op,
+    Prior:a[op]||undefined,Boss:a.boss||undefined,Team:a.team,Practice:practice}));
+  if(!raw||raw[0]!=='{')throw Error(raw||'首领暂不可用');
+  return JSON.parse(raw)
+}
+const clanTabs={home:'仙盟',store:'兑换',relay:'共斗',world:'万妖'};
+function clanPage(tab='home',msg='',leave=false){
+  if(!clanReady())return;
+  const a=localGuild(),c=huntCall(a),tasks=currentDuty(),signed=a.sign,team=a.team;
+  const blocked=c.Day!==a.day||tasks.blocked;
+  const button=(key,label,disabled=false,i='')=>`<button data-guild="${key}" data-i="${i}" ${disabled||blocked?'disabled':''}>${label}</button>`;
+  const row=(name,detail,right)=>`<div class="dutyRow"><div>${name}<small>${detail}</small></div>${right}</div>`;
+  const head=(title,text)=>`<div class="rankInfo"><strong>${title}</strong>${text}</div>`;
+  const meter=(n,max)=>`<div class="huntMeter"><i style="width:${Math.min(100,n*100/max)}%"></i></div>`;
+  let body='';
+  if(tab==='world'){
+    const w=a.world,n=w?.Attempts||0;
+    body=head(c.Title+' · 万妖伏诛',c.Rule+'<br>个人最高 '+(w?.Best||0)+'　已战 '+n+'/3')+
+      '<p class="hallNote">第二天起，周一、三、五晚 20:00 至 20:30 轮换，其他晚场未开放时按日历替补。无需入盟。</p>'+
+      row('首战归属',w?(w.Team||'无盟 · 仅个人成绩'):'尚未锁定',button('practice','试打'))+
+      button('fight',n===3?'次数已用完':c.World?'正式挑战':'当前未开场',!c.World||n===3)+
+      '<p class="hallNote">三次取最高，重打只补差额。本机只记自己的成绩，全服榜待联网开放。晚间福利已含在仙缘簿。</p>'
+  }else if(!team){
+    body=cleared<13?head('入盟条件','打通清玄宗后山第 3 战（地图 1-5-1）后开启。<br>当前已过 '+cleared+' / 13 战。'):
+      head('立下盟约','取一个 2 至 8 字的盟名。退出后保留个人贡献。')+
+      '<input id="guildName" maxlength="8" placeholder="请输入盟名" aria-label="盟名">'+button('create','创建仙盟');
+    body+='<p class="hallNote">本机角色可单独建盟。审批、盟聊和多人接力需连接服务器。</p>'+button('world','万妖伏诛 · 无盟也可试打')
+  }else if(tab==='store'){
+    body=head('贡献商店','个人贡献 '+a.balance+'　灵石 '+stoneCount()+'　已兑悟道丹 '+a.pills)+
+      c.Shop.map((o,i)=>{
+        const n=a.bought[o.Name]||0;
+        return row(o.Name+' × '+o.Count,o.Cost+' 贡献　今日 '+n+'/'+o.Limit,
+          button('exchange',n>=o.Limit?'已兑完':a.balance<o.Cost?'贡献不足':'兑换',n>=o.Limit||a.balance<o.Cost,i))
+      }).join('')+'<details class="rankRules"><summary>最近收支</summary><div id="clanLog"></div></details>'
+  }else if(tab==='relay'){
+    const locked=a.relay?.Attempts>0;
+    const hp=a.boss?.HP??c.RelayMax;
+    body=head('赤魇妖王',a.boss&&team!==a.relay.Team?'今日已代表原盟参战':
+      '气血 '+hp+' / '+c.RelayMax+'　复活 '+(a.boss?.Lives??1)+' 次'+meter(hp,c.RelayMax))+
+      row('今日接力','每人一次 · 贡献 +'+c.RelayPay,button('rehearse','试打',hp<=0||locked))+
+      button('join',locked?'今日已出战':c.Guild?'出战共斗':'入宗第二天开启',locked||!c.Guild)+
+      '<p class="hallNote">试打不消耗次数。正式出战保留妖王余血与复活次数。本机只记录自己的这一棒。</p>'
+  }else{
+    body=head(team,'盟主 · '+heroName()+'　个人贡献 '+a.balance)+
+      row('仙盟签到','每日 +'+c.SignPay+' 贡献',button('sign',signed?'已签':'签到',signed))+
+      row('日课有成','任两项日课 · +'+c.TaskPay+' 贡献',button('task',a.task?'已领':'领取',a.task||tasks.x.day.active<2))+
+      '<p id="noticeText" class="hallNote"></p><details class="rankRules"><summary>管理仙盟</summary>'+
+      '<input id="guildNotice" aria-label="盟内公告" maxlength="80" placeholder="填写公告">'+button('notice','更新公告')+
+      button('leave','解散仙盟')+'</details>';
+    if(leave)body+='<p class="hallNote">解散后原盟名停用，今日已用次数不返还。</p>'+button('quit','确认解散')+button('home','取消')
+  }
+  show(`<section id="clan" data-tab="${tab}" data-day="${c.Day}">
+    <small>本机试玩　·　入宗第 ${c.Age} 天</small><h2 id="place">${({home:'仙盟',store:'贡献商店',world:'万妖伏诛',relay:'仙盟共斗'})[tab]}</h2>
+    <div class="clanTabs">${Object.entries(clanTabs).map(([k,v])=>`<button data-guild="${k}" aria-pressed="${k===tab}">${v}</button>`).join('')}</div>
+    <span class="huntNote" id="huntResult" role="status"></span>${body}</section>`,'thirdHall');
+  $('huntResult').textContent=blocked?'请校准时间后再操作':msg;
+  if($('noticeText'))$('noticeText').textContent='盟内公告　'+(a.notice||'暂无公告');
+  if($('clanLog'))for(const entry of a.log){
+    const line=document.createElement('p');
+    line.textContent=entry.reason+'　'+(entry.delta>0?'+':'')+entry.delta+'　余 '+entry.left;
+    $('clanLog').append(line)
+  }
+}
+let clanBusy=false;
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-guild]');
+  if(!b||b.disabled||!clanReady()||clanBusy)return;
+  const op=b.dataset.guild;
+  clanBusy=true;
+  try{
+    await loadGate();
+    if(!b.isConnected||!clanReady())return;
+    if(Object.hasOwn(clanTabs,op))return clanPage(op);
+    const el=b.closest('#clan');
+    if(!el)return;
+    const tab=el.dataset.tab,now=Date.now(),a=localGuild(now),c=huntCall(a,'',false,now);
+    if(c.Day!==a.day||c.Day!==Number(el.dataset.day)||currentDuty().blocked)return clanPage(tab,'日期已更新，请重新核对');
+    let msg='';
+    function change(reason,delta){
+      a.balance+=delta;
+      a.log.unshift({reason,delta,left:a.balance});
+      a.log.length=Math.min(a.log.length,30);
+      msg=reason+'　贡献 '+(delta>0?'+':'')+delta
+    }
+    if(op==='create'&&!a.team&&cleared>=13){
+      const name=$('guildName').value.trim();
+      if(!/^[\p{L}\p{Nd}]{2,8}$/u.test(name)||a.retired.includes(name))return clanPage(tab,'请换一个 2 至 8 字的可用盟名');
+      a.team=name;msg='已创建'+name
+    }else if(['fight','practice','join','rehearse'].includes(op)){
+      const k=op==='fight'||op==='practice'?'world':'relay',practice=op==='practice'||op==='rehearse';
+      const x=huntCall(a,k,practice,now);
+      msg=(practice?'试打 · ':'')+x.Rounds+' 回合　有效伤害 '+x.Damage+'　我方余血 '+x.Remaining[0];
+      if(practice)return clanPage(tab,msg+'　未计入成绩');
+      a[k]=x.Record;
+      if(k==='relay'){
+        a.boss=x.Boss;
+        const fight=msg;
+        change('仙盟共斗',c.RelayPay);
+        msg=fight+'　'+msg
+      }else msg+='　纪录增加 '+x.Added
+    }else if(!a.team)return;
+    else if(op==='sign'&&!a.sign){a.sign=true;change('签到',c.SignPay)}
+    else if(op==='task'&&!a.task&&currentDuty().x.day.active>=2){a.task=true;change('日课',c.TaskPay)}
+    else if(op==='exchange'){
+      const o=c.Shop[Number(b.dataset.i)];
+      if(!o||a.balance<o.Cost||(a.bought[o.Name]||0)>=o.Limit)return;
+      a.bought[o.Name]=(a.bought[o.Name]||0)+1;
+      if(o.Name==='灵石')a.stones+=o.Count;
+      else if(o.Name==='悟道丹')a.pills+=o.Count;
+      else return;
+      change(o.Name+' +'+o.Count,-o.Cost)
+    }else if(op==='notice'){a.notice=$('guildNotice').value.trim();msg='已更新公告'}
+    else if(op==='leave')return clanPage(tab,'',true);
+    else if(op==='quit'){a.retired.push(a.team);a.team=a.notice='';msg='已解散，保留个人贡献'}
+    else return;
+    if(commitGrowth({...growth,guild:a}))clanPage(tab,msg)
+  }catch(e){
+    if($('huntResult'))$('huntResult').textContent=e.message;
+    else show('<h2 id="place">仙盟</h2><p>载入失败，请稍后再试。</p>','thirdHall')
+  }finally{clanBusy=false}
 })
 </script>
 <script>const pinned=['庚金破甲诀','青霄引雷诀','剑气化虹'];
@@ -5236,7 +5401,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "a975a568fe70b36c";
+  const release = "a609075d05d3ab55";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
