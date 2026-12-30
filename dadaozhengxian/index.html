@@ -921,7 +921,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #warRoom button.warPrimary { background:linear-gradient(#86492a,#602923); border:1px solid #c6985f; padding:10px 22px; color:#ffe2af }
 #warWarn { color:#ffcb80; font-size:15px }
 
-#sheet #warRoom .thirdLinks { display:grid;grid-template-columns:repeat(3,1fr) }
+#sheet #warRoom .thirdLinks { display:grid;grid-template-columns:repeat(4,1fr) }
 #sheet #warRoom .thirdLinks button { width:100% }
 #sheet .summitLink { margin-top:10px; width:100%; border:1px solid #bc985e; background:linear-gradient(110deg,#323d4d,#864c34); font-size:19px }
 #summitRoom small { color:#c6dad8; font:13px/1.6 sans-serif }
@@ -938,6 +938,23 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet .summitRow button {display:block;width:100%;border:none;color:#b5f5e5;background:#0b2536a1;margin:2px 0}
 #summitMove {background:#0b1f2f;padding:12px 5px}
 #summitRange {width:93%; margin:12px 0 0; accent-color:#e6bc7f;min-height:32px}
+
+#frontRoom small { color:#becfce; font:13px/1.65 sans-serif }
+#frontRoom .frontScroll { padding:12px 6px; border-block:1px solid #c698527d; margin-bottom:10px;
+  background:linear-gradient(90deg,#0a413ce6,#102538bd 52%,#5e2932ed),url('summit.webp') center/cover }
+#frontRoom .frontScroll b { color:#ffe2a2;font:24px/1.4 var(--brush) }
+#frontRoom .frontScroll .summitPair { font-size:20px }
+#sheet #frontRoom button { min-height:42px;font-size:17px;padding:5px;line-height:1.35 }
+#sheet #frontRoom .clanTabs { grid-template-columns:repeat(3,minmax(0,1fr));gap:5px }
+#sheet #frontRoom .frontSites button { background:#0e293c;color:#d7ebe4;border:1px solid #675c46;padding:10px 0 }
+#sheet #frontRoom .frontSites button[aria-pressed=true], #sheet #frontRoom .summitDeck button[aria-pressed=true] { border-color:#f6cc8e;background:#2c5856;color:#ffdd94 }
+#sheet #frontRoom .summitDeck { margin:8px auto 14px }
+#sheet #frontRoom .summitDeck button { background:#0a2335;color:#ffdfa0;font-size:16px; border:1px solid #ae925050 }
+#sheet #frontRoom .summitRow button { font-size:16px }
+#frontRoom .frontVictor { color:#f6cf82 }
+#frontRoom > small:first-child { display:block; padding-inline:24px; font-size:12px; letter-spacing:0 }
+#frontRoom .frontScroll .summitPair { grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr) }
+#frontRoom .frontScroll .summitPair b { white-space:nowrap; letter-spacing:0 }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -2406,7 +2423,7 @@ function rankHall(seat=0){
     '<p>已登顶。真人积分对战需连接本服。</p>';
   const recent=(growth.ladder?.history??[]).map((r,i)=>`<button data-hall="past" data-val="${i}"><span>第 ${r.seat} 名 · ${['胜','负','平'][r.winner]}</span><span>战报 ›</span></button>`).join('');
   show(`<small>斗法台 · 本机试炼</small><h2 id="place">问道天榜</h2>${hallTabs('rank')}
-    ${seat?'':rankLeaders(s.Rank,choices)+'<button class="summitLink" data-summit="open">诸仙论道　›</button>'}
+    ${seat?'':rankLeaders(s.Rank,choices)+'<button class="summitLink" data-summit="open">诸仙论道　›</button><button class="summitLink" data-frontier="open">跨服争锋　›</button>'}
     <section class="rankInfo tier"><strong>第 ${s.Rank} 名</strong><div>历史最高 ${s.Best}　周积分 ${s.Points}</div>
     <div>自然次数 ${s.Natural} / 6　·　${time}</div>
     <div>仙玉 ${crystals()}　今日已购 ${s.Bought}　可买 ${50-s.Bought}</div></section>
@@ -5288,7 +5305,7 @@ document.addEventListener("click",async e=>{
       body+=note("我方在前。先比攻胜，胜场相同再比净胜。正式夺脉开服第五天起逢周二、四、六 20:00 开放。")
     }
     show('<section id="warRoom" data-mode="'+mode+'"><small>本机演练 · 不发奖，不计榜</small><h2 id="place">'+(trio?"三阵斗法":"仙盟夺脉")+
-      '</h2><div class="thirdLinks">'+button("trio","三阵",0,trio)+button("mine","夺脉",0,!trio)+'<button data-summit="open">论道</button></div><div role="status" id="warWarn"></div>'+body+'</section>',"thirdHall")
+      '</h2><div class="thirdLinks">'+button("trio","三阵",0,trio)+button("mine","夺脉",0,!trio)+'<button data-summit="open">论道</button><button data-frontier="open">跨服</button></div><div role="status" id="warWarn"></div>'+body+'</section>',"thirdHall")
   }
   function run(op,n){
     let mode=$("warRoom")?.dataset.mode||"trio",msg="";
@@ -5439,6 +5456,108 @@ document.addEventListener("click",async e=>{
     }catch(err){
       frame('<p id="summitError"></p>'+b("reset","返回"));
       $("summitError").textContent=err.message
+    }finally{busy=false}
+  })
+})();
+</script>
+<script>// Offline preview only. Orders are copies, never saved to the player's lineup.
+(()=>{
+  const sites=["照雪关","栖霞渡","天枢峰"];
+  const b=(op,label,i=0,on=false)=>'<button data-frontier="'+op+'" data-i="'+i+'" aria-pressed="'+on+'">'+label+'</button>';
+  const note=s=>'<p class="hallNote">'+s+'</p>';
+  const row=(x,y,z)=>'<div class="summitPair"><span>'+x+'</span><b>'+y+'</b><span>'+z+'</span></div>';
+  const banner=(score,sub)=>'<div class="frontScroll">'+row("青岚",score,"赤霞")+'<small>'+sub+'</small></div>';
+  const frame=body=>show('<section id="frontRoom"><small>本机演练　·　不发奖</small><h2 id="place">'+
+    (team?"跨服仙盟战":"跨服斗法")+'</h2>'+body+'</section>',"thirdHall");
+  let team=false,lane=0,slot=-1,plans,solo,war,busy=false;
+  const result=()=>team?war:solo;
+  function init(){
+    team=false;lane=0;slot=-1;solo=war=null;
+    plans=growth.formations?.slice()||[free,free.slice(2)+free.slice(0,2),free.slice(4)+free.slice(0,4)];
+    plans[0]=free
+  }
+  function prepare(){
+    const tabs=team?'<div class="clanTabs frontSites">'+sites.map((s,i)=>b("site",s,i,i===lane)).join("")+'</div>':"";
+    frame(banner("对",team?"每地一阵　·　夺下两地即胜":"同境傀儡　·　个人赛后开放仙盟战")+tabs+
+      note((team?sites[lane]+" · ":"")+"点两招换位，仅本次演练生效。")+
+      '<div class="summitDeck">'+[...plans[lane]].map((n,i)=>b("slot",(i+1)+"　"+queueNames[n],i,slot===i)).join("")+'</div>'+
+      '<button class="primary" data-frontier="start">'+(team?"三地出战":"锁阵出战")+'</button>'+
+      (team?note("演练由你布置三阵，正式比赛由三位盟友各守一地。"):
+      '<details class="rankRules"><summary>联网参赛规则</summary><p>开服第十五天起，按服龄与活跃人数划分战区。周一换季，季内分组不变。战区首场个人赛结算后开启仙盟战。奖励由原服传书送达，本服斗法台席位不变。</p></details>')+
+      (team?b("solo","查看个人赛"):""))
+  }
+  function play(){
+    const gear=growth.gear,[roots,kit]=loadoutArgs(gear);
+    const raw=frontierQingxuan(JSON.stringify({Name:heroName(),Level:growth.level,Orders:plans.slice(0,team?3:1),
+      Seed:crypto.getRandomValues(new Uint32Array(1))[0],Gear:gear,Roots:roots,Kit:kit?JSON.parse(kit):undefined,Book:bookStage()===3}));
+    if(!raw||raw[0]!=="{")throw Error(raw||"暂时无法开赛");
+    if(team)war=JSON.parse(raw);else solo=JSON.parse(raw);
+    draw()
+  }
+  function draw(){
+    const d=result();
+    frame(banner(d.Held.join("∶"),(d.Winner===0?"青岚 · 我方胜出":"赤霞 · 对方胜出")+(team?"　占领 "+d.Held[d.Winner]+" 地":"　仙盟战已开放"))+
+      d.Points.map((p,i)=>'<div class="summitRow">'+row(team?sites[i]:"个人赛",p.Winner===0?"我方":"对方",p.Reason)+
+        b("replay",p.Rounds+" 回合　·　逐招回放　›",i)+'</div>').join("")+
+      (team?b("again","重新布防")+b("solo","查看个人赛"):'<button class="primary" data-frontier="team">'+(war?"查看三地战报":"前往仙盟战")+'</button>')+
+      b("reset","重开演练"))
+  }
+  function replay(i){
+    const d=result(),p=d.Points[i],moves=d.Replays[i].Moves;
+    frame(banner(team?sites[i]:"个人",(p.Winner===0?"青岚":"赤霞")+"胜　·　"+p.Reason)+
+      '<div id="summitMove" aria-live="polite"></div><input aria-label="回放进度" id="summitRange" type="range" min="1" max="'+moves.length+'" value="1">'+
+      '<div class="clanTabs">'+b("prev","上一招")+b("auto","连播")+b("next","下一招")+'</div>'+b("back","返回战报"));
+    const root=$("summitMove"),range=$("summitRange"),control=op=>document.querySelector('[data-frontier="'+op+'"]');
+    const auto=control("auto");
+    let timer;
+    function stop(){clearInterval(timer);timer=null;auto.textContent="连播"}
+    function paint(n){
+      const k=Math.max(1,Math.min(moves.length,n)),x=moves[k-1];
+      const move=x.Slot>0&&!["普攻","定身"].includes(x.Spell)?queueNames[d.Orders[i][x.Side][x.Slot-1]]:x.Spell;
+      range.value=k;
+      root.innerHTML='<small>第 '+x.Round+' 回合　·　'+k+' / '+moves.length+'</small><b>'+(x.Side?"赤霞":"青岚")+"　"+move+'</b>'+
+        row(x.HP[0],"气血",x.HP[1])+row(x.Mana[0],"法力",x.Mana[1]);
+      if(k===moves.length)stop()
+    }
+    range.oninput=()=>{stop();paint(Number(range.value))};
+    control("prev").onclick=()=>{stop();paint(Number(range.value)-1)};
+    control("next").onclick=()=>{stop();paint(Number(range.value)+1)};
+    auto.onclick=()=>{
+      if(timer)return stop();
+      if(Number(range.value)===moves.length)paint(1);
+      auto.textContent="暂停";
+      timer=setInterval(()=>root.isConnected&&$("detail").open?paint(Number(range.value)+1):stop(),850)
+    };
+    paint(1)
+  }
+  document.addEventListener("click",async e=>{
+    const el=e.target.closest("[data-frontier]");
+    if(!el||savedRun||cleared<3||busy)return;
+    const op=el.dataset.frontier,i=Number(el.dataset.i);
+    if(["prev","next","auto"].includes(op))return;
+    busy=true;
+    try{
+      if(op==="open"||op==="reset"){init();return prepare()}
+      if(op==="team"||op==="solo"){
+        team=op==="team";slot=-1;lane=0;
+        return result()?draw():prepare()
+      }
+      if(op==="again"){war=null;slot=-1;return prepare()}
+      if(op==="site"){lane=i;slot=-1}
+      if(op==="slot"){
+        if(slot<0)slot=i;
+        else{
+          const a=[...plans[lane]];
+          [a[i],a[slot]]=[a[slot],a[i]];plans[lane]=a.join("");slot=-1
+        }
+      }
+      if(op==="start"){await loadGate();if(el.isConnected&&!savedRun)return play();return}
+      if(op==="replay")return replay(i);
+      if(op==="back")return draw();
+      prepare()
+    }catch(err){
+      frame('<p id="frontError"></p>'+b("reset","返回"));
+      $("frontError").textContent=err.message
     }finally{busy=false}
   })
 })();
@@ -5771,7 +5890,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "1bebf3ad8aa1cb4e";
+  const release = "aeb2532a979bf88e";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
