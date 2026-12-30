@@ -825,6 +825,25 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet .towerLast { padding:10px 6px; border-block:1px solid #bcab754d; color:#c3ede0; line-height:1.65; font-size:15px }
 #sheet .towerLast b { color:#ffe2a2 }
 @media (max-height:490px) and (orientation:landscape) { #towerGate { top:calc(var(--edge) + 110px) } }
+#honorGate {
+  position:absolute; pointer-events:auto; z-index:3; top:calc(var(--edge) + 134px);
+  left:calc(max(10px,env(safe-area-inset-left)) + 114px); display:flex; align-items:center; gap:4px;
+  color:#ffebbc; border:1px solid #dfbf7f; border-radius:5px 14px; background:linear-gradient(130deg,#453327f7,#774321ed);
+  font:18px var(--brush); padding:5px 9px; min-height:44px; box-shadow:inset 0 0 0 2px #281f17,0 3px 8px #13263770
+}
+#honorGate svg { width:26px; height:26px; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linejoin:round }
+#window.clean #honorGate { visibility:hidden }
+@media (max-height:490px) and (orientation:landscape) { #honorGate { top:calc(var(--edge) + 110px) } }
+#sheet .honorTabs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin:12px 0 }
+#sheet .honorTabs button { min-width:0; margin:0; padding:6px 0; min-height:41px; font:clamp(14px,4vw,18px) var(--brush); border:1px solid #c5d7d448; border-radius:5px; background:#122e3d; color:#d8ede7 }
+#sheet .honorTabs button:nth-last-child(-n+2) { grid-column:span 2 }
+#sheet .honorTabs [aria-pressed=true] { border-color:#efc989; color:#ffdda1; background:#564633 }
+#sheet .scoreList { padding:0; list-style:none }
+#sheet .scoreList li { display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #cadeda34; text-align:left }
+#sheet .scoreList b { color:#ffdfab; font:21px var(--brush) }
+#sheet .scoreList small { display:block; font:13px/1.6 sans-serif; color:#c4ddde }
+#sheet .scoreList em { color:#b7f3dc; font:17px serif }
+#shareText { display:block; width:100%; min-height:155px; margin:20px 0; padding:12px; resize:vertical; color:#fff1d4; border:1px solid #dbbf8560; background:#081b2e; font:16px/1.7 serif }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1429,6 +1448,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
     </div>
   </header>
     <button id="atlasOpen" data-hp="100,180,360,450,560,700,810,990,1250" aria-label="九境山河图"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 25 12 9l5 8L26 3l12 22ZM8 25l5-8 5 8M17 25l9-16 5 8M3 28h34"/><circle cx="7" cy="5" r="3" fill="currentColor" stroke="none"/></svg>九境图</button>
+    <button id="honorGate" data-honor="power" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28h26M6 25V13h6v12m1 0V5h6v20m1 0v-8h6v8"/></svg>排行</button>
     <button id="towerGate" data-tower="open" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v4M5 12l11-7 11 7H5Zm5 0v4l-6 4h24l-6-4v-4M9 20v4l-6 5h26l-6-5v-4M14 29v-5h4v5"/></svg>试剑塔</button>
     <button class="round" id="eye" aria-label="隐藏地名与控件" aria-pressed="false">
       <svg viewBox="0 0 24 24"><g class="hide"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></g><path class="reveal" d="M2 4h20v16H2zM6 8h12M6 12h6M6 16h10"/></svg>
@@ -2121,6 +2141,7 @@ function character(){
     ${growth.grove?'<button class="kit" data-act="roots">五行灵根 · 暴伤 '+statsAt().CritDamage/100+'%</button>':''}
     ${k>=11?`<p>开战气血 ${statsAt().CombatHP} · 开战攻击 ${statsAt().CombatAttack}</p>`:''}
     <p>${note}</p>`,k===10?'前往筑基':ready?'突破':hasCave()?'回洞府':advanced?'继续历练':'返回山门',k===10?'foundation':ready?'advance':hasCave()?'cave':advanced?'path':'close');
+  if(!savedRun&&cleared>=3)$('sheet').insertAdjacentHTML('beforeend','<button data-honor="card">我的名片 · 排行大厅</button>');
   if(!savedRun)$('sheet').insertAdjacentHTML('beforeend','<button class="fine" data-act="originTour">重温创角与序章</button>');
   if(ready){
     dialog.classList.add('promotion');
@@ -2298,6 +2319,7 @@ function rankResult(rec){
     <div>挑战 +${r.Participation}　名次 +${r.Base}　首次 +${r.Bonus}</div>
     <div>购次 −${r.Price}　仙玉 ${r.Before} → ${r.Balance}</div></section>
     <p>逐招战报　·　己方 / 守方余血</p><div class="rankMoves">${moves}</div>
+    <button data-share-bout="${growth.ladder.history.indexOf(rec)}">分享战报</button>
     <button class="primary" data-hall="rank">返回斗法台</button>`,'thirdHall')
 }
 let hallBusy=false;
@@ -4111,6 +4133,7 @@ function refresh(write=true) {
   $('treasure').firstElementChild.textContent=growth.level>=11?'法宝阁':'临水阁';
   const access=growth.level>=3&&!savedRun;
   $('thirdGate').hidden=!access;
+  $('honorGate').hidden=cleared<3||!!savedRun;
   $('towerGate').hidden=!access||growth.level<5;
   document.querySelector('#wealth .location').hidden=access;
   $('studyGate').classList.toggle('unread',access&&bookStage()<3);
@@ -4622,6 +4645,97 @@ function backFromOrigin(){
   else dialog.close()
 }
 </script>
+<script>// Local saves never enter a shard. Show actual holdings with the server's
+// scorer, and let players copy only information from their settled records.
+const honorLabels={power:'战力',realm:'境界',arena:'斗法',tower:'登仙录',manual:'主修功法',passive:'被动功法',spell:'神通',relic:'法宝',guild:'仙盟联赛',card:'我的名片'};
+const honorRules={
+  manual:'已学主修取最高一门，遁术不计。',
+  passive:'每门已学被动计一次，共修不再加分。',
+  spell:'取最高六门不同神通，法术、格位等级和招序不计。',
+  relic:'攻击、防御、辅助、鞋子各取最高一件，同分再看部位等级。'
+};
+function localScores(){
+  const cards=[];
+  if(bookStage()===3)cards.push({Kind:'passive',Name:'引气诀',Grade:'黄阶',Stars:1});
+  function add(key,stars){
+    const a=relics[key];
+    cards.push({Kind:'relic',Name:a.title,Grade:a.rank,Stars:stars,Part:a.part,Level:1})
+  }
+  if(cleared>=8)route.Items.forEach(k=>add(k,1));
+  if(growth.level>=11)Object.entries(vault().bag).forEach(([k,r])=>add(k,r.star));
+  return JSON.parse(scoreQingxuan(JSON.stringify(cards)))
+}
+function honorSummary(){
+  const ladder=growth.ladder?.state,t=growth.tower;
+  return [
+    heroName()+' · '+layerText(growth.level)+' · 战力 '+$('power').textContent,
+    '起手　'+[...free].slice(0,2).map(i=>queueNames[i]).join('、'),
+    '斗法　'+(ladder?'第 '+ladder.Rank+' 名':'未挑战')+'　试剑塔　'+(t?.Best||0)+' 层'
+  ]
+}
+function copyPreview(text){
+  show('<small>大道争仙 · 本机试玩</small><h2 id="place">分享预览</h2><textarea readonly id="shareText" aria-label="分享内容"></textarea><button class="primary" id="copyHonor">复制文字</button><p id="copyInfo" role="status">复制后由你选择发给谁。</p><button data-honor="card">返回名片</button>','thirdHall honorPanel');
+  $('shareText').value='《大道争仙》本机试玩\n'+text;
+  $('copyHonor').onclick=async()=>{
+    const el=$('shareText'),info=$('copyInfo');
+    try{await navigator.clipboard.writeText(el.value);info.textContent='已复制'}
+    catch{el.focus();el.select();info.textContent='请长按复制选中的文字'}
+  }
+}
+function localHall(key){
+  const scores=localScores(),r=scores[key],ladder=growth.ladder?.state,t=growth.tower;
+  let body='';
+  if(r){
+    const rows=(r.Items||[]).map(c=>`<li><div><b>${c.Name}</b><small>${c.Part?c.Part+' · ':''}${c.Grade} · ${c.Stars} 星</small></div><em>${c.Points} 分</em></li>`).join('');
+    body=`<div class="rankInfo"><strong>${honorLabels[key]}榜 · ${r.Score} 分</strong>${honorRules[key]}</div>
+      ${rows?'<ul class="scoreList">'+rows+'</ul>':'<p>暂无可计分藏品</p>'}
+      <details class="rankRules"><summary>计分说明</summary><p>永久持有且可用的藏品才计分，残卷、重复本和试用不计。每升一星加 10 分，6、11、16、20 星各再加 10 分。分数只用于本榜。</p></details>`
+  }else if(key==='card'){
+    const history=growth.ladder?.history||[];
+    body=`<div class="rankInfo"><strong id="honorName"></strong>${layerText(growth.level)} · 战力 ${$('power').textContent}
+      <br>${honorSummary().slice(1).join('<br>')}</div>
+      <button data-honor-copy>复制名片</button>
+      ${history.length?'<button data-share-bout="0">分享最近斗法战报</button>':''}
+      <p class="hallNote">同服好友、私聊和世界频道需连接服务器。</p>`
+  }else if(key==='guild'){
+    body='<p>仙盟联赛尚未开赛</p><p class="hallNote">按胜场和净胜矿脉数排名。</p>'
+  }else{
+    const info={
+      power:['战力 '+$('power').textContent,'按当前配装计算，切换装备会改变战力。','<button id="honorProfile">查看道身</button>'],
+      realm:[layerText(growth.level),'灵气 '+spirit()+' / '+threshold(),''],
+      arena:[ladder?'第 '+ladder.Rank+' 名':'问道天榜','按当前席位排名，周选拔积分另计。',growth.level>=3?'<button data-hall="rank">前往斗法台</button>':'炼气三层开放'],
+      tower:['试剑塔 · 已过 '+(t?.Best||0)+' 层',t?.Best?'最高层行动 '+t.Actions+' 次':'同层按行动次数从少到多排列。',growth.level>=5?'<button data-tower="open">前往试剑塔</button>':'炼气五层开放']
+    }[key];
+    body=`<div class="rankInfo"><strong>${info[0]}</strong>${info[1]}</div>${info[2]}`
+  }
+  const tabs=Object.entries(honorLabels).map(([k,label])=>`<button data-honor="${k}" aria-pressed="${key===k}">${label}</button>`).join('');
+  show(`<small>清玄宗 · 本机纪录</small><h2 id="place">排行大厅</h2>
+    <div class="honorTabs">${tabs}</div>${body}
+    <p class="hallNote">本机进度不参与同服排行 · ${new Date().toLocaleTimeString('zh-CN',{hour12:false})}</p>`,'thirdHall honorPanel');
+  if($('honorName'))$('honorName').textContent=heroName();
+  if($('honorProfile'))$('honorProfile').onclick=character
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-honor],[data-share-bout],[data-honor-copy]');
+  if(!b||savedRun||cleared<3)return;
+  if(b.hasAttribute('data-honor-copy'))return copyPreview(honorSummary().join('\n'));
+  if(b.hasAttribute('data-share-bout')){
+    const rec=growth.ladder?.history[Number(b.dataset.shareBout)];
+    if(!rec)return;
+    const moves=rec.moves.map(t=>t.Round+'回 '+(t.Side?'守':'攻')+' · '+t.Spell+'　余血 '+t.HP.join(' / '));
+    return copyPreview(['问道天榜 · 第 '+rec.seat+' 名守榜傀儡',['胜','负','平'][rec.winner]+' · '+rec.receipt.From+' → '+rec.receipt.To+' 名',...moves].join('\n'))
+  }
+  if(hallBusy)return;
+  hallBusy=true;
+  try{
+    await loadGate();
+    if(!savedRun&&cleared>=3)localHall(b.dataset.honor)
+  }catch(e){
+    show('<h2 id="place">排行大厅</h2><p id="honorError"></p>','thirdHall');
+    $('honorError').textContent=e.message
+  }finally{hallBusy=false}
+});
+</script>
 <script>const pinned=['庚金破甲诀','青霄引雷诀','剑气化虹'];
 const ten=['火弹术',pinned[1],pinned[2],'凝气盾','归雁回春诀','刺剑术','赤焰指',pinned[0],'星引会心诀','扫剑诀'];
 const rare=[pinned[0],'一气分光化剑','一剑开天','紫霄灭世神雷'];
@@ -4950,7 +5064,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "e7ce5c98b79b543d";
+  const release = "30a6e6b9eb5906ee";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
