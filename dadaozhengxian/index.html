@@ -894,6 +894,15 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #crossing .wake { height:8px; border:1px solid #ceaf6d; background:#102739; border-radius:6px; margin:14px 2px; overflow:hidden }
 #crossing .wake i { display:block; height:100%; background:linear-gradient(90deg,#539998,#ecd496) }
 #sheet #crossing .dutyRow small { font-size:13px; line-height:1.5; letter-spacing:0 }
+/* Keep the moving map plaques below the three fixed rows of shortcuts. */
+@media (orientation:portrait) {
+  #window:has(#peakGate:not([hidden])) .pin {
+    top:max(var(--y),calc(var(--edge) + 292px + var(--h) * .46))
+  }
+  #window:has(#peakGate:not([hidden])) #road {
+    top:max(var(--y),calc(var(--edge) + 292px))
+  }
+}
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -5522,7 +5531,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "8a78d0d5c659af6b";
+  const release = "26137b0b36c52836";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
