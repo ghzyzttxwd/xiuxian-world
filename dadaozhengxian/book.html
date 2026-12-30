@@ -633,7 +633,7 @@ const items = [
   {"id":"D01","name":"轻身术","kind":"escapes","rank":"黄阶","grade":1,"sheet":"steps","slot":0,"w":4,"h":4},
   {"id":"D02","name":"穿林步","kind":"escapes","rank":"黄阶","grade":1,"sheet":"steps","slot":1,"w":4,"h":4},
   {"id":"D03","name":"踏苇步","kind":"escapes","rank":"黄阶","grade":1,"sheet":"steps","slot":2,"w":4,"h":4},
-  {"id":"P01","name":"引气诀","kind":"passives","rank":"黄阶","grade":1,"unlock":"炼气4层","sheet":"breath","slot":5,"w":4,"h":4},
+  {"id":"P01","name":"引气诀","kind":"passives","rank":"黄阶","grade":1,"unlock":"炼气3层","sheet":"breath","slot":5,"w":4,"h":4},
   {"id":"P02","name":"铁衣功","kind":"passives","rank":"黄阶","grade":1,"unlock":"炼气6层","sheet":"breath","slot":6,"w":4,"h":4},
   {"id":"P03","name":"养血经","kind":"passives","rank":"黄阶","grade":1,"unlock":"炼气9层","sheet":"breath","slot":7,"w":4,"h":4}
 ];
@@ -803,12 +803,17 @@ function paint(canvas,id,phase){
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
 }
 </script><script>// Portrait collectibles use the same star palette and clock as the jade cards.
+function unlockText(item){
+ if(!item.unlock)return '';
+ if(item.id!=='P01')return item.unlock+'开放';
+ return item.unlock+(window.name==='P01-learned'?' · 已学一星':' · 教学免费兑换');
+}
 function itemFace(item,level,big){
  const {name,id,grade,kind,rank,part,sheet,slot,w,h}=item;
  const type=part||({manuals:'主修功法',escapes:'遁术',passives:'被动功法'})[kind];
  const size=big?520:156;
  const fx=grade===7?'<canvas data-item="'+id+'" width="'+size+'" height="'+size+'"></canvas>':'';
- const label=rank+' · '+type+(item.unlock?' · '+item.unlock+'可购':'');
+ const label=rank+' · '+type+(item.unlock?' · '+unlockText(item):'');
  const pos=(slot%w)*100/(w-1)+'% '+Math.floor(slot/w)*100/(h-1)+'%';
  const stars=rank==='普通法器'?'':starRow(level);
  return '<span class="collectible grade'+grade+'" role="img" aria-label="'+name+' '+label+(stars?' '+level+'星':'')+'">'+
@@ -1223,7 +1228,7 @@ function prepareDetail(card){
  if(!viewer.open)el('star').value=select.value;
  el('title').textContent=card.name;
  el('identity').textContent=card.kind?
-  [card.rank,card.part||({manuals:'主修功法',escapes:'遁术',passives:'被动功法'})[card.kind],card.unlock&&card.unlock+'可购'].filter(Boolean).join(' · '):
+  [card.rank,card.part||({manuals:'主修功法',escapes:'遁术',passives:'被动功法'})[card.kind],unlockText(card)].filter(Boolean).join(' · '):
   [grades[card.grade],...d.tags].join(' · ');
  el('fixed').textContent=!d.stats.length?'普通法器 · 不可升星':'';
  el('star').hidden=el('compare').hidden=isFixed(d);
@@ -1320,7 +1325,7 @@ function render(){
   const group=results.filter(x=>x.grade===n);
   if(!group.length)return '';
   return '<section><h2>'+labels[n]+'<span>'+group.length+'</span></h2><div class="grid">'+group.map(x=>
-   '<button aria-label="查看'+x.name+'" data-n="'+results.indexOf(x)+'">'+face(x,+select.value)+'</button>').join('')+'</div></section>';
+   '<button '+(x.id==='P01'&&window.name==='P01-learned'?'style="outline:2px solid #f3d68a" title="已学习一星" ':'')+'aria-label="查看'+x.name+'" data-n="'+results.indexOf(x)+'">'+face(x,+select.value)+(x.id==='P01'&&window.name==='P01-learned'?'<small style="display:block;color:#ffe3a4">已学一星</small>':'')+'</button>').join('')+'</div></section>';
  }).join('')||'<p>本类中没有这件藏品。</p><button id="clear">查看全部</button>';
  library.querySelectorAll('canvas').forEach(c=>monitor.observe(c));
 }

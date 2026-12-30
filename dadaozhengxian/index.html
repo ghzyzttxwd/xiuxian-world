@@ -740,6 +740,43 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet #sparLog+p { color:var(--gold); margin-top:14px }
 #sheet #sparLog+p span { color:#9cbecc; font:12px monospace }
 #detail.exhibition p { font-size:13px; margin:6px 0 10px }
+
+#thirdGate,.thirdLinks,.pointSeat { display:flex; justify-content:center; gap:8px; pointer-events:auto }
+#thirdGate { margin-top:4px; gap:5px }
+#thirdGate button { min-height:37px; padding:4px 9px; border:1px solid #edd6a598; border-radius:4px; color:#ffebbf; background:linear-gradient(#224054ed,#0c273deb); font:clamp(16px,4.8vw,21px)/1 var(--brush); box-shadow:0 1px 5px #00152c88,inset 0 0 0 2px #4d7b7c53 }
+#thirdGate .unread::after { content:""; position:absolute; right:-3px; top:-3px; width:8px; height:8px; border-radius:50%; background:#f0623c; border:1px solid #ffe7af }
+#detail.thirdHall { background:radial-gradient(ellipse at 50% 10%,#295462,#112e40 56%,#091c2d); border-radius:9px }
+#detail.thirdHall #sheet { padding:24px clamp(12px,4vw,21px) 20px }
+#detail.thirdHall #place { margin-bottom:10px; font-size:34px }
+#sheet .thirdLinks { gap:0; border:1px solid #ad956669; margin:8px 0 14px; background:#0b2439 }
+#sheet .thirdLinks button { width:50%; min-height:42px; padding:7px 2px; font-size:20px; color:#e2edef; border:none }
+#sheet .thirdLinks [aria-pressed=true] { background:linear-gradient(0deg,#12575b,#307a75); color:#ffebc2; box-shadow:inset 0 -2px #f1ce8e }
+.bookPath { display:flex; gap:10px; justify-content:center; margin:16px 0; color:#acc5d5; font-size:15px }
+.bookPath i { color:#c8ad758c }
+.bookPath .done { color:#96ead8 }
+.bookPath .now { color:#ffe2a0 }
+.bookShelf { display:grid; grid-template-columns:repeat(3,1fr); gap:14px 12px; margin:8px auto 20px; max-width:min(307px,43dvh) }
+#sheet .ancient { position:relative; aspect-ratio:.74; width:100%; padding:0; background:radial-gradient(ellipse at 30% 80%,#5588846b,transparent 65%),repeating-linear-gradient(85deg,#abd2c907 0 1px,transparent 1px 3px),linear-gradient(100deg,#253c4b 7%,#759187 8%,#163c46 12%,#1c595d 55%,#15313b); border:1px solid #b89c65; border-right:3px double #b49860; border-radius:5px 2px 2px 5px; box-shadow:1px 2px #ffdfac,2px 4px #805b33,0 6px 8px #001221; color:#fce6af; isolation:isolate }
+#sheet .ancient:before { content:""; position:absolute; inset:8% auto 8% 1%; width:14%; background:repeating-linear-gradient(0deg,transparent 0 14%,#ffda8c 15%,#b68044 16%,transparent 17% 20%); border-right:1px solid #b7986599 }
+#sheet .ancient:after { content:""; position:absolute; width:44%; aspect-ratio:1; left:26%; bottom:10%; border-radius:50%; border:1px solid #e8c68046; box-shadow:inset 0 0 0 3px #173e4800,0 0 0 3px #bfa36924; background:repeating-conic-gradient(#b89d5924 0deg 5deg,transparent 6deg 18deg); z-index:-1 }
+.ancient i { position:absolute; top:7%; right:10%; writing-mode:vertical-rl; font:clamp(13px,2.15dvh,18px)/1.28 var(--brush); padding:5% 2%; background:linear-gradient(90deg,#deba7a,#ffe3ae 52%,#dfbe80); border:2px double #774623; color:#372619; text-shadow:none }
+.ancient b { position:absolute; bottom:10%; left:25%; font:15px var(--brush); padding:3px; border:2px double #ffc28a; background:#933d2d; transform:rotate(-6deg) }
+.bookReveal { display:grid; grid-template-columns:36% auto; align-items:center; gap:12px; margin:22px auto; max-width:305px; padding:12px; background:#09242e69; border-block:1px solid #b4945452 }
+.bookReveal h3,.rankCard h3 { font:26px var(--brush); color:#ffe4ac; margin:0 0 6px }
+.bookReveal span { display:block; line-height:1.7; color:#a6e3cf }
+.rankInfo { padding:13px 5px; line-height:1.75; font-size:14px; margin:10px auto; background:linear-gradient(90deg,transparent,#103244aa,transparent); border-block:1px solid #c49e664a }
+.rankInfo strong { display:block; font:28px var(--brush); margin-bottom:4px }
+#sheet .rankRows button,.rankMoves>div { display:flex; width:100%; align-items:center; justify-content:space-between; gap:5px; min-height:40px; padding:8px; border:0; border-bottom:1px solid #b4ccd533; font:14px/1.45 sans-serif; color:#d8e7e7 }
+#sheet .rankRows button b { min-width:72px; text-align:left; color:#ffdda1 }
+.rankRows i { font-style:normal; color:#95e4ce }
+.rankRows,.rankMoves { max-height:31dvh; overflow:auto; overscroll-behavior:contain; margin-bottom:14px }
+.pointSeat input { padding:8px; width:55%; border:1px solid #b4ccd573; background:#0a2032; font-size:16px; color:white }
+.pointSeat input::placeholder { color:#c5d7df }
+#detail.thirdHall .hallNote,.rankRules p { color:#b9d4da; font:13px/1.6 sans-serif; margin:12px auto }
+.rankRules summary { cursor:pointer; text-align:left; padding:10px; color:#f4d59c; font-size:14px }
+.rankRules { margin-bottom:8px }
+.rankCard { margin:18px 0 }
+#detail.thirdHall button:disabled { opacity:.52 }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1340,6 +1377,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
         <span><svg viewBox="0 0 32 32"><path fill="#42bf98" fill-rule="evenodd" d="M16 3a13 13 0 1 0 .1 0M16 12a4 4 0 1 0 .1 0Z"/><path d="M6 16A10 10 0 0 1 16 6M17 26a10 10 0 0 0 9-10"/><path fill="#ffc064" d="m16 0 4 5-4 5-4-5Z"/></svg><span id="crystals">0</span></span>
       </button>
       <div class="location">清玄宗 <em>外门</em></div>
+      <div id="thirdGate" hidden><button id="studyGate">功法阁</button><button id="rankGate">斗法台</button></div>
     </div>
   </header>
     <button id="atlasOpen" data-hp="100,180,360,450,560,700,810,990,1250" aria-label="九境山河图"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M2 25 12 9l5 8L26 3l12 22ZM8 25l5-8 5 8M17 25l9-16 5 8M3 28h34"/><circle cx="7" cy="5" r="3" fill="currentColor" stroke="none"/></svg>九境图</button>
@@ -1979,6 +2017,7 @@ function loadGrowth(it){
   const g=growth;
   checkIdle(g);
   if(cleared>30&&g.level<challengeAt(cleared-1).Layer)throw Error('通关进度高于修炼层数');
+  validateThird(g);
   validateBenefits(g);
   validateVault(g);
   validatePurse(g);
@@ -2012,6 +2051,7 @@ function breakthrough(){
   const msg=document.createElement('div');
   msg.className='powerUp';
   msg.textContent=layerText(growth.level)+'　战力 +'+(statsAt().Power-before);
+  if(growth.level===3)msg.textContent+=' · 功法阁与斗法台已开';
   $('sheet').append(msg);
   setTimeout(()=>msg.remove(),2300)
 }
@@ -2025,6 +2065,7 @@ function character(){
       <span>灵气 ${spirit()} / ${threshold()}</span></div>
     <div class="restQi"><small>挂机每小时 ${hourly()} · 最多暂存 24 小时</small>
       <button data-act="collect" id="harvest" ${advanced?'':'disabled'}></button></div>
+    ${k>=3&&!savedRun?'<div class="thirdLinks"><button data-hall="study">功法阁 · '+(bookStage()===3?'已学':'首本')+'</button><button data-hall="rank">斗法台</button></div>':''}
     ${speedButton()}
     ${cleared>=8?'<button class="kit" data-act="gear">'+(k>=11?'法宝阁':'法器')+' · 穿戴 '+route.Items.filter((_,i)=>growth.gear&(1<<i)).length+' / 4</button>':''}
     ${growth.grove?'<button class="kit" data-act="roots">五行灵根 · 暴伤 '+statsAt().CritDamage/100+'%</button>':''}
@@ -2082,6 +2123,7 @@ function cave(){
     <div class="qiTrack"><div style="width:${ratio}%"></div></div>
     <p id="materials"></p><p id="advanceHint"></p>
     <button class="primary" data-act="${k===10?'foundation':'cultivate'}">${k===10?'前往筑基':canAdvance()?'前往道身突破':'查看道身'}</button>
+    ${k>=3&&!savedRun?'<div class="thirdLinks"><button data-hall="study">功法阁 · '+(bookStage()===3?'已学':'首本')+'</button><button data-hall="rank">斗法台</button></div>':''}
     ${speedButton()}
     ${growth.grove?'<button class="toRoots" data-act="roots">聚灵阵 · 五行灵根　›</button>':'<div class="arrayLock"><b>聚灵阵 · 五行灵根</b><br>炼气七层开放 · 灵机单独积攒</div>'}
     <button class="fine" data-act="path">返回历练</button>
@@ -2104,6 +2146,133 @@ function cave(){
   }
   pulse()
 }
+
+// B02: only one teaching grant. The book, its ten reserved pages and the
+// permanent first star are mutually exclusive. No paid or regular draw here.
+function bookStage(g=growth){
+  return g.firstBook?.star?3:g.firstBook?.owned?2:g.firstBook?.pages===10?1:0
+}
+function arenaNet(g){return (g.ladder?.income??0)-(g.ladder?.cost??0)}
+function validateThird(g){
+  const b=g.firstBook, a=g.ladder;
+  if((b||a)&&g.level<3)throw Error('三层进度异常');
+  if(b&&(!Number.isInteger(b.card)||b.card<0||b.card>6||
+     ![[10,0,0],[0,1,0],[0,0,1]].some(([n,k,j])=>b.pages===n&&b.owned===k&&b.star===j)))throw Error('首本进度异常');
+  if(!a)return;
+  const s=a.state;
+  if(!s||![s.Natural,s.Bought,s.Rank,s.Epoch,s.LastMS,s.Anchor,a.income,a.cost].every(validAmount)||
+     s.Best!==s.Rank||s.Rank<1||s.Rank>1200||s.Bought>50||s.Natural>6||s.Points!==1000||
+     !Array.isArray(a.history)||a.history.length>20||
+     a.history.some(r=>!r||!r.receipt||!Array.isArray(r.moves)||!r.moves.length||
+       r.moves.some(t=>![0,1].includes(t.Side)||typeof t.Spell!=='string'||!Array.isArray(t.HP)||!t.HP.every(validAmount))))
+    throw Error('斗法存档异常')
+}
+const hallOpen=()=>!savedRun&&growth.level>=3;
+const hallTabs=active=>`<div class="thirdLinks"><button data-hall="study" aria-pressed="${active==='study'}">功法阁</button><button data-hall="rank" aria-pressed="${active==='rank'}">斗法台</button></div>`;
+function bookHall(){
+  if(!hallOpen())return;
+  const step=bookStage();
+  const b=growth.firstBook;
+  const shelf=Array.from({length:6},(_,j)=>`<button class="ancient" data-hall="leaf" data-val="${j+1}" aria-label="翻开第${j+1}册"><i>玄门秘笈</i><b>${'壹贰叁肆伍陆'[j]}</b></button>`).join('');
+  const action=['','兑换首本 · 消耗 10 残卷','学习《引气诀》','查看道身'][step];
+  const stat=statsAt().Stats;
+  const next=step===3?stat:JSON.parse(previewQingxuan(growth.level,growth.gear,loadoutArgs(growth.gear)[0],loadoutArgs(growth.gear)[1]??'[null,null,null,null]',true)).Stats;
+  const body=!step?`<p>任选一册，免费翻得 10 张教学残卷。</p><div class="bookShelf">${shelf}</div>`:
+    `<div class="bookReveal"><div class="ancient"><i>引气诀</i><b>黄</b></div>
+    <div><h3>引气诀</h3><p>${['','教学残卷 × 10','背包中有 1 本','一星 · 永久生效'][step]}</p>
+    <span>攻击 ${stat[2]}${step<3?' → '+next[2]:''}</span><span>聚气 ${stat[4]}${step<3?' → '+next[4]:''}</span></div></div>
+    <p>${step===1?'这十张残卷只用于本次兑换。':step===2?'学完生效，不占六格招式。':'攻击 +347　聚气 +516<br>换招和突破后依然生效。'}</p>
+    <button class="primary" data-hall="book" data-val="${step}">${action}</button>`;
+  show(`<small>清玄宗 · 首本功法</small><h2 id="place">功法阁</h2>${hallTabs('study')}
+    <div class="bookPath">${['翻牌','兑换','学习'].map((n,i)=>`<span class="${step>i?'done':step===i?'now':''}">${step>i?'✓ ':''}${n}</span>`).join('<i>—</i>')}</div>
+    ${body}<p class="hallNote">斗法台已开放，可随时切换。</p><button data-act="close">返回山门</button>`,'thirdHall')
+}
+function arenaCall(seat=0,confirm=false,price=0){
+  const gear=growth.gear,[roots,kit]=loadoutArgs(gear);
+  const raw=arenaQingxuan(JSON.stringify({State:growth.ladder?.state,Now:Date.now(),
+    Name:heroName(),Order:free,Level:growth.level,Gear:gear,Roots:roots,Kit:kit?JSON.parse(kit):undefined,
+    Book:bookStage()===3,Seat:seat,Confirm:confirm,Price:price,Jade:crystals(),Seed:crypto.getRandomValues(new Uint32Array(1))[0]}));
+  if(!raw||raw[0]!=='{')throw Error(raw||'读取斗法配置失败');
+  return JSON.parse(raw)
+}
+function rankHall(seat=0){
+  if(!hallOpen())return;
+  const v=arenaCall(seat),s=v.State,price=v.Price;
+  const first=v.Choices?.[0]??0;
+  const time=s.Natural===6?'次数已满':Math.max(1,Math.ceil((s.Anchor+hourMs-s.LastMS)/60000))+' 分后恢复 1 次';
+  const cost=price===0?'使用 1 次自然次数':price<0?'今日购买已满':'支付 '+price+' 仙玉并挑战';
+  const target=seat?`<section class="rankCard"><h3>第 ${seat} 名 · 守榜傀儡</h3>
+    <p>${layerText(v.Layer)}　主修空　法宝空<br>起手　${v.Opening.join(' → ')}</p>
+    <p>${price>0?'本次先付 '+price+' 仙玉，':''}胜负均得 20 仙玉。取胜占位。</p>
+    <button class="primary" data-hall="confirm" data-val="${seat}" data-price="${price}" ${price<0||price>crystals()?'disabled':''}>${price>crystals()?'仙玉不足':cost}</button></section>
+    <button data-hall="rank">重选对手</button>`:
+    first?`<div class="rankRows">${v.Choices.map(n=>`<button data-hall="pick" data-val="${n}"><b>第 ${n} 名</b><span>守榜傀儡</span><i>挑战 ›</i></button>`).join('')}</div>
+    <div class="pointSeat"><input aria-label="指定名次" id="chooseSeat" type="number" inputmode="numeric" min="${first}" max="${s.Rank-1}" placeholder="${first} 至 ${s.Rank-1} 名"><button data-hall="find">点名</button></div>`:
+    '<p>已登顶。真人积分对战需连接本服。</p>';
+  const recent=(growth.ladder?.history??[]).map((r,i)=>`<button data-hall="past" data-val="${i}"><span>第 ${r.seat} 名 · ${['胜','负','平'][r.winner]}</span><span>战报 ›</span></button>`).join('');
+  show(`<small>斗法台 · 本机试炼</small><h2 id="place">问道天榜</h2>${hallTabs('rank')}
+    <section class="rankInfo"><strong>第 ${s.Rank} 名</strong><div>历史最高 ${s.Best}　周积分 ${s.Points}</div>
+    <div>自然次数 ${s.Natural} / 6　·　${time}</div>
+    <div>仙玉 ${crystals()}　今日已购 ${s.Bought}　可买 ${50-s.Bought}</div></section>
+    ${target}<p class="hallNote">这里仅有守榜傀儡，不计周分。本机进度不进入真人榜。</p>
+    <details class="rankRules"><summary>次数与首次冲榜奖励</summary><p>每小时恢复 1 次，上限 6 次。用尽后每 10 次单价依次为 20、30、50、80、100 仙玉。每日零点重计购买次数。</p>
+    <p>首次提升累计可得 10,000 仙玉。首次进入前 500、200、100、50、10 名，加发 100、200、300、400、500 仙玉。掉榜追回不重复发放。</p></details>
+    ${recent?`<details class="rankRules"><summary>我的战报 · 最近 ${growth.ladder.history.length} 场</summary><div class="rankRows">${recent}</div></details>`:''}
+    <button data-hall="sample">测试修士实录</button> <button data-act="close">返回山门</button>`,'thirdHall')
+}
+function rankResult(rec){
+  const r=rec.receipt;
+  const moves=rec.moves.map(t=>`<div><span>第${t.Round}回 · ${t.Side?'守':'攻'}　${t.Spell.replace(/[&<>]/g,'')}</span><span>${t.HP[0]} / ${t.HP[1]}</span></div>`).join('');
+  show(`<small>斗法台 · 第 ${rec.seat} 名守榜傀儡</small><h2 id="place">${['斗法获胜','斗法落败','平局'][rec.winner]}</h2>
+    <section class="rankInfo"><strong>${r.From} → ${r.To} 名</strong>
+    <div>挑战 +${r.Participation}　名次 +${r.Base}　首次 +${r.Bonus}</div>
+    <div>购次 −${r.Price}　仙玉 ${r.Before} → ${r.Balance}</div></section>
+    <p>逐招战报　·　己方 / 守方余血</p><div class="rankMoves">${moves}</div>
+    <button class="primary" data-hall="rank">返回斗法台</button>`,'thirdHall')
+}
+let hallBusy=false;
+async function hallAction(action,n=0,price=0){
+  if(!hallOpen()||hallBusy)return;
+  hallBusy=true;
+  try{
+    await loadGate();
+    if(!hallOpen())return;
+    if(action==='study')return bookHall();
+    if(action==='rank')return rankHall();
+    if(action==='sample')return exhibition();
+    if(action==='leaf'&&bookStage()===0&&n>=1&&n<=6){
+      if(commitGrowth({...growth,firstBook:{card:n,pages:10,owned:0,star:0}}))bookHall()
+    }else if(action==='book'&&bookStage()===n){
+      if(n===3)return character();
+      if(n!==1&&n!==2)return;
+      if(commitGrowth({...growth,firstBook:{...growth.firstBook,pages:0,owned:n===1?1:0,star:n===2?1:0}}))bookHall()
+    }else if(action==='pick')rankHall(n);
+    else if(action==='find'){
+      const input=$('chooseSeat');
+      if(!input.value||!input.reportValidity())return;
+      rankHall(Number(input.value))
+    }else if(action==='past')rankResult(growth.ladder.history[n]);
+    else if(action==='confirm'){
+      const outcome=arenaCall(n,true,price), r=outcome.Receipt;
+      const rec={seat:n,receipt:r,moves:outcome.Moves,winner:outcome.Winner}, a=growth.ladder;
+      const ladder={state:outcome.State,income:(a?.income??0)+r.Participation+r.Base+r.Bonus,
+        cost:(a?.cost??0)+r.Price,history:[rec,...(a?.history??[])].slice(0,20)};
+      const next={...growth,ladder};
+      validateThird(next);
+      validatePurse(next);
+      if(crystals(purse(),vault(),next)!==r.Balance)throw Error('余额校验失败');
+      if(commitGrowth(next))rankResult(rec)
+    }
+  }catch(e){
+    show('<h2 id="place">请重新查看</h2><p id="hallError"></p><button data-act="close">返回山门</button>');
+    $('hallError').textContent=e.message
+  }finally{hallBusy=false}
+}
+document.addEventListener('click',event=>{
+  const b=event.target.closest('[data-hall],#rankGate,#studyGate');
+  if(!b||b.disabled)return;
+  hallAction(b.dataset.hall??(b.id==='rankGate'?'rank':'study'),Number(b.dataset.val||0),Number(b.dataset.price||0))
+});
 </script>
 <script>// Offline characters have no payment provider. Entitlement and voucher grants
 // are separate inputs, never inferred from free jade or the number of draws.
@@ -2111,7 +2280,7 @@ const boundary=opening.foundation;
 const validAmount=x=>Number.isSafeInteger(x)&&x>=0;
 const blankLedger=()=>({day:-1,signs:0,used:0,spent:0,gifts:0,dailyPosts:0,bought:0,taken:0,failed:0});
 const purse=()=>growth.purse??blankLedger();
-const crystals=(p=purse(),v=vault())=>p.gifts-p.bought*boundary.cost-p.spent-jadeSpent(v);
+const crystals=(p=purse(),v=vault(),g=growth)=>p.gifts+arenaNet(g)-p.bought*boundary.cost-p.spent-jadeSpent(v);
 const pills=p=>p.bought-p.taken;
 const vipLimit=(g=growth)=>opening.vipLimits[Math.min(g.vip??0,opening.vipLimits.length-1)];
 const signGift=(day=localDay(Date.now()))=>opening.benefits.base+subsidy(day);
@@ -2120,8 +2289,8 @@ function validatePurse(g){
   if(!p||Array.isArray(p)||!validAmount(g.vip??0)||!validAmount(g.symbols??0)||
      !Object.keys(blankLedger()).every(k=>Number.isSafeInteger(p[k])&&p[k]>=(k==="day"?-1:0))||
      p.day<p.signs-1||(p.day===-1)!==(p.signs===0)||p.used>vipLimit(g)||
-     (p.signs>0&&g.level<4)||p.used>0&&!p.signs||p.spent>p.gifts||
-     !validAmount(crystals(p,g.vault??blankVault()))||pills(p)<0||pills(p)>boundary.limit||
+     (p.signs>0&&g.level<4)||p.used>0&&!p.signs||p.spent>p.gifts+arenaNet(g)||
+     !validAmount(crystals(p,g.vault??blankVault(),g))||pills(p)<0||pills(p)>boundary.limit||
      g.level<10&&(p.bought||p.failed)||p.taken>p.failed*(boundary.limit-1)+(g.level>10?boundary.limit:0))throw Error('修炼记录异常')
 }
 function claimJade(reopen){
@@ -2421,11 +2590,11 @@ function validateVault(g){
   if(total!==v.used+v.single+10*v.ten||essence(v,g)<0||(g.level<11&&total))bad();
   v.slots.forEach((n,i)=>{if(n!==''&&(!relicPool.includes(n)||!v.bag[n]||partOf(n)!==i))bad()})
 }
-const needsEngine=()=>growth.grove?.levels.some(Boolean)||growth.vault?.slots.some(Boolean);
+const needsEngine=()=>bookStage()===3||growth.grove?.levels.some(Boolean)||growth.vault?.slots.some(Boolean);
 function loadoutArgs(mask,v=vault()){
   const roots=growth.grove?.levels??[0,0,0,0,0];
-  if(!v.slots.some(Boolean))return [roots];
-  return [roots,JSON.stringify(v.slots.map((n,i)=>n&&(mask&(1<<i))?{Name:n,Stars:v.bag[n].star,Level:1}:null))]
+  if(!v.slots.some(Boolean)&&bookStage()!==3)return [roots];
+  return [roots,JSON.stringify(v.slots.map((n,i)=>n&&(mask&(1<<i))?{Name:n,Stars:v.bag[n].star,Level:1}:null)),bookStage()===3]
 }
 function ticketButton(){
   if(savedRun)return '';
@@ -2677,7 +2846,7 @@ function benefitsPage(note='',choice=''){
       <details><summary>查看收支与补领规则</summary>
       <div>当前${layerText(growth.level)}，已过 ${cleared} 战。灵气 ${spirit()}，待收 ${pendingQi()}，每小时 ${hourly()}。</div>
       <div>挂机已收灵石 ${growth.idle.stones}，玄铁 ${Math.floor(growth.idle.elapsed/(3*hourMs))}，悟道丹 ${Math.floor(growth.idle.elapsed/(6*hourMs))}。</div>
-      <div>赠玉共 ${p.gifts}，加速花费 ${p.spent}，购丹 ${p.bought*boundary.cost}，寻宝 ${jadeSpent()}。</div>
+      <div>赠玉共 ${p.gifts}，加速花费 ${p.spent}，购丹 ${p.bought*boundary.cost}，寻宝 ${jadeSpent()}，斗法净得 ${arenaNet(growth)}。</div>
       <div>寻道帖来自挂机 ${growth.idle.posts}，签到 ${p.dailyPosts}，新服 ${toDay(offers.posts,w.through)}，周选 ${w.spell*offers.weekly}。</div>
       <div>寻宝令来自日常 ${vault().claimed*opening.tickets}，周选 ${w.treasure*offers.weekly}，已用 ${vault().used}。</div>
       <div>每日零点按北京时间换日。常驻寻道帖每天共 ${offers.permanent} 张，含挂机掉落。新服额外赠帖另计。请在 24 小时内收取挂机。</div>
@@ -3809,6 +3978,10 @@ function refresh(write=true) {
   if(write)save();
   paintIdentity();
   $('treasure').firstElementChild.textContent=growth.level>=11?'法宝阁':'临水阁';
+  const access=growth.level>=3&&!savedRun;
+  $('thirdGate').hidden=!access;
+  document.querySelector('#wealth .location').hidden=access;
+  $('studyGate').classList.toggle('unread',access&&bookStage()<3);
   $('cave').hidden=!hasCave();
   if(hasCave())$('atlasOpen').after($('gallery'));
   else if($('gallery').parentElement!==$('cave').parentElement)$('cave').before($('gallery'));
@@ -3881,6 +4054,7 @@ function syncGallery(){
     if (galleryDialog.open) return;
     const frame=document.createElement('iframe');
     frame.title='修仙图鉴';
+    if(bookStage()===3)frame.name='P01-learned';
     frame.src='book.html';
     galleryDialog.append(frame);
     galleryDialog.showModal();
@@ -4643,7 +4817,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "4b762d09c55ccdf5";
+  const release = "80246dba70ffa0de";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
