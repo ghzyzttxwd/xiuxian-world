@@ -777,6 +777,41 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 .rankRules { margin-bottom:8px }
 .rankCard { margin:18px 0 }
 #detail.thirdHall button:disabled { opacity:.52 }
+
+/* Three permanent seats above the challenger's shortlist. */
+.throne {
+  position:relative; isolation:isolate; overflow:hidden; border-radius:7px;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end;
+  margin:8px auto 0; padding:2px 3% 6px;
+  background:linear-gradient(#122e3e55,#294e5633 50%,#0c2535ef),url('summit.webp') 50% 42%/cover;
+  border-block:1px solid #f1d69d80;
+}
+.throne::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(ellipse at 50% 36%,#ffe6a76b,transparent 49%);
+}
+#sheet .throne .peak {
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  min-width:0; border:0; padding:0; background:none; margin:0; opacity:1;
+  text-shadow:0 1px 4px #081523; color:#eaf5f8; font-size:17px;
+}
+.peak2 { grid-column:1; grid-row:1 }
+.peak1 { grid-column:2; grid-row:1; margin-bottom:10px!important }
+.peak3 { grid-column:3; grid-row:1 }
+.throne .peak .standing { display:block; height:clamp(58px,10.5dvh,94px); width:auto; aspect-ratio:2/3; filter:drop-shadow(0 2px 4px #092432); background-repeat:no-repeat }
+.throne .peak1 .standing { height:clamp(72px,12.6dvh,112px) }
+.throne .peak .face { display:block; margin:8px auto }
+.throne b { font-weight:400; padding:2px 0; width:100%; background:linear-gradient(90deg,transparent,#142a3bda,transparent) }
+.throne .peak1 b { color:#ffe49c; font-size:21px; background:linear-gradient(90deg,transparent,#6e411c,transparent) }
+.throne .peak3 b { color:#f5c89e }
+.throne em { font:12px/1.6 sans-serif; color:#d5e6ee; padding:1px 8px }
+.throne button:not(:disabled) em { background:#973a2d; border:1px solid #f0c17b; border-radius:3px; color:#fff5cf }
+.rankInfo.tier { margin:5px auto; padding:5px 1px; font-size:13px; line-height:1.55 }
+.rankInfo.tier strong { font-size:22px; margin:0 }
+#sheet .rankRows.rankPicks { max-height:none; margin-bottom:6px; overflow:visible }
+#sheet .rankPicks button { min-height:40px; margin:0; padding:7px 10px; font-size:16px; border-top:none }
+#detail.thirdHall #sheet .throne .peak:disabled { opacity:1 }
+#detail.thirdHall .throne .peak:disabled em { background:#102132a6; border-radius:3px; color:#e5e9ec }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -2195,10 +2230,23 @@ function arenaCall(seat=0,confirm=false,price=0){
   if(!raw||raw[0]!=='{')throw Error(raw||'读取斗法配置失败');
   return JSON.parse(raw)
 }
+function rankLeaders(rank,choices){
+  const seats=['白玉傀','封门铜偶','石祠卫'].map((name,i)=>{
+    const n=i+1, me=n===rank, available=choices.includes(n);
+    const cmd=available?'data-hall="pick" data-val="'+n+'"':'disabled';
+    const figure=me?'<i class="face"></i>':figures.sprite({name});
+    const action=available?'挑战':me?'我的席位':rank>10?'前十可战':'已超越';
+    return `<button class="peak peak${n}" ${cmd} aria-label="第${n}名 ${action}">
+      ${figure}<b>第${'一二三'[i]}名</b><em>${action}</em></button>`
+  });
+  return '<div class="throne" aria-label="问道天榜前三">'+seats.join('')+'</div>';
+}
 function rankHall(seat=0){
   if(!hallOpen())return;
   const v=arenaCall(seat),s=v.State,price=v.Price;
-  const first=v.Choices?.[0]??0;
+  const choices=v.Choices??[], first=choices[0]??0;
+  const ordinary=choices.filter(n=>n>3);
+  const rows=ordinary.map(n=>`<button data-hall="pick" data-val="${n}"><b>第 ${n} 名</b><span>守榜傀儡</span><i>挑战 ›</i></button>`).join('');
   const time=s.Natural===6?'次数已满':Math.max(1,Math.ceil((s.Anchor+hourMs-s.LastMS)/60000))+' 分后恢复 1 次';
   const cost=price===0?'使用 1 次自然次数':price<0?'今日购买已满':'支付 '+price+' 仙玉并挑战';
   const target=seat?`<section class="rankCard"><h3>第 ${seat} 名 · 守榜傀儡</h3>
@@ -2206,17 +2254,18 @@ function rankHall(seat=0){
     <p>${price>0?'本次先付 '+price+' 仙玉，':''}胜负均得 20 仙玉。取胜占位。</p>
     <button class="primary" data-hall="confirm" data-val="${seat}" data-price="${price}" ${price<0||price>crystals()?'disabled':''}>${price>crystals()?'仙玉不足':cost}</button></section>
     <button data-hall="rank">重选对手</button>`:
-    first?`<div class="rankRows">${v.Choices.map(n=>`<button data-hall="pick" data-val="${n}"><b>第 ${n} 名</b><span>守榜傀儡</span><i>挑战 ›</i></button>`).join('')}</div>
+    first?`${rows?'<div class="rankRows rankPicks">'+rows+'</div>':''}
     <div class="pointSeat"><input aria-label="指定名次" id="chooseSeat" type="number" inputmode="numeric" min="${first}" max="${s.Rank-1}" placeholder="${first} 至 ${s.Rank-1} 名"><button data-hall="find">点名</button></div>`:
     '<p>已登顶。真人积分对战需连接本服。</p>';
   const recent=(growth.ladder?.history??[]).map((r,i)=>`<button data-hall="past" data-val="${i}"><span>第 ${r.seat} 名 · ${['胜','负','平'][r.winner]}</span><span>战报 ›</span></button>`).join('');
   show(`<small>斗法台 · 本机试炼</small><h2 id="place">问道天榜</h2>${hallTabs('rank')}
-    <section class="rankInfo"><strong>第 ${s.Rank} 名</strong><div>历史最高 ${s.Best}　周积分 ${s.Points}</div>
+    ${seat?'':rankLeaders(s.Rank,choices)}
+    <section class="rankInfo tier"><strong>第 ${s.Rank} 名</strong><div>历史最高 ${s.Best}　周积分 ${s.Points}</div>
     <div>自然次数 ${s.Natural} / 6　·　${time}</div>
     <div>仙玉 ${crystals()}　今日已购 ${s.Bought}　可买 ${50-s.Bought}</div></section>
-    ${target}<p class="hallNote">这里仅有守榜傀儡，不计周分。本机进度不进入真人榜。</p>
+    ${target}<p class="hallNote">前十可直接挑战前三。守榜傀儡不计周分，本机成绩不进入真人榜。</p>
     <details class="rankRules"><summary>次数与首次冲榜奖励</summary><p>每小时恢复 1 次，上限 6 次。用尽后每 10 次单价依次为 20、30、50、80、100 仙玉。每日零点重计购买次数。</p>
-    <p>首次提升累计可得 10,000 仙玉。首次进入前 500、200、100、50、10 名，加发 100、200、300、400、500 仙玉。掉榜追回不重复发放。</p></details>
+    <p>第 10 名首次直升第一，补发 1,100 仙玉。首次提升累计可得 10,000 仙玉。首次进入前 500、200、100、50、10 名，加发 100、200、300、400、500 仙玉。掉榜追回不重复发放。</p></details>
     ${recent?`<details class="rankRules"><summary>我的战报 · 最近 ${growth.ladder.history.length} 场</summary><div class="rankRows">${recent}</div></details>`:''}
     <button data-hall="sample">测试修士实录</button> <button data-act="close">返回山门</button>`,'thirdHall')
 }
@@ -4817,7 +4866,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "80246dba70ffa0de";
+  const release = "692a0da2e6b6cbcf";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
