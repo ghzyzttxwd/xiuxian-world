@@ -877,6 +877,23 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #clan .huntMeter i { display:block; height:100%; background:linear-gradient(90deg,#db7549,#f4ce80) }
 #clan .huntNote { display:block; color:#d1e6e6; line-height:1.6; padding:7px 0; font-size:14px }
 #clan .huntNote:not(:empty) { border-bottom:1px solid #e4ca8333; margin-bottom:8px }
+.crossGate {
+  position:absolute; top:calc(var(--edge) + 186px); width:84px; min-height:44px;
+  display:flex; align-items:center; justify-content:center; gap:5px; z-index:3;
+  font:18px var(--brush); color:#fff0c9; border:1px solid #e0bb7d; border-radius:5px 14px;
+  pointer-events:auto; background:linear-gradient(130deg,#113c35,#36624d);
+  box-shadow:inset 0 0 0 2px #102a31,0 3px 8px #13263770
+}
+#peakGate { left:calc(max(10px,env(safe-area-inset-left)) + 114px) }
+#shipGate { left:calc(max(10px,env(safe-area-inset-left)) + 204px); background:linear-gradient(130deg,#162e48,#256073) }
+.crossGate svg { width:23px; height:25px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linejoin:round }
+#window.clean .crossGate { visibility:hidden }
+@media (max-height:490px) and (orientation:landscape) { .crossGate { top:calc(var(--edge) + 162px) } }
+#sheet #crossing .clanTabs { grid-template-columns:repeat(3,1fr) }
+#crossNote { font-size:15px; line-height:1.6; color:#f7d490 }
+#crossing .wake { height:8px; border:1px solid #ceaf6d; background:#102739; border-radius:6px; margin:14px 2px; overflow:hidden }
+#crossing .wake i { display:block; height:100%; background:linear-gradient(90deg,#539998,#ecd496) }
+#sheet #crossing .dutyRow small { font-size:13px; line-height:1.5; letter-spacing:0 }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -1484,6 +1501,8 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
     <button id="honorGate" data-honor="power" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28h26M6 25V13h6v12m1 0V5h6v20m1 0v-8h6v8"/></svg>排行</button>
     <button id="dutyGate" data-duty="day" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v15H4zM7 2h13v15M7 9h7m-7 4h7m-7 4h4"/></svg>日课</button>
     <button id="guildGate" data-guild="home" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 28V4m0 2q5-5 11-1t10 0v13q-5 4-10 0t-11 1M3 28h7m5-19 3 3-3 3-3-3Z"/></svg>仙盟</button>
+    <button class="crossGate" id="peakGate" data-cross="peak" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 11 9l5 8 6-13 8 22zM8 15l3 2 3-2m4-3 4 3 4-3"/></svg>仙山</button>
+    <button class="crossGate" id="shipGate" data-cross="ship" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 21 26-3-5 7H7zM15 19V3l11 12-11 1m-3-9-7 10 7-1zM4 29q3-2 6 0t6 0 6 0 6 0"/></svg>灵舟</button>
     <button id="towerGate" data-tower="open" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v4M5 12l11-7 11 7H5Zm5 0v4l-6 4h24l-6-4v-4M9 20v4l-6 5h26l-6-5v-4M14 29v-5h4v5"/></svg>试剑塔</button>
     <button class="round" id="eye" aria-label="隐藏地名与控件" aria-pressed="false">
       <svg viewBox="0 0 24 24"><g class="hide"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="4"/></g><path class="reveal" d="M2 4h20v16H2zM6 8h12M6 12h6M6 16h10"/></svg>
@@ -2025,7 +2044,7 @@ const statsAt=()=>panelFor(growth.gear);
 const skillOrder=s=>typeof s==='string'&&s.length===6&&[...s].sort().join('')==='012345';
 function spirit(){
   const start=growth.checkpoint;
-  let balance=growth.collected;
+  let balance=growth.collected+(growth.passage?.XP??0);
   for(let i=start.through;i<cleared;i++){
     if(i<3||challengeAt(i).Layer<=growth.level)balance+=earned(i)
   }
@@ -2124,6 +2143,7 @@ function loadGrowth(it){
   validateThird(g);
   checkDuty(g);
   checkGuild(g,cleared);
+  checkPassage(g,cleared);
   validateBenefits(g);
   validateVault(g);
   validatePurse(g);
@@ -4555,7 +4575,7 @@ const cardsInfo={
 let hero=null;
 const newHero=()=>({name:'清宁',sex:'男',step:'register'});
 const heroName=()=>hero?.name??'清宁';
-const availableStones=(g,n)=>10+g.idle.stones+100*Math.max(0,n-10)+(g.tower?.Stones??0)+(g.duty?.stones??0)+(g.guild?.stones??0)-(g.grove?arraySpent(g.grove):0);
+const availableStones=(g,n)=>10+g.idle.stones+100*Math.max(0,n-10)+(g.tower?.Stones??0)+(g.duty?.stones??0)+(g.guild?.stones??0)+(g.passage?.Stones??0)-(g.grove?arraySpent(g.grove):0);
 const stoneCount=()=>cleared>=3?availableStones(growth,cleared):hero?.step==='challenge'?10:0;
 const validTitle=t=>typeof t==='string'&&/^[\p{L}\p{Nd}·]{1,12}$/u.test(t);
 function validHero(h){
@@ -4843,6 +4863,7 @@ function currentDuty(){
   return {x,d,blocked,letters:Object.entries(x.pending)}
 }
 function dutyFlag(){
+  $("shipGate").hidden=$("peakGate").hidden=!!savedRun||cleared<3;
   $("guildGate").hidden=!!savedRun||cleared<3;
   const gate=$('dutyGate');
   gate.hidden=!dutyOpen();
@@ -5071,6 +5092,106 @@ document.addEventListener('click',async e=>{
     if($('huntResult'))$('huntResult').textContent=e.message;
     else show('<h2 id="place">仙盟</h2><p>载入失败，请稍后再试。</p>','thirdHall')
   }finally{clanBusy=false}
+})
+</script>
+<script>// Installed game: one local hero. Only the online service owns PvP cargo.
+function checkPassage(g,n){
+  const v=g.passage;
+  if(v===undefined)return;
+  const boat=b=>!b||(validAmount(b.Route)&&b.Route<3&&validAmount(b.Leave)&&b.Leave<=v.Last&&
+    validAmount(b.Due)&&b.Due>b.Leave&&skillOrder(b.Order));
+  if(n<3||!v||![v.Last,v.Since,v.Day,v.Rate,v.XP,v.Remainder,v.Trips,v.Stones,v.Best].every(validAmount)||
+    v.Last<g.idle.born||v.Since>v.Last||v.Remainder>=hourMs||v.Trips>3||!boat(v.Sailing)||!boat(v.LastTrip))
+    throw Error("山海行程异常")
+}
+function passageCall(op="",index=0){
+  const gear=growth.gear,[roots,kit]=loadoutArgs(gear);
+  const raw=voyageQingxuan(JSON.stringify({Now:Date.now(),Start:localDay(growth.idle.born),Hourly:hourly(),
+    Name:heroName(),Order:free,Level:growth.level,Gear:gear,Roots:roots,Kit:kit?JSON.parse(kit):undefined,
+    Book:bookStage()===3,Op:op,Route:index,Pass:growth.passage}));
+  if(!raw||raw[0]!=="{")throw Error(raw||"行程暂不可用");
+  return JSON.parse(raw)
+}
+function passagePage(tab,notice=""){
+  const c=passageCall(),a=c.Pass,b=a.Sailing,day=c.Age;
+  const button=(op,name,disabled=false,i=0)=>`<button data-cross="${op}" data-route="${i}" ${disabled?"disabled":""}>${name}</button>`;
+  const info=s=>'<p class="hallNote">'+s+'</p>';
+  const card=(title,body)=>'<div class="rankInfo"><strong>'+title+'</strong>'+body+'</div>';
+  const row=(title,sub,action)=>'<div class="dutyRow"><div>'+title+'<small>'+sub+'</small></div>'+action+'</div>';
+  let body="";
+  if(tab==="peak"){
+    body=card("青岚峰",a.Since?"镇守中　·　每小时 "+a.Rate+" 灵气":"无人镇守　·　每小时 "+c.Rate+" 灵气");
+    if(day<c.MountainDay)body+=info("入宗第 "+c.MountainDay+" 天开放仙山争夺");
+    else if(!a.Since)body+=button("claim","占领仙山");
+    else body+=row("可收取 "+c.Available+" 灵气","累计收取 "+a.XP,button("collect","收取",!c.Available));
+    body+=info("按占领时长累积，入驻时锁定产速。仙山收益单独计算，洞府照常修炼。")+
+      info("本机只记录自己的占领。与其他修士争夺需联网。")
+  }else if(tab==="drills"){
+    body=card("水路演练","当前六格招序　对阵守舟傀儡")+
+      info("调整招序后可重新演练。演练不影响货物、运送次数和排行。")+
+      button("drill","拦截演练",day<c.ShipDay)+button("rehearse","夺回演练",day<c.ShipDay)+
+      info("联网押运时可请盟友护送。额外货物被拦下后，自己或盟友可在到港前夺回。")
+  }else{
+    if(day<c.ShipDay)body=card("渡口未启","入宗第 "+c.ShipDay+" 天开放，可独自押运");
+    else if(b){
+      const rt=c.Routes[b.Route],left=Math.max(0,b.Due-Date.now()),pct=Math.min(100,Math.max(0,100-100*left/(b.Due-b.Leave)));
+      body=card(rt.Name+" · "+(left?"航行中":"已到港"),"基础 "+rt.Base+"　额外 "+rt.Extra+" 灵石"+
+        '<div class="wake"><i style="width:'+pct+'%"></i></div>')+
+        row("护送招序 "+[...b.Order].map(x=>Number(x)+1).join("·"),"本次已锁定六格",button("land",left?"途中":"收货",left>0))+
+        '<p id="sailingTime" class="hallNote"></p>'
+    }else{
+      body=info("今日已发 "+a.Trips+" / "+c.Limit+" 趟　·　按当前六格出发")+
+        c.Routes.map((rt,i)=>row(rt.Name+" · "+rt.Minutes+" 分钟","基础 "+rt.Base+" + 额外 "+rt.Extra+" 灵石",
+          button("send",a.Trips>=c.Limit?"已满":"启航",a.Trips>=c.Limit,i))).join("");
+      if(a.LastTrip)body+=info("上趟已收货 · "+c.Routes[a.LastTrip.Route].Name+"　累计 "+a.Stones+" 灵石")
+    }
+    body+=info("基础货物全程受保护。本机独自押运，离线也会航行。真人拦截和盟友援助待联网开放。")
+  }
+  show('<section id="crossing" data-tab="'+tab+'"><small>本机试玩　·　入宗第 '+day+' 天</small>'+
+    '<h2 id="place">'+({peak:"仙山争夺",ship:"灵舟押运",drills:"水路演练"})[tab]+'</h2>'+
+    '<div class="clanTabs">'+button("peak","仙山")+button("ship","灵舟")+button("drills","演练")+'</div>'+
+    '<div id="crossNote" role="status"></div>'+body+'</section>',"thirdHall");
+  $("crossNote").textContent=notice;
+  $("crossing").querySelector('[data-cross="'+tab+'"]').setAttribute("aria-pressed","true");
+  const counter=$("sailingTime");
+  if(counter&&b){
+    const tick=()=>{
+      if(!counter.isConnected||!$("detail").open)return;
+      const n=Math.ceil((b.Due-Date.now())/1000);
+      if(n<=0){
+        counter.textContent="灵舟抵达，点击收货。";
+        const btn=$("crossing").querySelector('[data-cross="land"]');
+        btn.disabled=false;btn.textContent="收货";
+        $("crossing").querySelector(".wake i").style.width="100%";
+        return
+      }
+      counter.textContent="距到港 "+Math.floor(n/60)+" 分 "+n%60+" 秒";
+      $("crossing").querySelector(".wake i").style.width=Math.max(0,100-100*n*1000/(b.Due-b.Leave))+"%";
+      setTimeout(tick,1000)
+    };
+    tick()
+  }
+}
+let crossingBusy=false;
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-cross]");
+  if(!b||b.disabled||savedRun||cleared<3||crossingBusy)return;
+  crossingBusy=true;
+  try{
+    await loadGate();
+    if(!b.isConnected||savedRun||cleared<3)return;
+    const op=b.dataset.cross;
+    if(["peak","ship","drills"].includes(op))return passagePage(op);
+    const panel=b.closest("#crossing");
+    if(!panel)return;
+    if(currentDuty().blocked)throw Error("请校准时间后再操作");
+    const result=passageCall(op,Number(b.dataset.route));
+    if(!["drill","rehearse"].includes(op)&&!commitGrowth({...growth,passage:result.Pass}))return;
+    passagePage(panel.dataset.tab,result.Message)
+  }catch(error){
+    if($("crossNote"))$("crossNote").textContent=error.message;
+    else show('<h2 id="place">山海行程</h2><p>请校准时间后重新打开。</p>',"thirdHall")
+  }finally{crossingBusy=false}
 })
 </script>
 <script>const pinned=['庚金破甲诀','青霄引雷诀','剑气化虹'];
@@ -5401,7 +5522,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "a609075d05d3ab55";
+  const release = "8a78d0d5c659af6b";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
