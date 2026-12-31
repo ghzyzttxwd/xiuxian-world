@@ -997,6 +997,9 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #detail #archivePage p { margin:10px 0; color:#d5e1df; text-align:left; font:15px/1.6 sans-serif }
 #detail #archivePage .archiveLine { color:#ffdf95; font:16px/1.6 sans-serif }
 #detail #archivePage button { margin:6px auto; display:block; min-height:44px }
+#detail #archivePage .archiveTools { display:flex; justify-content:center; gap:7px; flex-wrap:wrap }
+#detail #archivePage .archiveTools button { margin:4px 0; flex:1; padding:3px 5px; font-size:17px; letter-spacing:1px; min-width:104px }
+#detail #archivePage #verifyMirror { border:1px solid #c8a462; border-radius:4px; color:#ffe6aa; background:#1c4348 }
 #detail #archivePage .archiveMail { margin:9px 6px 0; padding-top:7px; border-top:1px solid #c4a26980; color:#d5e1df; font:14px/1.65 sans-serif; overflow-wrap:anywhere }
 #detail #archivePage .archiveMail b { color:#ffe0a1; font-weight:600 }
 
@@ -5957,6 +5960,46 @@ function archiveCard(){
   <h3>${heroName()}</h3><span>${layerText(growth.level)}　·　历练胜场 ${cleared}</span>
   <div>灵石 ${stoneCount()}　 仙玉 ${crystals()}</div>${archiveMail()}</div>${archiveHoldings()}`
 }
+// Decode a detached JSON copy with the actual loading rules. This is
+// synchronous. Even an invalid field late in validation must not leak into play.
+function inspectMirror(raw){
+ const live={hero,phase,placed,cleared,advanced,detailsRead,free,growth};
+ try{
+  decodeJourney(raw);
+  return archiveCard()
+ }finally{
+  ({hero,phase,placed,cleared,advanced,detailsRead,free,growth}=live)
+ }
+}
+function verifyMirror(){
+ let raw,card;
+ const msg=document.querySelector('.archiveLine');
+ try{
+  if(!stored||localStorage.getItem(saveKey)!==stored){msg.textContent='主档已变化，请重新打开游戏';return}
+  raw=localStorage.getItem(mirrorKey)
+ }catch{msg.textContent='暂时无法读取备份，请检查存储权限';return}
+ try{if(raw)card=inspectMirror(raw)}catch{}
+ const match=card&&raw===stored;
+ const status=match?'备份可读取，与主档一致':card?'备份可读取，与主档不同':raw===null?'尚无本机备份':'备份无法读取，主档仍可用';
+ const help=match?'已按恢复流程核对这份备份。主档和备份都没有改动。':
+  card?'上方展示的是备份。确认要用当前主档替换它，再点下方按钮。':'可以用当前主档重新备份。不会改变角色进度。';
+ show(`<section id="archivePage"><h2 id="place">校验备份</h2>
+ ${card||''}<div class="archiveLine" role="status">${status}</div>
+ <p>${help}</p>
+ ${match?'':'<button id="syncMirror">用主档重新备份</button>'}
+ <button id="verifyBack" class="fine">返回本机存档</button></section>`,'thirdHall');
+ $('verifyBack').onclick=showArchive;
+ if($('syncMirror'))$('syncMirror').onclick=()=>{
+  const line=document.querySelector('.archiveLine');
+  try{
+   if(localStorage.getItem(saveKey)!==stored||localStorage.getItem(mirrorKey)!==raw){
+    line.textContent='记录已变化，请返回重新校验';return
+   }
+   if(mirrorSave()){verifyMirror();return}
+  }catch{}
+  line.textContent='备份未完成，请检查存储空间后重试'
+ }
+}
 function showArchive(){
  if(savedRun)return;
  let same=false,copy=false;
@@ -5965,32 +6008,43 @@ function showArchive(){
  <div class="archiveLine" role="status">${!same?'当前记录已变化，请重新打开游戏':copy?'主存档与备份一致':'主存档已保存，备份未同步'}</div>
  <p>进度和备份仅存于本浏览器。换机不会自动同步，清除站点数据会删除两份记录。</p>
  ${same&&Object.keys(growth.duty?.pending??{}).length?'<button id="archiveLetters">查看待领传书</button>':''}
- ${same&&!copy?'<button id="syncMirror">重新备份</button>':''}
- <button id="archiveBack">返回道身</button></section>`,'thirdHall');
+ <div class="archiveTools">${same?'<button id="verifyMirror">校验备份</button>':''}
+ <button id="archiveBack" class="fine">返回道身</button></div></section>`,'thirdHall');
  $('archiveBack').onclick=character;
  if($('archiveLetters'))$('archiveLetters').onclick=()=>dutyPage('mail');
- if($('syncMirror'))$('syncMirror').onclick=()=>{mirrorSave();showArchive()}
+ if($('verifyMirror'))$('verifyMirror').onclick=verifyMirror
 }
 function offerMirror(original){
  const raw=localStorage.getItem(mirrorKey);
  if(!raw||raw===original)return false;
  // Use the same full validation as normal play, without migrating or saving.
- decodeJourney(raw);
- show(`<section id="archivePage"><h2 id="place">找回进度</h2>${archiveCard()}
+ const card=inspectMirror(raw);
+ show(`<section id="archivePage"><h2 id="place">找回进度</h2>${card}
  <div class="archiveLine" role="status">${original===null?'主存档缺失':'主存档无法读取'}，已找到本机备份</div>
  <p>请核对物资和招序。恢复后保留原进度和领取状态，不会重复发奖。</p>
  <button id="restoreMirror">恢复这份存档</button><button class="fine" id="reloadGame">重新读取</button></section>`,'thirdHall originLoading');
  $('reloadGame').onclick=()=>location.reload();
- $('restoreMirror').onclick=()=>{
+ const button=$('restoreMirror');
+ button.onclick=()=>{
+  if(button.disabled)return;
+  button.disabled=true;
   const msg=document.querySelector('.archiveLine');
   try{
    if(localStorage.getItem(saveKey)!==original||localStorage.getItem(mirrorKey)!==raw){
     msg.textContent='存档已变化，请重新读取';return
    }
-   if(original!==null)localStorage.setItem(saveKey+'.unreadable',original);
+   if(original!==null&&localStorage.getItem(saveKey+'.unreadable')!==original)
+    localStorage.setItem(saveKey+'.unreadable',original);
+   if(localStorage.getItem(saveKey)!==original||localStorage.getItem(mirrorKey)!==raw){
+    msg.textContent='存档已变化，请重新读取';return
+   }
    localStorage.setItem(saveKey,raw);
+   if(localStorage.getItem(saveKey)!==raw){msg.textContent='写入后记录有变，请重新读取';return}
    location.reload()
-  }catch{msg.textContent='未能恢复，原记录已保留。请检查本机存储空间。'}
+  }catch{
+   msg.textContent='恢复未完成，请检查本机存储空间后重试。';
+   button.disabled=false;button.textContent='重试恢复'
+  }
  };
  return true
 }
@@ -6306,7 +6360,10 @@ async function enterMountain(){
    await loadGate();
    dialog.close()
   }
-  refresh(false);resumeOrigin();mirrorSave()
+  refresh(false);resumeOrigin();
+  // A previous failed backup remains available for comparison until the
+  // next successful save or an explicit retry. Do not replace it on load.
+  if(localStorage.getItem(mirrorKey)===null)mirrorSave()
  }catch(e){
  show('<h2 id="place">存档暂时无法读取</h2><p>已保留原记录，请检查浏览器存储权限。</p><button id="reloadGame">重新读取</button>','originLoading');
  $('reloadGame').onclick=()=>location.reload()
@@ -6316,7 +6373,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "a78f71a5af4d0e56";
+  const release = "8c3040f9d6dfc263";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
