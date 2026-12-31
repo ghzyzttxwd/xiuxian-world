@@ -957,8 +957,15 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #frontRoom .frontScroll .summitPair b { white-space:nowrap; letter-spacing:0 }
 
 #sheet #duty .honorTabs { grid-template-columns:repeat(12,minmax(0,1fr)); margin:8px 0 3px }
-#sheet #duty .honorTabs button { grid-column:span 3 }
-#sheet #duty .honorTabs button:nth-last-child(-n+3) { grid-column:span 4 }
+#sheet #duty .honorTabs button { grid-column:span 3; padding-inline:0; font-size:clamp(13px,4vw,16px) }
+#sheet #duty .edict { margin:12px 0; padding:14px 12px; border:1px solid #cda161; background:linear-gradient(115deg,#ffefcfff,#f3debad9),url('summit.webp') center/cover; color:#503522; box-shadow:inset 0 0 0 3px #ffedca,inset 0 0 0 4px #bb925e; font:15px/1.6 serif }
+#sheet #duty .edict h3 { margin:4px 0; font:24px/1.35 var(--brush); color:#813b21; letter-spacing:.18em }
+#sheet #duty .edict p { margin:6px 0 12px; text-align:left; color:#503522 }
+#sheet #duty .edict b { font:bold 17px monospace; color:#963820; user-select:text }
+#sheet #duty .edict :is(small,.dutyRow,strong) { color:#62391f }
+#sheet #duty .exchange { display:flex; align-items:center; gap:8px }
+#sheet #passphrase { background:#fff9e8; border:1px solid #b38b5b; color:#392714; padding:8px; min-width:0; width:100%; font:16px sans-serif; height:44px; border-radius:5px }
+#sheet #duty .edict button { flex:none; margin:0; padding:6px 12px; background:#883f23; color:#fff2ca; border-radius:5px; font-size:16px; min-height:44px }
 #sheet #duty [data-duty="fair"] { color:#ffe09e; border-color:#c79356 }
 #duty .fairBanner { padding:9px 4px; background:linear-gradient(105deg,#281d31d9,#633e2bc9),url('summit.webp') center/cover; border-block:1px solid #d1a35e }
 #duty .fairBanner b { display:block; color:#ffda92; font:23px/1.45 var(--brush); letter-spacing:.16em }
@@ -4873,6 +4880,10 @@ document.addEventListener('click',async e=>{
 </script>
 <script>// V2.18. Keep pending letters across calendar changes. Prior saves can
 // prove permanent achievements, but not which week old fights belonged to.
+// Public local-save gift only. Its key and amount stay stable across releases.
+// Keep this separate from the operator's per-shard campaigns.
+const welcomeLetter={metric:'welcome225',period:'life',goal:1,title:'开山贺礼',stones:100,code:'QX225'};
+const mailGoal=m=>m?.i==='welcome225'?welcomeLetter:opening.duties.tasks[m?.i];
 const dutyWeek=d=>Math.floor((d+3)/7);
 const dutyKey=(g,d)=>[g.period==='day'?'d'+d:g.period==='week'?'w'+dutyWeek(d):'life',g.metric,g.goal].join('/');
 const shopSpent=g=>g.duty?.spent??0;
@@ -4929,7 +4940,7 @@ function checkDuty(g){
     (x.life?.return||0)>1||(x.week?.fairSpend||0)>x.spent||![x.date,x.spent,x.stones,x.life?.arena].every(validAmount)||
     ![x.day,x.week,x.life,x.owned,x.used,x.paid].every(fields)||!x.pending||
     Object.entries(x.pending).some(([key,m])=>{
-      const goal=opening.duties.tasks[m?.i];
+      const goal=mailGoal(m);
       return !goal||!validAmount(m.d)||m.d>x.date||!validAmount(m.amount)||m.amount!==goal.stones||x.paid[key]||key!==dutyKey(goal,m.d)
     })||opening.shop.some(p=>(x.day[p.name]||0)>p.limit||(x.used[p.name]||0)>(x.owned[p.name]||0))||
     opening.shop.reduce((n,p)=>n+p.price*(x.owned[p.name]||0),0)!==x.spent)
@@ -4957,11 +4968,18 @@ function dutyFair(day){
 function dutyPage(tab='day',note='',ask=-1){
   if(!dutyOpen())return;
   const {x,d,letters,blocked}=currentDuty();
-  const tabs={day:'日课',week:'周课',life:'成就',mail:'传书'+(letters.length||''),fair:'灵会',shop:'仙市',opening:'七日冲榜'};
+  const tabs={day:'日课',week:'周课',life:'成就',mail:'传书'+(letters.length||''),fair:'灵会',shop:'仙市',opening:'七日榜',board:'公告'};
   const button=(op,title,i='',disabled=false)=>`<button data-duty="${op}" data-i="${i}" ${disabled||blocked?'disabled':''}>${title}</button>`;
   const row=(title,sub,item)=>`<div class="dutyRow"><div>${title}<small>${sub}</small></div>${item}</div>`;
   let body='';
-  if(tab==='fair'){
+  if(tab==='board'){
+    const g=welcomeLetter,k=dutyKey(g,d),i=letters.findIndex(([id])=>id===k);
+    body='<article class="edict"><small>清玄宗 · 告示</small><h3>开山贺礼</h3>'+
+      '<p>持口令 <b>'+g.code+'</b> 兑取灵石 '+g.stones+' 枚。每份本机存档限领一次。</p>'+
+      (x.paid[k]?'<strong>贺礼已领</strong>':i>=0?row('贺礼已寄达','灵石 +'+g.stones,button('collect','领取',i)):
+      '<div class="exchange"><input id="passphrase" aria-label="兑换码" maxlength="24" autocomplete="off" placeholder="请输入兑换码">'+button('redeem','兑换')+'</div>')+
+      '</article><p class="fairTip">未领取的贺礼会保留在传书中。试玩服仅在本机保存进度，请勿清除站点数据。</p>'
+  }else if(tab==='fair'){
     const {now,after,index,end}=dutyFair(d),p=opening.shop[index],n=x.day[p.name]||0;
     const left=p.limit-n,can=left>0&&crystals()>=p.price;
     const date=new Date(end*dayMS).toISOString().slice(5,10).replace('-',' 月 ')+' 日';
@@ -4992,7 +5010,7 @@ function dutyPage(tab='day',note='',ask=-1){
     body='<p class="dutyLine">本机预览 · 待七项玩法齐备后在本服开期</p>'+
       opening.duties.days.map((name,i)=>row('第 '+(i+1)+' 天',name,'<strong>'+([4,5].includes(i)?'参与达标':'22 时截榜')+'</strong>')).join('')
   }else if(tab==='mail'){
-    body=letters.map(([key,m],i)=>row(opening.duties.tasks[m.i].title,
+    body=letters.map(([key,m],i)=>row(mailGoal(m).title,
       (d===m.d?'今日':(d-m.d)+' 天前')+' · 灵石 +'+m.amount,button('collect','领取',i))).join('')||
       '<p class="dutyLine">暂无待领取的传书</p>';
     if(letters.length)body+=button('all','全部领取 · '+letters.reduce((n,[,m])=>n+m.amount,0)+' 灵石');
@@ -5016,7 +5034,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-duty]');
   if(!b||!b.isConnected||b.disabled||!dutyOpen())return;
   const op=b.dataset.duty,i=Number(b.dataset.i);
-  if(['day','week','life','mail','shop','opening','fair'].includes(op)){
+  if(['day','week','life','mail','shop','opening','fair','board'].includes(op)){
     const {x,d,blocked}=currentDuty();
     if(!blocked&&growth.duty?.lastVisit!==d&&!commitGrowth({...growth,duty:x}))return;
     return dutyPage(op)
@@ -5027,13 +5045,20 @@ document.addEventListener('click',e=>{
   if(blocked||d!==Number(el.dataset.day))return dutyPage(tab,'日期已更新，请重新核对');
   const p=opening.shop[i];
   let note='',next={...growth,duty:x};
-  if(op==='collect'||op==='all'){
+  if(op==='redeem'&&tab==='board'){
+    const g=welcomeLetter,k=dutyKey(g,d);
+    if(x.paid[k]||x.pending[k])return dutyPage(tab);
+    if($('passphrase').value.trim().toUpperCase()!==g.code)return dutyPage(tab,'兑换码不正确，请核对后重试');
+    x.pending[k]={i:g.metric,d,amount:g.stones};
+    note='兑换成功 · 请领取贺礼'
+  }else if(op==='collect'||op==='all'){
     const list=op==='all'?letters:[letters[i]];
     if(!list.length||!list[0])return dutyPage(tab);
+    if(op==='collect'&&tab==='board'&&list[0][0]!==dutyKey(welcomeLetter,d))return dutyPage(tab);
     const old=x.stones;
     for(const [k,m] of list){
       x.stones+=m.amount;
-      if(k===dutyKey(opening.duties.tasks[m.i],d))x.paid[k]=1;
+      if(k===dutyKey(mailGoal(m),d))x.paid[k]=1;
       delete x.pending[k]
     }
     note='已领取 '+list.length+' 项 · 灵石 +'+(x.stones-old)
@@ -5931,7 +5956,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "dc9b3302c5cf34af";
+  const release = "1f80b247e800ed38";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
