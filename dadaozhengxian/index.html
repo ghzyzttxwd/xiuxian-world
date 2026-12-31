@@ -992,7 +992,7 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #footprints li b { color:#96e5cc; font:15px/1.5 sans-serif }
 #sheet #footprints li button:disabled { opacity:.72; filter:grayscale(.8) }
 #sheet #footBack { margin:10px auto 0; min-height:44px }
-#detail #archivePage .recordSeal { padding:14px 8px; margin:14px 0; border:1px solid #c4a269; background:linear-gradient(135deg,#0c272edd,#254756ae),url('summit.webp') center/cover; box-shadow:inset 0 0 0 3px #112d33,inset 0 0 0 4px #a99063; font:16px/1.7 var(--song,serif); color:#fff0d5 }
+#detail #archivePage .recordSeal { padding:9px 7px; margin:9px 0 0; border:1px solid #c4a269; background:linear-gradient(135deg,#0c272edd,#254756ae),url('summit.webp') center/cover; box-shadow:inset 0 0 0 3px #112d33,inset 0 0 0 4px #a99063; font:16px/1.7 var(--song,serif); color:#fff0d5 }
 #detail #archivePage h3 { margin:5px 0; color:#ffe0a1; font:26px/1.4 var(--brush); overflow-wrap:anywhere }
 #detail #archivePage p { margin:10px 0; color:#d5e1df; text-align:left; font:15px/1.6 sans-serif }
 #detail #archivePage .archiveLine { color:#ffdf95; font:16px/1.6 sans-serif }
@@ -1036,6 +1036,25 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  #seekBody .seekChoice .seal { width:51px; height:72px }
  #seekBody .seekChoice { margin:5px 0 }
  #seekBody .seekReport { font-size:13px }
+}
+
+/* Identical read-only inventory for the live character and recovery view. */
+#archivePage .archiveAssets { margin:0 auto 12px; font:14px/1.45 sans-serif; background:#0d292fe6; border:1px solid #c4a26988; border-top:0; color:#d7e6df }
+.archiveStock,.archiveSix { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center }
+.archiveStock { background:linear-gradient(90deg,#1e4246,#285358,#1e4246); padding:7px 0 }
+.archiveStock span+span { border-left:1px solid #c4a26975 }
+.archiveStock b { display:block; color:#ffe4a5; font:600 19px/1.25 Georgia,serif; overflow-wrap:anywhere }
+.archiveSix { padding:8px 2px; gap:7px 0 }
+.archiveSix i { display:block; color:#ccb382; font:14px/1.1 serif }
+.archiveSix b { color:#f7ecce; font:normal 14px/1.4 serif }
+.archiveGear { border-top:1px solid #c4a26966; padding:0 9px }
+.archiveGear summary { color:#ffdd9f; cursor:pointer; padding:10px 0 }
+.archiveGear div { display:flex; justify-content:space-between; padding:5px 0; border-top:1px solid #c4a26933 }
+@media(max-width:350px),(max-height:690px){
+ #detail #archivePage p { margin:6px 0; font-size:13px }
+ #detail #archivePage h3 { font-size:22px; margin:0 }
+ #detail #archivePage .recordSeal { font-size:14px; line-height:1.45 }
+ #archivePage .archiveAssets,#archivePage .archiveSix b { font-size:13px }
 }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
@@ -5876,7 +5895,8 @@ const rare=[pinned[0],'一气分光化剑','一剑开天','紫霄灭世神雷'];
 const colors=['#ffcf50','#ff8526','#ff354b','#cf9cff'];
 const queueNames=[pinned[0],initial[3],pinned[1],pinned[2],initial[4],initial[5]];
 
-let placed=0,waiting=false,trial=false,free='023145',detailsRead=false;
+const startingOrder='023145';
+let placed=0,waiting=false,trial=false,free=startingOrder,detailsRead=false;
 const saveKey='qingxuan.offline.guide.armor.v1';
 let savedRun=null;
 function revisit(fromStart=false){
@@ -5887,7 +5907,7 @@ function revisit(fromStart=false){
   savedRun={phase,placed,cleared,advanced,free,detailsRead,hero,growth};
   if(fromStart)hero=newHero();
   growth=freshGrowth(1);
-  phase='defeated';placed=cleared=0;advanced=detailsRead=false;free='023145'
+  phase='defeated';placed=cleared=0;advanced=detailsRead=false;free=startingOrder
  }
  $('exitTour').hidden=!savedRun;
  dialog.close();refresh(false);seek(home,false);resumeOrigin()
@@ -5915,10 +5935,27 @@ function archiveMail(){
   <div>${welcomeLetter.title} <b>${gift}</b></div>
  </div>`
 }
+// Read the selected save only. No claim, new roll or simulation is involved.
+function archiveHoldings(){
+ const party=advanced?[...free].map(c=>queueNames[c]):formation();
+ const bag=Object.entries(vault().bag);
+ const copies=bag.reduce((n,[,r])=>n+spare(r),0);
+ const boxes=offers.seals.filter(day=>day<=welcome().through).length;
+ const item=(label,value,key)=>`<span>${label}<b data-stock="${key}">${value}</b></span>`;
+ const pieces=bag.length?`<details class="archiveGear">
+   <summary>法宝 ${bag.length} 种 · 剩余副本 <b id="archiveCopies">${copies}</b> 件</summary>
+   ${bag.map(([name,r])=>`<div><span>${relics[name].title}</span><span>${r.star} 星 · 副本 ${spare(r)} 件</span></div>`).join('')}
+ </details>`:'';
+ return `<section class="archiveAssets" aria-label="存档内的物资和招序">
+   <div class="archiveStock">${item('寻道帖',postCount(),'posts')}${item('寻宝令',tokens(),'tokens')}${item('自选匣',boxes,'boxes')}</div>
+   <div class="archiveSix">${party.map((name,i)=>`<span><i>${'一二三四五六'[i]}</i><b>${name}</b></span>`).join('')}</div>
+   ${pieces}
+ </section>`
+}
 function archiveCard(){
  return `<div class="recordSeal"><small>清玄宗　·　弟子名册</small>
   <h3>${heroName()}</h3><span>${layerText(growth.level)}　·　历练胜场 ${cleared}</span>
-  <div>灵石 ${stoneCount()}　 仙玉 ${crystals()}</div>${archiveMail()}</div>`
+  <div>灵石 ${stoneCount()}　 仙玉 ${crystals()}</div>${archiveMail()}</div>${archiveHoldings()}`
 }
 function showArchive(){
  if(savedRun)return;
@@ -5926,7 +5963,7 @@ function showArchive(){
  try{same=stored&&localStorage.getItem(saveKey)===stored;copy=same&&localStorage.getItem(mirrorKey)===stored}catch{}
  show(`<section id="archivePage"><h2 id="place">本机存档</h2>${archiveCard()}
  <div class="archiveLine" role="status">${!same?'当前记录已变化，请重新打开游戏':copy?'主存档与备份一致':'主存档已保存，备份未同步'}</div>
- <p>主档丢失或损坏时，重新打开即可核对备份。清除浏览器站点数据会同时删除两份记录。</p>
+ <p>进度和备份仅存于本浏览器。换机不会自动同步，清除站点数据会删除两份记录。</p>
  ${same&&Object.keys(growth.duty?.pending??{}).length?'<button id="archiveLetters">查看待领传书</button>':''}
  ${same&&!copy?'<button id="syncMirror">重新备份</button>':''}
  <button id="archiveBack">返回道身</button></section>`,'thirdHall');
@@ -5941,7 +5978,7 @@ function offerMirror(original){
  decodeJourney(raw);
  show(`<section id="archivePage"><h2 id="place">找回进度</h2>${archiveCard()}
  <div class="archiveLine" role="status">${original===null?'主存档缺失':'主存档无法读取'}，已找到本机备份</div>
- <p>请核对上方记录。恢复后保留备份中的进度和领取状态，不会重复发奖。</p>
+ <p>请核对物资和招序。恢复后保留原进度和领取状态，不会重复发奖。</p>
  <button id="restoreMirror">恢复这份存档</button><button class="fine" id="reloadGame">重新读取</button></section>`,'thirdHall originLoading');
  $('reloadGame').onclick=()=>location.reload();
  $('restoreMirror').onclick=()=>{
@@ -5981,7 +6018,10 @@ function decodeJourney(raw){
  placed=it.placed;phase=placed===3?'ready':it.phase==='learned'?'learned':'defeated';
  cleared=phase==='ready'?it.cleared:0;advanced=it.advanced===true&&cleared>=3;
  detailsRead=!!it.detailsRead;
- if(skillOrder(it.free))free=it.free;
+ // Early saves had no free order. Never inherit it from a failed primary
+ // decode when displaying a different, older backup.
+ free=it.free===undefined?startingOrder:it.free;
+ if(!skillOrder(free))throw Error('六式招序无效');
  loadGrowth(it);
  return !it.growth||it.growth.version===undefined
 }
@@ -6245,7 +6285,7 @@ panelBody.onclick=async e=>{
  if(act==='gallery')return gallery();
  if(act==='tour')return revisit();
  if(act==='again'||act==='draw'&&phase==='defeated')return results(true);
- if(cleared>=3&&(act==='trial'||act==='trialReset')){if(act==='trialReset')free='023145';trial=true;save();return arrange()}
+ if(cleared>=3&&(act==='trial'||act==='trialReset')){if(act==='trialReset')free=startingOrder;trial=true;save();return arrange()}
  if(act==='simulate'||act==='watch')return play(2,true,act==='simulate');
  command(act,b)
 };
@@ -6276,7 +6316,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "02c6daa4702151cc";
+  const release = "a78f71a5af4d0e56";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
