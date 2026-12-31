@@ -1008,6 +1008,35 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #jadeDetail .jadeOut b { color:#ffda9b }
 #jadeDetail .jadeOut { margin:6px 0 10px; padding-top:6px; border-top:1px solid #cda96288 }
 #sheet #jadeDetail button { min-height:44px; margin:8px auto 0 }
+
+/* Fixed two-ten-pull lesson. Slot numbers stay visible after comparison. */
+.seekMeter { display:flex; gap:3px; margin:1px 3% 0 }
+.seekMeter i { height:5px; flex:1; background:#70909673; border-radius:4px }
+.seekMeter i.filled { background:#6de5c4 }
+.seekMeter i:last-child { background:#efbf6b }
+.seekIntro,.seekChoice { display:flex; justify-content:center; align-items:center; gap:8px; margin:10px auto }
+.seekIntro .seal,.seekChoice .seal { flex:none; width:66px; height:92px }
+.seekIntro .seal:nth-child(2) { width:80px; height:112px }
+.seekChoice { text-align:left }
+.seekChoice b,.seekReport>b { color:#ffe5a5 }
+.seekSix,.seekDraw,.seekNew { display:grid; gap:5px; margin:7px 0; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.seekDraw { grid-template-columns:1fr 1.55fr }
+#seekBody button:is([data-learn],[data-posn],[data-show]) { margin:0; padding:4px 0; min-width:0; min-height:41px; border:1px solid #c8c8a974; font:15px/1.25 serif; background:#1e4049; color:#f7edd2; border-radius:5px }
+#seekBody button[data-show]:last-child,#seekBody button[aria-pressed=true] { background:linear-gradient(#ffedbc,#e5ba73); color:#492c13; text-shadow:none }
+#seekBody .seekSix span { display:block; font:12px/1.35 serif; opacity:.82 }
+#seekBody .seekNew { display:flex; flex-wrap:wrap }
+#seekBody .seekNew button { flex:auto; padding:4px; border-radius:20px; min-height:37px }
+.seekReport { background:#081e28; padding:7px 3%; border-block:1px solid #d3c0947d; font-size:14px }
+.seekReport div,.seekRows div { display:flex; justify-content:space-between; gap:4px; margin:4px 0; font-variant-numeric:tabular-nums }
+.seekReport b { font-weight:500; color:#ffe3a9 }
+.seekRows div { color:var(--rim); border-bottom:1px solid #ead7b529 }
+.seekRows span { width:2em; opacity:.8 }
+.seekRows b { text-align:right; flex:1; font-weight:400 }
+@media (max-height:710px) {
+ #seekBody .seekChoice .seal { width:51px; height:72px }
+ #seekBody .seekChoice { margin:5px 0 }
+ #seekBody .seekReport { font-size:13px }
+}
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -3159,7 +3188,7 @@ function handleVault(b){
   return true
 }
 </script>
-<script>// All days are relative to character creation, reset at midnight in China.
+<script type="application/json" id="seekLesson">{"Slots":["扫剑诀","落雷术","青电指","剑气化虹","火弹术","赤焰指"],"Before":{"Win":true,"HP":10,"Enemy":0,"Rounds":9},"Books":[{"Name":"刺剑术","First":false,"Guaranteed":false,"Misses":1},{"Name":"凝气盾","First":true,"Guaranteed":false,"Misses":2,"Battles":[{"Win":true,"HP":18,"Enemy":0,"Rounds":9},{"Win":true,"HP":18,"Enemy":0,"Rounds":9},{"Win":true,"HP":14,"Enemy":0,"Rounds":9},{"Win":false,"HP":0,"Enemy":80,"Rounds":9},{"Win":true,"HP":14,"Enemy":0,"Rounds":9},{"Win":true,"HP":14,"Enemy":0,"Rounds":9}]},{"Name":"扫剑诀","First":false,"Guaranteed":false,"Misses":3},{"Name":"赤焰指","First":false,"Guaranteed":false,"Misses":4},{"Name":"青霄引雷诀","First":true,"Guaranteed":false,"Misses":5,"Battles":[{"Win":true,"HP":441,"Enemy":0,"Rounds":7},{"Win":true,"HP":232,"Enemy":0,"Rounds":8},{"Win":true,"HP":232,"Enemy":0,"Rounds":8},{"Win":true,"HP":10,"Enemy":0,"Rounds":9},{"Win":true,"HP":232,"Enemy":0,"Rounds":8},{"Win":true,"HP":232,"Enemy":0,"Rounds":8}]},{"Name":"扫剑诀","First":false,"Guaranteed":false,"Misses":6},{"Name":"火弹术","First":false,"Guaranteed":false,"Misses":7},{"Name":"归雁回春诀","First":true,"Guaranteed":false,"Misses":8,"Battles":[{"Win":true,"HP":18,"Enemy":0,"Rounds":9},{"Win":true,"HP":18,"Enemy":0,"Rounds":9},{"Win":true,"HP":18,"Enemy":0,"Rounds":9},{"Win":false,"HP":0,"Enemy":77,"Rounds":9},{"Win":true,"HP":14,"Enemy":0,"Rounds":9},{"Win":true,"HP":14,"Enemy":0,"Rounds":9}]},{"Name":"刺剑术","First":false,"Guaranteed":false,"Misses":9},{"Name":"赤焰指","First":false,"Guaranteed":false,"Misses":10},{"Name":"扫剑诀","First":false,"Guaranteed":false,"Misses":11},{"Name":"落雷术","First":false,"Guaranteed":false,"Misses":12},{"Name":"赤焰指","First":false,"Guaranteed":false,"Misses":13},{"Name":"星引会心诀","First":true,"Guaranteed":false,"Misses":14,"Battles":[{"Win":true,"HP":441,"Enemy":0,"Rounds":7},{"Win":true,"HP":232,"Enemy":0,"Rounds":8},{"Win":true,"HP":10,"Enemy":0,"Rounds":9},{"Win":true,"HP":10,"Enemy":0,"Rounds":9},{"Win":true,"HP":10,"Enemy":0,"Rounds":9},{"Win":true,"HP":10,"Enemy":0,"Rounds":9}]},{"Name":"赤焰指","First":false,"Guaranteed":false,"Misses":15},{"Name":"火弹术","First":false,"Guaranteed":false,"Misses":16},{"Name":"凝气盾","First":false,"Guaranteed":false,"Misses":17},{"Name":"扫剑诀","First":false,"Guaranteed":false,"Misses":18},{"Name":"刺剑术","First":false,"Guaranteed":false,"Misses":19},{"Name":"庚金破甲诀","First":true,"Guaranteed":true,"Misses":0,"Battles":[{"Win":true,"HP":441,"Enemy":0,"Rounds":7},{"Win":true,"HP":232,"Enemy":0,"Rounds":8},{"Win":true,"HP":232,"Enemy":0,"Rounds":8},{"Win":true,"HP":10,"Enemy":0,"Rounds":9},{"Win":true,"HP":232,"Enemy":0,"Rounds":8},{"Win":true,"HP":232,"Enemy":0,"Rounds":8}]}]}</script><script>// All days are relative to character creation, reset at midnight in China.
 // The last credited day is sufficient because a claim collects all eligible mail.
 const offers=opening.benefits;
 const welcome=(g=growth)=>g.welcome??{through:0,week:0,spell:0,treasure:0,last:''};
@@ -3233,7 +3262,8 @@ function showGiftFlag(){
 function benefitsButton(){
   if(savedRun||growth.level<3)return '';
   const gifts=giftsOpen()?'<button data-gift="open" class="kit">仙缘簿 · '+(hasMail()?'有礼可领':'查看赠礼')+'</button>':'';
-  return gifts+'<button data-gift="ledger" class="kit">仙玉收支</button>'
+  const seek=$('seekLesson')?'<button class="kit" data-gift="seek">藏法阁 · 寻法演练</button>':'';
+  return seek+gifts+'<button data-gift="ledger" class="kit">仙玉收支</button>'
 }
 
 function jadePage(fromGifts){
@@ -3298,6 +3328,7 @@ function handleBenefits(b){
   const kind=b.dataset.gift;
   if(!kind||savedRun||growth.level<3)return false;
   if(!b.isConnected||b.disabled)return true;
+  if(kind==='seek'&&$('seekLesson')){seekPage();return true}
   if(kind==='ledger'){jadePage(!!b.closest('.giftBody'));return true}
   if(kind==='bag'){$('wallet').click();return true}
   if(!giftsOpen())return false;
@@ -3315,6 +3346,65 @@ function handleBenefits(b){
     if(commitGrowth({...growth,welcome:{...w,week:m.week,last:k,[k]:w[k]+1}}))benefitsPage()
   }
   return true
+}
+
+// The public site plays a fixed lesson from the real settlement engine.
+// Read only its aggregate reports. Never run a second lottery or touch a save.
+function seekPage() {
+  const lesson=JSON.parse($('seekLesson').textContent);
+  const {Books:books,Slots:slots,Before:before}=lesson;
+  let shown=0,chosen=-1,position=-1;
+  function update(){
+    const seen=books.slice(0,shown),last=seen.at(-1);
+    const misses=last?.Misses||0;
+    const available=seen.filter(x=>x.First);
+    const recent=seen.slice(-10);
+    const pick=books[chosen];
+    const deck=slots.map((n,i)=>`<button data-posn="${i}" aria-pressed="${position===i}"><span>第${'一二三四五六'[i]}式</span>${n}</button>`).join('');
+    const summary=(label,r)=>`<div><span>${label}</span><b>${r.Win?'胜':'负'} · ${r.Rounds} 回合</b><span>余血 ${r.HP} / ${r.Enemy}</span></div>`;
+    const detail=pick?`<div class="seekChoice">${jade(pick.Name)}<div><b>${pick.Name} · 一星</b>
+      <small>${cardsInfo[pick.Name].effect}</small></div></div>
+      <small>选一式换下，对比同一场赵虎之战。</small>
+      <div class="seekSix">${deck}</div>
+      ${position<0?'':`<section class="seekReport" aria-live="polite">
+        <b>${pick.Name} 换下 ${slots[position]}</b>
+        ${summary('原阵',before)}${summary('换后',pick.Battles[position])}
+        <small>余血顺序为清宁、赵虎。每次只换一式。</small>
+      </section>`}`:'';
+    const row=recent.map((x,i)=>`<div class="grade${cardsInfo[x.Name].grade}"><span>${shown-recent.length+i+1}</span>${x.Name}<b>${x.Guaranteed?'保底 · ':''}${x.First?'首获':'副本'}</b></div>`).join('');
+    const actions=shown===books.length?'':`<div class="seekDraw"><button data-show="1">寻一次</button><button data-show="${Math.min(10,books.length-shown)}">${shown<=10?'寻十次':'看完余下 '+(20-shown)+' 抽'}</button></div>`;
+    show(`<section class="giftSky"><small>藏法阁　·　固定战例</small>
+      <h2 id="place">寻法演练</h2><div class="giftTotals"><span>已寻<b id="seekShown">${shown} / 20</b></span><span>连续未出神通<b id="seekMiss">${misses}</b></span><span>首获<b>${available.length} 门</b></span></div>
+      <div class="seekMeter">${books.map((_,i)=>`<i class="${i<misses?'filled':''}"></i>`).join('')}</div>
+      </section><section id="seekBody" class="giftBody">
+      <div class="giftLine" role="status">${last?.Guaranteed?'第 20 抽保底 · '+last.Name+'，计数归零':misses===19?'下一抽必得神通或更高品阶':shown?'再寻至多 '+(20-misses)+' 次必得神通或更高品阶':'连寻 19 次未出神通，第 20 次保底'}</div>
+      <small>演练不扣寻道帖和仙玉，所得不入袋。</small>
+      ${shown?'':`<div class="seekIntro">${jade('凝气盾')}${jade('庚金破甲诀')}${jade('青霄引雷诀')}</div>
+        <p>用清宁的两组十连，试试换哪一式<br>能让她打赢赵虎时多留些气血。</p>
+        <small>提前抽到神通或更高品阶，保底重新计数。<br>教学十连另算。同名副本不会自动升星。</small>`}
+      ${actions}
+      ${available.length?`<div class="seekNew">${available.map(x=>`<button data-learn="${books.indexOf(x)}" aria-pressed="${x===pick}">${x.Name}</button>`).join('')}</div>`:''}
+      ${detail}
+      ${shown?`<details ${available.length?'':'open'}><summary>最近 ${recent.length} 抽 · 查看首获与副本</summary><section class="seekRows">${row}</section></details>
+      <button class="fine" data-reset>重演</button>`:''}
+      <button class="fine" data-gift="bag">返回储物袋</button>
+      </section>`,'gifts seek');
+    $('seekBody').onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b||!b.isConnected)return;
+      const d=b.dataset;
+      if(d.show){
+        shown+=Number(d.show);
+        chosen=books.findLastIndex((x,i)=>i<shown&&x.First);
+        position=-1
+      }else if(d.learn!==undefined){chosen=Number(d.learn);position=-1}
+      else if(d.posn!==undefined)position=Number(d.posn);
+      else if(d.reset!==undefined){chosen=position=-1;shown=0}
+      else return;
+      update()
+    }
+  }
+  update()
 }
 </script>
 <script>// A standing figure and its face share the same transparent cell. Face crops
@@ -6186,7 +6276,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "c092f2229030bed3";
+  const release = "02c6daa4702151cc";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
