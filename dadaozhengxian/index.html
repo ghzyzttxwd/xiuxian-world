@@ -890,6 +890,35 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #window.clean #dutyGate { visibility:hidden }
 #dutyGate.ready:after { position:absolute; top:-2px; right:0; content:""; background:#f56344; border:1px solid #ffeda1; width:9px; height:9px; border-radius:50% }
 @media (max-height:490px) and (orientation:landscape) { #dutyGate { top:calc(var(--edge) + 110px) } }
+#sheet #duty [data-duty=once] { width:100%; display:flex; align-items:center; justify-content:space-between; min-height:42px; margin:0 auto 6px; background:linear-gradient(108deg,#285157,#103441); border:1px solid #e2bf7c80; border-radius:4px; color:#ffdf99; font:17px serif; padding:7px 10px; letter-spacing:1px }
+#sheet #duty [data-duty=once] span { font:14px sans-serif; color:#b6e3d8; letter-spacing:0 }
+#lifeLetters { font:15px/1.4 sans-serif; color:#f2ead3; font-variant-numeric:tabular-nums; letter-spacing:0 }
+#lifeLetters>small { color:#b6cfcc; font-size:14px }
+#lifeLetters #place { margin:6px auto 10px }
+.lifeTotals { display:grid; grid-template-columns:1fr 1fr; padding:10px 0; background:linear-gradient(100deg,#112f3be8,#214a49d6),url('summit.webp') center/cover; border-block:1px solid #e3bb7066; font-size:14px }
+.lifeTotals div+div { border-left:1px solid #d0c9a877 }
+.lifeTotals b { display:block; font:600 25px Georgia,serif; color:#90e3c9 }
+.lifeTotals div+div b { color:#ffda8c }
+.lifeCaption { margin:11px 3px 5px; font-size:14px; color:#efd49c; text-align:left }
+#lifeLetters ul { padding:0; margin:0; background:#08263499; border-block:1px solid #b0c5b94d }
+#lifeLetters li { display:grid; grid-template-columns:minmax(0,1fr) 3em 3.6em; gap:5px; align-items:center; text-align:left; padding:8px }
+#lifeLetters li+li { border-top:1px solid #94b0b43b }
+#lifeLetters li small { display:block; font:12px/1.35 sans-serif; color:#b1cbd2; margin-top:2px }
+#lifeLetters li b { text-align:right; color:#f9d596; font:600 16px Georgia,serif }
+#lifeLetters li span { text-align:center; font:13px/1.8 sans-serif; color:#aec6cc; border-radius:4px }
+#lifeLetters .waiting { background:#51463355 }
+#lifeLetters .waiting span { color:#ffe4a8; background:#72552a }
+#lifeLetters .received span { color:#a5f0d3; background:#1e5149 }
+#sheet #lifeLetters p { font:13px/1.5 sans-serif; color:#bfd7dd; text-align:left; margin:8px auto }
+#sheet #lifeLetters button { min-height:44px; margin:3px auto }
+@media(max-height:730px),(max-width:355px) {
+ #lifeLetters li { font-size:14px; padding:4px 5px; gap:4px }
+ #lifeLetters .lifeCaption { margin:7px 3px 4px }
+ #sheet #lifeLetters p { margin:5px auto }
+ #lifeLetters .lifeTotals { padding:5px 0 }
+ #lifeLetters .lifeTotals b { font-size:22px }
+ #lifeLetters #place { margin:4px auto 6px }
+}
 #sheet .dutyRow { display:flex; align-items:center; justify-content:space-between; text-align:left; padding:12px 1px; gap:7px; border-bottom:1px solid #c2b59155; font:15px/1.6 sans-serif; color:#f9eac9 }
 #sheet .dutyRow small { display:block; color:#b7d8d4; font-size:13px }
 #sheet .dutyRow button { margin:0; padding:6px 10px; min-width:58px; min-height:42px; flex-shrink:0; background:#83532b; border-radius:6px; font-size:17px }
@@ -5290,6 +5319,30 @@ function dutyFair(day){
   const w=dutyWeek(day),list=opening.duties.fairs,now=list[w%list.length];
   return {now,after:list[(w+1)%list.length],index:opening.shop.findIndex(p=>p.name===now.item),end:(w+1)*7-3}
 }
+// Lifetime claims stay in paid across day and week boundaries. The current
+// duty snapshot contains unclaimed letters too. Never infer a past payout
+// from the wallet balance, a character's level or a simulated server ranking.
+function permanentLetters(x,d){
+  const goals=[welcomeLetter,...opening.duties.tasks.filter(g=>g.period==='life')];
+  let received=0,waiting=0,count=0;
+  const rows=goals.map(g=>{
+    const key=dutyKey(g,d),paid=!!x.paid[key],m=x.pending[key];
+    if(paid){received+=g.stones;count++}
+    if(m)waiting+=m.amount;
+    const hint=paid||m?'':g===welcomeLetter?'在公告中输入口令':g.metric==='return'?
+      '离开 '+opening.duties.absent+' 个完整自然日再登录':
+      g.metric==='sign'?'累计签到 '+g.goal+' 天':g.metric==='arena'?'累计挑战 '+g.goal+' 场':'';
+    const status=paid?'已领取':m?'待领取':g===welcomeLetter?'未兑换':'未达成';
+    return {priority:m?0:paid?1:2,html:`<li data-life="${key}" class="${paid?'received':m?'waiting':''}">
+      <div>${g.title}${hint?'<small>'+hint+'</small>':''}</div><b>+${g.stones}</b><span>${status}</span></li>`};
+  }).sort((a,b)=>a.priority-b.priority);
+  show(`<section id="lifeLetters"><small>清玄宗　·　传书</small><h2 id="place">一次性奖励</h2>
+    <div class="lifeTotals"><div>已领灵石<b>${received}</b></div><div>待领灵石<b>${waiting}</b></div></div>
+    <div class="lifeCaption">奖励记录 · 已领 ${count} / ${goals.length} 项</div>
+    <ul>${rows.map(r=>r.html).join('')}</ul>
+    <p>仅统计本机一次性奖励。日课与周课另计。</p>
+    <button data-duty="inbox">返回传书</button></section>`,'thirdHall')
+}
 function dutyPage(tab='day',note='',ask=-1){
   if(!dutyOpen())return;
   const {x,d,letters,blocked}=currentDuty();
@@ -5335,7 +5388,8 @@ function dutyPage(tab='day',note='',ask=-1){
     body='<p class="dutyLine">本机预览 · 待七项玩法齐备后在本服开期</p>'+
       opening.duties.days.map((name,i)=>row('第 '+(i+1)+' 天',name,'<strong>'+([4,5].includes(i)?'参与达标':'22 时截榜')+'</strong>')).join('')
   }else if(tab==='mail'){
-    body=letters.map(([key,m],i)=>row(mailGoal(m).title,
+    body='<button data-duty="once">一次性奖励 <span>查看领取记录　›</span></button>';
+    body+=letters.map(([key,m],i)=>row(mailGoal(m).title,
       (d===m.d?'今日':(d-m.d)+' 天前')+' · 灵石 +'+m.amount,button('collect','领取',i))).join('')||
       '<p class="dutyLine">暂无待领取的传书</p>';
     if(letters.length)body+=button('all','全部领取 · '+letters.reduce((n,[,m])=>n+m.amount,0)+' 灵石');
@@ -5359,6 +5413,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-duty]');
   if(!b||!b.isConnected||b.disabled||!dutyOpen())return;
   const op=b.dataset.duty,i=Number(b.dataset.i);
+  if(op==='once'){
+    const {x,d}=currentDuty();
+    return permanentLetters(x,d)
+  }
+  if(op==='inbox')return dutyPage('mail');
   if(['day','week','life','mail','shop','opening','fair','board'].includes(op)){
     const {x,d,blocked}=currentDuty();
     if(!blocked&&growth.duty?.lastVisit!==d&&!commitGrowth({...growth,duty:x}))return;
@@ -6434,7 +6493,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "7b85f3e417e4ec53";
+  const release = "e7a9095eeb1f7b50";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
