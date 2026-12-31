@@ -1119,6 +1119,13 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 }
 
 /* Identical read-only inventory for the live character and recovery view. */
+#archivePage .archiveCompare { table-layout:fixed; width:100%; border-collapse:collapse; margin-top:7px; background:#0c282ee8; color:#d4e5df; font:14px/1.4 sans-serif; font-variant-numeric:tabular-nums }
+.archiveCompare caption { color:#ffe3ac; font:20px/1.55 var(--brush) }
+.archiveCompare th,.archiveCompare td { text-align:center; font-weight:400; border:1px solid #baab7f60; padding:4px 1px; overflow-wrap:anywhere }
+.archiveCompare thead { background:#275256; color:#ffedca }
+.archiveCompare .changed { color:#ffdf95; background:#66451b70 }
+.archiveCompare .changed td { font-weight:bold }
+.archiveMore summary { color:#ffdf95; padding:10px 0; border-block:1px solid #c4a26966; cursor:pointer }
 #archivePage .archiveAssets { margin:0 auto 12px; font:14px/1.45 sans-serif; background:#0d292fe6; border:1px solid #c4a26988; border-top:0; color:#d7e6df }
 .archiveStock,.archiveSix { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center }
 .archiveStock { background:linear-gradient(90deg,#1e4246,#285358,#1e4246); padding:7px 0 }
@@ -6104,8 +6111,9 @@ function archiveMail(){
  </div>`
 }
 // Read the selected save only. No claim, new roll or simulation is involved.
+function archiveOrder(){return advanced?[...free].map(c=>queueNames[c]):formation()}
 function archiveHoldings(){
- const party=advanced?[...free].map(c=>queueNames[c]):formation();
+ const party=archiveOrder();
  const bag=Object.entries(vault().bag);
  const copies=bag.reduce((n,[,r])=>n+spare(r),0);
  const boxes=offers.seals.filter(day=>day<=welcome().through).length;
@@ -6125,13 +6133,30 @@ function archiveCard(){
   <h3>${heroName()}</h3><span>${layerText(growth.level)}　·　历练胜场 ${cleared}</span>
   <div>灵石 ${stoneCount()}　 仙玉 ${crystals()}</div>${archiveMail()}</div>${archiveHoldings()}`
 }
+function archiveStock(){
+ const mail=Object.values(growth.duty?.pending??{});
+ return {name:heroName(),level:layerText(growth.level),wins:cleared,stones:stoneCount(),jade:crystals(),
+  posts:postCount(),tokens:tokens(),letters:mail.length,waiting:mail.reduce((sum,m)=>sum+m.amount,0),order:archiveOrder()}
+}
+function compareArchives(main,copy){
+ const text=v=>{const e=document.createElement('span');e.textContent=String(v);return e.innerHTML};
+ const row=(key,label,a,b)=>`<tr data-compare="${key}"${a===b?'':' class="changed"'}><th scope="row">${label}</th><td>${text(a)}</td><td>${text(b)}</td></tr>`;
+ const fields={name:'道号',level:'境界',wins:'胜场',stones:'灵石',jade:'仙玉',posts:'寻道帖',tokens:'寻宝令',letters:'待领传书',waiting:'待领灵石'};
+ const rows=Object.entries(fields).map(([k,label])=>row(k,label,main[k],copy[k]));
+ main.order.forEach((v,i)=>{if(v!==copy.order[i])rows.push(row('slot'+i,'第'+'一二三四五六'[i]+'式',v,copy.order[i]))});
+ const changed=Object.keys(fields).some(k=>main[k]!==copy[k])||rows.length>Object.keys(fields).length;
+ return `<table class="archiveCompare"><caption>存档对照</caption>
+  <thead><tr><th scope="col">项目</th><th scope="col">主档</th><th scope="col">备份</th></tr></thead>
+  <tbody>${rows.join('')}</tbody></table>
+  <p>${changed?'金色行标出差异。':'以上项目与招序一致，其他记录有差异。'}待领灵石尚未计入余额。</p>`
+}
 // Decode a detached JSON copy with the actual loading rules. This is
 // synchronous. Even an invalid field late in validation must not leak into play.
-function inspectMirror(raw){
+function inspectMirror(raw,read=archiveCard){
  const live={hero,phase,placed,cleared,advanced,detailsRead,free,growth};
  try{
   decodeJourney(raw);
-  return archiveCard()
+  return read()
  }finally{
   ({hero,phase,placed,cleared,advanced,detailsRead,free,growth}=live)
  }
@@ -6143,13 +6168,27 @@ function verifyMirror(){
   if(!stored||localStorage.getItem(saveKey)!==stored){msg.textContent='主档已变化，请重新打开游戏';return}
   raw=localStorage.getItem(mirrorKey)
  }catch{msg.textContent='暂时无法读取备份，请检查存储权限';return}
- try{if(raw)card=inspectMirror(raw)}catch{}
+ let main;
+ // Never offer to overwrite a healthy copy when the primary cannot be decoded.
+ if(raw!==stored){
+  try{main=inspectMirror(stored,archiveStock)}
+  catch{msg.textContent='主档校验失败，已保留备份。请重新打开游戏';return}
+ }
+ let comparison='';
+ try{
+  if(raw)card=inspectMirror(raw,()=>{
+   const detail=archiveCard();
+   if(main)comparison=compareArchives(main,archiveStock());
+   return detail
+  })
+ }catch{}
  const match=card&&raw===stored;
  const status=match?'备份可读取，与主档一致':card?'备份可读取，与主档不同':raw===null?'尚无本机备份':'备份无法读取，主档仍可用';
  const help=match?'已按恢复流程核对这份备份。主档和备份都没有改动。':
-  card?'上方展示的是备份。确认要用当前主档替换它，再点下方按钮。':'可以用当前主档重新备份。不会改变角色进度。';
+  card?'请先核对。重新备份会覆盖原备份。':'可以用当前主档重新备份。不会改变角色进度。';
  show(`<section id="archivePage"><h2 id="place">校验备份</h2>
- ${card||''}<div class="archiveLine" role="status">${status}</div>
+ <div class="archiveLine" role="status">${status}</div>
+ ${comparison}${comparison?'<details class="archiveMore"><summary>查看备份详情</summary>'+card+'</details>':card||''}
  <p>${help}</p>
  ${match?'':'<button id="syncMirror">用主档重新备份</button>'}
  <button id="verifyBack" class="fine">返回本机存档</button></section>`,'thirdHall');
@@ -6538,7 +6577,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "67a1ae1a9d03a86c";
+  const release = "8d70ac772e86715f";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
