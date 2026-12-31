@@ -979,6 +979,8 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #detail #archivePage p { margin:10px 0; color:#d5e1df; text-align:left; font:15px/1.6 sans-serif }
 #detail #archivePage .archiveLine { color:#ffdf95; font:16px/1.6 sans-serif }
 #detail #archivePage button { margin:6px auto; display:block; min-height:44px }
+#detail #archivePage .archiveMail { margin:9px 6px 0; padding-top:7px; border-top:1px solid #c4a26980; color:#d5e1df; font:14px/1.65 sans-serif; overflow-wrap:anywhere }
+#detail #archivePage .archiveMail b { color:#ffe0a1; font-weight:600 }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -5670,10 +5672,23 @@ function mirrorSave(){
   return localStorage.getItem(mirrorKey)===stored
  }catch{return false}
 }
+// Only inspect persisted rewards. Re-evaluating today's tasks would make a
+// backup appear to contain mail that was never saved.
+function archiveMail(){
+ if(growth.level<3)return '';
+ const x=growth.duty,letters=Object.values(x?.pending??{});
+ const key=dutyKey(welcomeLetter,x?.date);
+ const gift=x?.paid[key]?'已领取':x?.pending[key]?'待领取':'未兑换';
+ const amount=letters.reduce((n,m)=>n+m.amount,0);
+ return `<div class="archiveMail">
+  <div>待领传书 <b>${letters.length} 封</b>${amount?' · 灵石 '+amount:''}</div>
+  <div>${welcomeLetter.title} <b>${gift}</b></div>
+ </div>`
+}
 function archiveCard(){
  return `<div class="recordSeal"><small>清玄宗　·　弟子名册</small>
   <h3>${heroName()}</h3><span>${layerText(growth.level)}　·　历练胜场 ${cleared}</span>
-  <div>灵石 ${stoneCount()}　 仙玉 ${crystals()}</div></div>`
+  <div>灵石 ${stoneCount()}　 仙玉 ${crystals()}</div>${archiveMail()}</div>`
 }
 function showArchive(){
  if(savedRun)return;
@@ -5681,11 +5696,12 @@ function showArchive(){
  try{same=stored&&localStorage.getItem(saveKey)===stored;copy=same&&localStorage.getItem(mirrorKey)===stored}catch{}
  show(`<section id="archivePage"><h2 id="place">本机存档</h2>${archiveCard()}
  <div class="archiveLine" role="status">${!same?'当前记录已变化，请重新打开游戏':copy?'主存档与备份一致':'主存档已保存，备份未同步'}</div>
- <p>每次保存都会在本浏览器备份。主存档损坏或丢失时，重新打开游戏即可核对和恢复。</p>
- <p>两份记录都只在本机。清除站点数据会同时删除它们。</p>
+ <p>主档丢失或损坏时，重新打开即可核对备份。清除浏览器站点数据会同时删除两份记录。</p>
+ ${same&&Object.keys(growth.duty?.pending??{}).length?'<button id="archiveLetters">查看待领传书</button>':''}
  ${same&&!copy?'<button id="syncMirror">重新备份</button>':''}
  <button id="archiveBack">返回道身</button></section>`,'thirdHall');
  $('archiveBack').onclick=character;
+ if($('archiveLetters'))$('archiveLetters').onclick=()=>dutyPage('mail');
  if($('syncMirror'))$('syncMirror').onclick=()=>{mirrorSave();showArchive()}
 }
 function offerMirror(original){
@@ -5695,7 +5711,7 @@ function offerMirror(original){
  decodeJourney(raw);
  show(`<section id="archivePage"><h2 id="place">找回进度</h2>${archiveCard()}
  <div class="archiveLine" role="status">${original===null?'主存档缺失':'主存档无法读取'}，已找到本机备份</div>
- <p>请核对道号、境界和胜场。恢复将使用上方记录，不合并两份进度，也不会重新发奖。</p>
+ <p>请核对上方记录。恢复后保留备份中的进度和领取状态，不会重复发奖。</p>
  <button id="restoreMirror">恢复这份存档</button><button class="fine" id="reloadGame">重新读取</button></section>`,'thirdHall originLoading');
  $('reloadGame').onclick=()=>location.reload();
  $('restoreMirror').onclick=()=>{
@@ -6030,7 +6046,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "9f13d76711fb8584";
+  const release = "1c5e849132a83a54";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
