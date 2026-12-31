@@ -919,6 +919,18 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
  #lifeLetters .lifeTotals b { font-size:22px }
  #lifeLetters #place { margin:4px auto 6px }
 }
+#duty .claimSlip { margin:7px auto; text-align:left; background:linear-gradient(120deg,#204946,#0b3039); border:1px solid #c4aa6a80; border-radius:5px; color:#e8eddd; font:14px/1.5 sans-serif; letter-spacing:0 }
+#duty .claimSlip summary { display:flex; align-items:center; padding:7px 11px; min-height:44px; gap:10px; cursor:pointer; list-style:none }
+#duty .claimSlip summary::-webkit-details-marker { display:none }
+#duty .claimSlip summary span { font:17px serif; letter-spacing:1px; color:#ffe0a4 }
+#duty .claimSlip summary:after { content:""; width:7px; height:7px; border:solid #c7ddc9; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin:0 2px 4px }
+#duty .claimSlip[open] summary:after { transform:rotate(225deg); margin:5px 2px 0 0 }
+#duty .claimSlip summary b { margin-left:auto; color:#94e8cc; font-size:16px }
+#duty .claimSlip div,#duty .claimSlip small { display:block; padding:0 11px 7px; font:13px/1.5 sans-serif; color:#bad6cc }
+#duty .claimSlip ul { margin:0 10px 6px; padding:0 2px; border-block:1px solid #a2c1ae55 }
+#duty .claimSlip li { display:flex; justify-content:space-between; gap:7px; padding:6px 0 }
+#duty .claimSlip li+li { border-top:1px solid #b4dcde29 }
+#duty .claimSlip li b { color:#ffdc9f }
 #sheet .dutyRow { display:flex; align-items:center; justify-content:space-between; text-align:left; padding:12px 1px; gap:7px; border-bottom:1px solid #c2b59155; font:15px/1.6 sans-serif; color:#f9eac9 }
 #sheet .dutyRow small { display:block; color:#b7d8d4; font-size:13px }
 #sheet .dutyRow button { margin:0; padding:6px 10px; min-width:58px; min-height:42px; flex-shrink:0; background:#83532b; border-radius:6px; font-size:17px }
@@ -5343,6 +5355,36 @@ function permanentLetters(x,d){
     <p>仅统计本机一次性奖励。日课与周课另计。</p>
     <button data-duty="inbox">返回传书</button></section>`,'thirdHall')
 }
+// This optional summary belongs to the same save as the credited stones.
+// It is display-only. Missing or damaged summaries never grant an item,
+// invalidate older saves or supply evidence of prior eligibility.
+function lastLetterClaim(x){
+  const r=x?.lastClaim;
+  if(!r||!validAmount(r.day)||r.day>x.date||r.day>1e6||!validAmount(r.before)||
+    !Array.isArray(r.items)||!r.items.length)return null;
+  const seen=new Set(),rows=[];
+  let total=0;
+  for(const m of r.items){
+    if(!m||!(m.i===welcomeLetter.metric||validAmount(m.i))||!validAmount(m.d)||m.d>r.day)return null;
+    const g=mailGoal(m);
+    if(!g||g.stones!==m.amount||!validAmount(m.amount))return null;
+    const k=dutyKey(g,m.d);
+    if(seen.has(k)||x.pending[k]||(k===dutyKey(g,x.date)&&!x.paid[k]))return null;
+    seen.add(k);
+    rows.push({title:g.title,amount:m.amount});
+    total+=m.amount
+  }
+  if(total+r.before!==x.stones)return null;
+  return {rows,total,date:new Date(r.day*dayMS).toISOString().slice(0,10)}
+}
+function letterClaimCard(x){
+  const r=lastLetterClaim(x);
+  if(!r)return '';
+  const lines=r.rows.map(m=>'<li><span>'+m.title+'</span><b>+'+m.amount+'</b></li>').join('');
+  return '<details class="claimSlip"><summary><span>最近领取</span><b>灵石 +'+r.total+'</b></summary>'+
+    '<div>'+r.date+'　·　共 '+r.rows.length+' 项</div><ul>'+lines+'</ul>'+
+    '<small>已计入灵石余额，保留最近一笔。</small></details>'
+}
 function dutyPage(tab='day',note='',ask=-1){
   if(!dutyOpen())return;
   const {x,d,letters,blocked}=currentDuty();
@@ -5389,6 +5431,7 @@ function dutyPage(tab='day',note='',ask=-1){
       opening.duties.days.map((name,i)=>row('第 '+(i+1)+' 天',name,'<strong>'+([4,5].includes(i)?'参与达标':'22 时截榜')+'</strong>')).join('')
   }else if(tab==='mail'){
     body='<button data-duty="once">一次性奖励 <span>查看领取记录　›</span></button>';
+    body+=letterClaimCard(x);
     body+=letters.map(([key,m],i)=>row(mailGoal(m).title,
       (d===m.d?'今日':(d-m.d)+' 天前')+' · 灵石 +'+m.amount,button('collect','领取',i))).join('')||
       '<p class="dutyLine">暂无待领取的传书</p>';
@@ -5445,6 +5488,7 @@ document.addEventListener('click',e=>{
       if(k===dutyKey(mailGoal(m),d))x.paid[k]=1;
       delete x.pending[k]
     }
+    x.lastClaim={day:d,before:old,items:list.map(([,m])=>({i:m.i,d:m.d,amount:m.amount}))};
     note='已领取 '+list.length+' 项 · 灵石 +'+(x.stones-old)
   }else if(op==='ask')return dutyPage(tab,'',i);
   else if(op==='buy'&&p&&(tab!=='fair'||i===dutyFair(d).index)&&crystals()>=p.price&&(x.day[p.name]||0)<p.limit){
@@ -6052,10 +6096,11 @@ function archiveMail(){
  const x=growth.duty,letters=Object.values(x?.pending??{});
  const key=dutyKey(welcomeLetter,x?.date);
  const gift=x?.paid[key]?'已领取':x?.pending[key]?'待领取':'未兑换';
- const amount=letters.reduce((n,m)=>n+m.amount,0);
+ const amount=letters.reduce((n,m)=>n+m.amount,0),claim=lastLetterClaim(x);
  return `<div class="archiveMail">
   <div>待领传书 <b>${letters.length} 封</b>${amount?' · 灵石 '+amount:''}</div>
   <div>${welcomeLetter.title} <b>${gift}</b></div>
+  ${claim?'<div class="archiveClaim">最近领取 <b>'+claim.rows.length+' 项 · 灵石 +'+claim.total+'</b></div>':''}
  </div>`
 }
 // Read the selected save only. No claim, new roll or simulation is involved.
@@ -6493,7 +6538,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "e7a9095eeb1f7b50";
+  const release = "67a1ae1a9d03a86c";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
