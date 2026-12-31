@@ -974,6 +974,18 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #sheet #duty[data-tab="fair"] .dutyRow { padding:8px 1px; font-size:14px }
 #sheet #duty[data-tab="fair"] .dutyRow strong { font-size:14px; white-space:nowrap }
 
+#footprints small { display:block; color:#b4d4d1; font:14px/1.5 sans-serif }
+#footprints .footSky { color:#ffe6b1; background:linear-gradient(#0c232ab8,#112a34ed),url('summit.webp') center/cover; border:1px solid #c4a26999; padding:10px 0; font:16px/1.5 sans-serif; overflow-wrap:anywhere }
+#footprints .footSky div { display:grid; grid-template-columns:repeat(3,1fr); margin-top:8px; font:14px/1.35 sans-serif; color:#d4e7e5 }
+#footprints .footSky span+span { border-left:1px solid #c4a26966 }
+#footprints strong { display:block; color:#ffe0a1; font:24px/1.3 serif }
+#detail #footprints p { color:#d4e7e5; margin:9px 0; font:14px/1.5 sans-serif }
+#footprints h3 { margin:10px 0 4px; color:#ffe0a1; font:21px/1.25 var(--brush) }
+#footprints ol { list-style:none; padding:0; margin:0 0 8px }
+#sheet #footprints li button { display:flex; width:100%; justify-content:space-between; align-items:center; margin:0; padding:6px 10px; min-height:52px; background:#16343e99; color:#f8e7c6; border:0; border-bottom:1px solid #b89d6866; text-align:left; font:17px/1.35 sans-serif }
+#footprints li b { color:#96e5cc; font:15px/1.5 sans-serif }
+#sheet #footprints li button:disabled { opacity:.72; filter:grayscale(.8) }
+#sheet #footBack { margin:10px auto 0; min-height:44px }
 #detail #archivePage .recordSeal { padding:14px 8px; margin:14px 0; border:1px solid #c4a269; background:linear-gradient(135deg,#0c272edd,#254756ae),url('summit.webp') center/cover; box-shadow:inset 0 0 0 3px #112d33,inset 0 0 0 4px #a99063; font:16px/1.7 var(--song,serif); color:#fff0d5 }
 #detail #archivePage h3 { margin:5px 0; color:#ffe0a1; font:26px/1.4 var(--brush); overflow-wrap:anywhere }
 #detail #archivePage p { margin:10px 0; color:#d5e1df; text-align:left; font:15px/1.6 sans-serif }
@@ -2281,6 +2293,33 @@ function breakthrough(){
   $('sheet').append(msg);
   setTimeout(()=>msg.remove(),2300)
 }
+// A read-only index into the existing campaign. A replay still goes through
+// selectGroup, which owns preparation, battle selection and reward eligibility.
+function footprints(){
+  if(savedRun)return;
+  const day=Math.max(1,ageOn(localDay(Date.now())));
+  const first=encounters.map(([place,name],i)=>{
+    const won=cleared>i;
+    return `<li><button data-foot-bout="${i}" ${i>cleared?'disabled':''}>
+      <span>${place}<small>${name}</small></span>
+      <b>${won?'已胜 · 回看 ›':i>cleared?'未解锁':phase==='ready'?'去挑战 ›':'去准备 ›'}</b>
+    </button></li>`
+  }).join('');
+  const last=cleared>0?checkpoint(cleared-1):null;
+  const note=last?`最近首通　${last.location} · ${last.name}`:'首战在听松阶，序章不计胜场。';
+  show(`<section id="footprints"><small>清玄宗　·　本机记录</small><h2 id="place">修行足迹</h2>
+    <div class="footSky"><b>${heroName()}　·　${layerText(growth.level)}</b>
+    <div><span>入宗第<strong id="footDay">${day}</strong>天</span>
+    <span>累计签到<strong id="footSign">${purse().signs}</strong>天</span>
+    <span>主线首通<strong id="footWins">${cleared}</strong>战</span></div></div>
+    <p>${note}</p><h3>入门三战</h3><ol>${first}</ol>
+    <small>回看不消耗资源，也不会重复发奖。</small>
+    <button class="fine" id="footBack">返回道身</button></section>`,'thirdHall');
+  $('footBack').onclick=character;
+  $('footprints').querySelectorAll('[data-foot-bout]').forEach(b=>{
+    b.onclick=()=>phase==='ready'?path(1,Number(b.dataset.footBout)):road()
+  })
+}
 function character(){
   const ready=canAdvance(), k=growth.level;
   const stats=advanced?statsAt().Stats:opening.panels[0];
@@ -2299,7 +2338,8 @@ function character(){
     ${k>=11?`<p>开战气血 ${statsAt().CombatHP} · 开战攻击 ${statsAt().CombatAttack}</p>`:''}
     <p>${note}</p>`,k===10?'前往筑基':ready?'突破':hasCave()?'回洞府':advanced?'继续历练':'返回山门',k===10?'foundation':ready?'advance':hasCave()?'cave':advanced?'path':'close');
   if(!savedRun){
-    $('sheet').insertAdjacentHTML('beforeend','<button class="fine" id="archiveGate">本机存档</button>');
+    $('sheet').insertAdjacentHTML('beforeend','<div class="thirdLinks"><button id="footGate">修行足迹</button><button id="archiveGate">本机存档</button></div>');
+    $('footGate').onclick=footprints;
     $('archiveGate').onclick=showArchive
   }
   if(!savedRun&&cleared>=3)$('sheet').insertAdjacentHTML('beforeend','<button data-honor="card">我的名片 · 排行大厅</button>');
@@ -6082,7 +6122,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "b625e095be0ce5df";
+  const release = "d049ea35ed6c79da";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
