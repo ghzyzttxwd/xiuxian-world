@@ -973,6 +973,12 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #duty .fairTip { text-align:left; margin:6px 0; color:#b6d3d1 }
 #sheet #duty[data-tab="fair"] .dutyRow { padding:8px 1px; font-size:14px }
 #sheet #duty[data-tab="fair"] .dutyRow strong { font-size:14px; white-space:nowrap }
+
+#detail #archivePage .recordSeal { padding:14px 8px; margin:14px 0; border:1px solid #c4a269; background:linear-gradient(135deg,#0c272edd,#254756ae),url('summit.webp') center/cover; box-shadow:inset 0 0 0 3px #112d33,inset 0 0 0 4px #a99063; font:16px/1.7 var(--song,serif); color:#fff0d5 }
+#detail #archivePage h3 { margin:5px 0; color:#ffe0a1; font:26px/1.4 var(--brush); overflow-wrap:anywhere }
+#detail #archivePage p { margin:10px 0; color:#d5e1df; text-align:left; font:15px/1.6 sans-serif }
+#detail #archivePage .archiveLine { color:#ffdf95; font:16px/1.6 sans-serif }
+#detail #archivePage button { margin:6px auto; display:block; min-height:44px }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -2281,6 +2287,10 @@ function character(){
     ${growth.grove?'<button class="kit" data-act="roots">五行灵根 · 暴伤 '+statsAt().CritDamage/100+'%</button>':''}
     ${k>=11?`<p>开战气血 ${statsAt().CombatHP} · 开战攻击 ${statsAt().CombatAttack}</p>`:''}
     <p>${note}</p>`,k===10?'前往筑基':ready?'突破':hasCave()?'回洞府':advanced?'继续历练':'返回山门',k===10?'foundation':ready?'advance':hasCave()?'cave':advanced?'path':'close');
+  if(!savedRun){
+    $('sheet').insertAdjacentHTML('beforeend','<button class="fine" id="archiveGate">本机存档</button>');
+    $('archiveGate').onclick=showArchive
+  }
   if(!savedRun&&cleared>=3)$('sheet').insertAdjacentHTML('beforeend','<button data-honor="card">我的名片 · 排行大厅</button>');
   if(!savedRun)$('sheet').insertAdjacentHTML('beforeend','<button class="fine" data-act="originTour">重温创角与序章</button>');
   if(ready){
@@ -5651,6 +5661,56 @@ function revisit(fromStart=false){
  dialog.close();refresh(false);seek(home,false);resumeOrigin()
 }
 let stored=null;
+const mirrorKey=saveKey+'.mirror';
+function mirrorSave(){
+ // A full backup must never turn a successful primary save into a failed purchase.
+ try{
+  if(!stored||savedRun||localStorage.getItem(saveKey)!==stored)return false;
+  if(localStorage.getItem(mirrorKey)!==stored)localStorage.setItem(mirrorKey,stored);
+  return localStorage.getItem(mirrorKey)===stored
+ }catch{return false}
+}
+function archiveCard(){
+ return `<div class="recordSeal"><small>清玄宗　·　弟子名册</small>
+  <h3>${heroName()}</h3><span>${layerText(growth.level)}　·　历练胜场 ${cleared}</span>
+  <div>灵石 ${stoneCount()}　 仙玉 ${crystals()}</div></div>`
+}
+function showArchive(){
+ if(savedRun)return;
+ let same=false,copy=false;
+ try{same=stored&&localStorage.getItem(saveKey)===stored;copy=same&&localStorage.getItem(mirrorKey)===stored}catch{}
+ show(`<section id="archivePage"><h2 id="place">本机存档</h2>${archiveCard()}
+ <div class="archiveLine" role="status">${!same?'当前记录已变化，请重新打开游戏':copy?'主存档与备份一致':'主存档已保存，备份未同步'}</div>
+ <p>每次保存都会在本浏览器备份。主存档损坏或丢失时，重新打开游戏即可核对和恢复。</p>
+ <p>两份记录都只在本机。清除站点数据会同时删除它们。</p>
+ ${same&&!copy?'<button id="syncMirror">重新备份</button>':''}
+ <button id="archiveBack">返回道身</button></section>`,'thirdHall');
+ $('archiveBack').onclick=character;
+ if($('syncMirror'))$('syncMirror').onclick=()=>{mirrorSave();showArchive()}
+}
+function offerMirror(original){
+ const raw=localStorage.getItem(mirrorKey);
+ if(!raw||raw===original)return false;
+ // Use the same full validation as normal play, without migrating or saving.
+ decodeJourney(raw);
+ show(`<section id="archivePage"><h2 id="place">找回进度</h2>${archiveCard()}
+ <div class="archiveLine" role="status">${original===null?'主存档缺失':'主存档无法读取'}，已找到本机备份</div>
+ <p>请核对道号、境界和胜场。恢复将使用上方记录，不合并两份进度，也不会重新发奖。</p>
+ <button id="restoreMirror">恢复这份存档</button><button class="fine" id="reloadGame">重新读取</button></section>`,'thirdHall originLoading');
+ $('reloadGame').onclick=()=>location.reload();
+ $('restoreMirror').onclick=()=>{
+  const msg=document.querySelector('.archiveLine');
+  try{
+   if(localStorage.getItem(saveKey)!==original||localStorage.getItem(mirrorKey)!==raw){
+    msg.textContent='存档已变化，请重新读取';return
+   }
+   if(original!==null)localStorage.setItem(saveKey+'.unreadable',original);
+   localStorage.setItem(saveKey,raw);
+   location.reload()
+  }catch{msg.textContent='未能恢复，原记录已保留。请检查本机存储空间。'}
+ };
+ return true
+}
 function save(){
  if(savedRun)return true;
  try{
@@ -5658,6 +5718,7 @@ function save(){
   const data=JSON.stringify({phase,placed,cleared,advanced,free,detailsRead,growth,...(hero?{hero}:{})});
   localStorage.setItem(saveKey,data);
   stored=data;
+  mirrorSave();
   $('saveWarning').hidden=true;
   return true
  }catch{
@@ -5666,10 +5727,8 @@ function save(){
   return false
  }
 }
-function restore(){
- stored=localStorage.getItem(saveKey);
- if(stored===null){hero=newHero();return}
- const it=JSON.parse(stored);
+function decodeJourney(raw){
+ const it=JSON.parse(raw);
  if(!it||!Number.isInteger(it.placed)||it.placed<0||it.placed>3||!Number.isInteger(it.cleared)||it.cleared<0||it.cleared>3+route.Stages.length)throw Error('存档格式错误');
  hero=it.hero??null;
  if(hero!==null&&!validHero(hero))throw Error('角色记录错误');
@@ -5678,7 +5737,22 @@ function restore(){
  detailsRead=!!it.detailsRead;
  if(skillOrder(it.free))free=it.free;
  loadGrowth(it);
- if(!it.growth||it.growth.version===undefined)save()
+ return !it.growth||it.growth.version===undefined
+}
+function restore(){
+ stored=localStorage.getItem(saveKey);
+ if(stored===null){
+  if(offerMirror(null))return false;
+  hero=newHero();return true
+ }
+ let migrate;
+ try{migrate=decodeJourney(stored)}
+ catch(e){
+  if(offerMirror(stored))return false;
+  throw e
+ }
+ if(migrate)save();
+ return true
 }
 function formation(){return initial.map((n,i)=>i<placed?pinned[i]:n)}
 const voice={
@@ -5940,13 +6014,13 @@ $('exitTour').onclick=revisit;
 document.body.insertAdjacentHTML('beforeend','<div id="saveWarning" role="alert" hidden>未能保存进度，请检查浏览器存储空间</div>');
 async function enterMountain(){
  try{
-  restore();
+  if(!restore())return;
   if(needsEngine()){
    show('<h2 id="place">正在读取配装…</h2>','originLoading');
    await loadGate();
    dialog.close()
   }
-  refresh(false);resumeOrigin()
+  refresh(false);resumeOrigin();mirrorSave()
  }catch(e){
  show('<h2 id="place">存档暂时无法读取</h2><p>已保留原记录，请检查浏览器存储权限。</p><button id="reloadGame">重新读取</button>','originLoading');
  $('reloadGame').onclick=()=>location.reload()
@@ -5956,7 +6030,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "1f80b247e800ed38";
+  const release = "9f13d76711fb8584";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
