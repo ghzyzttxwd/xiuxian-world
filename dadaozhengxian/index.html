@@ -955,6 +955,17 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #frontRoom > small:first-child { display:block; padding-inline:24px; font-size:12px; letter-spacing:0 }
 #frontRoom .frontScroll .summitPair { grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr) }
 #frontRoom .frontScroll .summitPair b { white-space:nowrap; letter-spacing:0 }
+
+#sheet #duty .honorTabs { grid-template-columns:repeat(12,minmax(0,1fr)); margin:8px 0 3px }
+#sheet #duty .honorTabs button { grid-column:span 3 }
+#sheet #duty .honorTabs button:nth-last-child(-n+3) { grid-column:span 4 }
+#sheet #duty [data-duty="fair"] { color:#ffe09e; border-color:#c79356 }
+#duty .fairBanner { padding:9px 4px; background:linear-gradient(105deg,#281d31d9,#633e2bc9),url('summit.webp') center/cover; border-block:1px solid #d1a35e }
+#duty .fairBanner b { display:block; color:#ffda92; font:23px/1.45 var(--brush); letter-spacing:.16em }
+#duty .fairBanner small,#duty .fairTip { font:13px/1.5 sans-serif; letter-spacing:0; color:#f4e0c6 }
+#duty .fairTip { text-align:left; margin:6px 0; color:#b6d3d1 }
+#sheet #duty[data-tab="fair"] .dutyRow { padding:8px 1px; font-size:14px }
+#sheet #duty[data-tab="fair"] .dutyRow strong { font-size:14px; white-space:nowrap }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -4874,16 +4885,19 @@ function dutyState(g,d){
   const x=prior?structuredClone(prior):{date:d,day:{},week:{},life:{arena:g.ladder?.history.length||0},
     pending:{},paid:{},stones:0,spent:0,owned:{},used:{}};
   if(d>x.date){
+    if(d-x.date>opening.duties.absent&&x.lastVisit!==undefined&&d-x.lastVisit>opening.duties.absent)x.life.return=1;
     if(dutyWeek(d)!==dutyWeek(x.date))x.week={};
     x.date=d;x.day={};x.paid=Object.fromEntries(Object.entries(x.paid).filter(([k])=>
       k.startsWith('life/')||k.startsWith('w'+dutyWeek(d)+'/')))
   }
+  if(d>=x.date)x.lastVisit=d;
   return x
 }
 function evaluateDuty(x,g,d,event=''){
   if(event){
     x.day[event]=(x.day[event]||0)+1;
     x.week.fight=(x.week.fight||0)+1;
+    x.week.fairFight=(x.week.fairFight||0)+1;
     if(event==='arena')x.life.arena++
   }
   const p=g.purse??blankLedger();
@@ -4901,7 +4915,7 @@ function evaluateDuty(x,g,d,event=''){
   return x
 }
 function earnDuties(old,next,event){
-  if(savedRun||next.level<3||(!event&&next.level===old.level&&next.firstBook===old.firstBook&&
+  if(savedRun||next.level<3||(!event&&next.duty?.lastVisit===localDay(Date.now())&&next.level===old.level&&next.firstBook===old.firstBook&&
      next.purse?.signs===old.purse?.signs))return next;
   const d=localDay(Date.now()),x=dutyState(next,d);
   if(d<x.date)return next;
@@ -4911,11 +4925,12 @@ function checkDuty(g){
   const x=g.duty;
   if(x===undefined)return;
   const fields=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.values(o).every(validAmount);
-  if(!x||g.level<3||![x.date,x.spent,x.stones,x.life?.arena].every(validAmount)||
+  if(!x||g.level<3||(x.lastVisit!==undefined&&(!validAmount(x.lastVisit)||x.lastVisit>x.date))||
+    (x.life?.return||0)>1||(x.week?.fairSpend||0)>x.spent||![x.date,x.spent,x.stones,x.life?.arena].every(validAmount)||
     ![x.day,x.week,x.life,x.owned,x.used,x.paid].every(fields)||!x.pending||
     Object.entries(x.pending).some(([key,m])=>{
       const goal=opening.duties.tasks[m?.i];
-      return !goal||!validAmount(m.d)||m.d>x.date||!validAmount(m.amount)||x.paid[key]||key!==dutyKey(goal,m.d)
+      return !goal||!validAmount(m.d)||m.d>x.date||!validAmount(m.amount)||m.amount!==goal.stones||x.paid[key]||key!==dutyKey(goal,m.d)
     })||opening.shop.some(p=>(x.day[p.name]||0)>p.limit||(x.used[p.name]||0)>(x.owned[p.name]||0))||
     opening.shop.reduce((n,p)=>n+p.price*(x.owned[p.name]||0),0)!==x.spent)
     throw Error('宗门日课记录异常')
@@ -4935,14 +4950,33 @@ function dutyFlag(){
   const {blocked,letters}=currentDuty();
   gate.classList.toggle('ready',!blocked&&!!letters.length)
 }
+function dutyFair(day){
+  const w=dutyWeek(day),list=opening.duties.fairs,now=list[w%list.length];
+  return {now,after:list[(w+1)%list.length],index:opening.shop.findIndex(p=>p.name===now.item),end:(w+1)*7-3}
+}
 function dutyPage(tab='day',note='',ask=-1){
   if(!dutyOpen())return;
   const {x,d,letters,blocked}=currentDuty();
-  const tabs={day:'日课',week:'周课',life:'成就',mail:'传书'+(letters.length||''),shop:'仙市',opening:'七日冲榜'};
+  const tabs={day:'日课',week:'周课',life:'成就',mail:'传书'+(letters.length||''),fair:'灵会',shop:'仙市',opening:'七日冲榜'};
   const button=(op,title,i='',disabled=false)=>`<button data-duty="${op}" data-i="${i}" ${disabled||blocked?'disabled':''}>${title}</button>`;
   const row=(title,sub,item)=>`<div class="dutyRow"><div>${title}<small>${sub}</small></div>${item}</div>`;
   let body='';
-  if(tab==='shop'){
+  if(tab==='fair'){
+    const {now,after,index,end}=dutyFair(d),p=opening.shop[index],n=x.day[p.name]||0;
+    const left=p.limit-n,can=left>0&&crystals()>=p.price;
+    const date=new Date(end*dayMS).toISOString().slice(5,10).replace('-',' 月 ')+' 日';
+    body='<div class="fairBanner"><b>'+now.name+'</b><small>'+date+' 零点结束　·　下期 '+after.name+'</small></div>'+
+      row('限时摊位 · '+p.name,p.price+' 仙玉 / 颗　今日余 '+left+'/'+p.limit,button('ask',can?'选购':left?'仙玉不足':'已售罄',index,!can));
+    if(ask===index&&can)body+=row('花 '+p.price+' 仙玉','购入一颗'+p.name,button('buy','确认购买',index));
+    body+='<p class="fairTip">与仙市共用价格和每日限购，两处购买均计入本期。</p>';
+    for(const g of opening.duties.tasks.filter(v=>v.metric.startsWith('fair')||v.metric==='return')){
+      const k=dutyKey(g,d),i=letters.findIndex(([key])=>key===k),n=Math.min(g.goal,dutyCount(x,g));
+      const text=g.metric==='return'?'完整离开 '+opening.duties.absent+' 天 · 仅一次':n+' / '+g.goal;
+      const title=g.metric==='fairPick'?p.name+'两颗':g.title.replace('灵会 · ','');
+      body+=row(title,text+'　灵石 +'+g.stones,i>=0?button('collect','领取',i):'<strong>'+(x.paid[k]?'已领':'未达成')+'</strong>')
+    }
+    body+='<p class="fairTip">周一零点轮换，未领的奖励留在传书中。</p>'
+  }else if(tab==='shop'){
     body='<p class="dutyLine">聚灵丹可囤积，服用时按聚灵阵当前时产折算。</p>';
     opening.shop.forEach((p,i)=>{
       const n=x.day[p.name]||0,left=(x.owned[p.name]||0)-(x.used[p.name]||0);
@@ -4965,7 +4999,7 @@ function dutyPage(tab='day',note='',ask=-1){
     body+='<p class="hallNote">达标奖励自动保留。已直接领取的奖励不会再次寄送。</p>'
   }else{
     if(tab==='day')body+=giftsOpen()?'<button data-gift="open">仙缘簿 · '+(purse().day===d?'已签到':'签到领礼')+'</button>':'<p class="dutyLine">炼气四层开启仙缘簿签到</p>';
-    for(const g of opening.duties.tasks.filter(g=>g.period===tab)){
+    for(const g of opening.duties.tasks.filter(g=>g.period===tab&&!g.metric.startsWith('fair')&&g.metric!=='return')){
       const k=dutyKey(g,d),n=Math.min(g.goal,dutyCount(x,g)),i=letters.findIndex(([key])=>key===k);
       body+=row(g.title,n+'/'+g.goal+'　灵石 +'+g.stones,i>=0?button('collect','领取',i):'<strong>'+(x.paid[k]?'已领':'未达成')+'</strong>')
     }
@@ -4982,7 +5016,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-duty]');
   if(!b||!b.isConnected||b.disabled||!dutyOpen())return;
   const op=b.dataset.duty,i=Number(b.dataset.i);
-  if(['day','week','life','mail','shop','opening'].includes(op))return dutyPage(op);
+  if(['day','week','life','mail','shop','opening','fair'].includes(op)){
+    const {x,d,blocked}=currentDuty();
+    if(!blocked&&growth.duty?.lastVisit!==d&&!commitGrowth({...growth,duty:x}))return;
+    return dutyPage(op)
+  }
   const el=b.closest('#duty');
   if(!el)return;
   const tab=el.dataset.tab,{x,d,blocked,letters}=currentDuty();
@@ -5000,8 +5038,11 @@ document.addEventListener('click',e=>{
     }
     note='已领取 '+list.length+' 项 · 灵石 +'+(x.stones-old)
   }else if(op==='ask')return dutyPage(tab,'',i);
-  else if(op==='buy'&&p&&crystals()>=p.price&&(x.day[p.name]||0)<p.limit){
+  else if(op==='buy'&&p&&(tab!=='fair'||i===dutyFair(d).index)&&crystals()>=p.price&&(x.day[p.name]||0)<p.limit){
     x.spent+=p.price;
+    x.week.fairSpend=(x.week.fairSpend||0)+p.price;
+    if(i===dutyFair(d).index)x.week.fairPick=(x.week.fairPick||0)+1;
+    evaluateDuty(x,growth,d);
     x.day[p.name]=(x.day[p.name]||0)+1;
     x.owned[p.name]=(x.owned[p.name]||0)+1;
     note=p.name+' +1　仙玉 −'+p.price
@@ -5890,7 +5931,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "aeb2532a979bf88e";
+  const release = "dc9b3302c5cf34af";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
