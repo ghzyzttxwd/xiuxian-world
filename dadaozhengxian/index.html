@@ -764,6 +764,42 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 .bookReveal { display:grid; grid-template-columns:36% auto; align-items:center; gap:12px; margin:22px auto; max-width:305px; padding:12px; background:#09242e69; border-block:1px solid #b4945452 }
 .bookReveal h3,.rankCard h3 { font:26px var(--brush); color:#ffe4ac; margin:0 0 6px }
 .bookReveal span { display:block; line-height:1.7; color:#a6e3cf }
+#detail.thirdHall .ascentLink { display:flex; width:100%; min-height:40px; margin:5px auto 10px; padding:7px 11px; justify-content:space-between; align-items:center; border:1px solid #ba955b8a; background:linear-gradient(100deg,#224649,#0b2e39); color:#ffe8b4; font:17px var(--song,serif); letter-spacing:1px }
+.ascentLink span,.ascentQuote { font:14px/1.6 sans-serif; color:#a6e1d2; letter-spacing:0 }
+.ascentQuote b { color:#ffe2a3 }
+#ascentPage { font:15px/1.5 sans-serif; color:#deebe4; font-variant-numeric:tabular-nums }
+#ascentPage>small { display:block; color:#d6c7a4; font-size:14px; padding-inline:21px; letter-spacing:0 }
+#ascentPage #place { margin:6px auto 9px }
+.ascentHero { padding:10px 6px; background:linear-gradient(#10313dbb,#123239e6),url('summit.webp') center/cover; border:1px solid #bda26b99; color:#f8dc9b }
+.ascentHero strong { display:block; font:600 31px/1.25 Georgia,serif; color:#ffe5a4 }
+.ascentHero small { font:18px Georgia,serif; color:#e0d3b9 }
+.ascentHero progress { display:block; margin:6px auto 9px; width:84%; height:5px; border:0; accent-color:#f6c973; background:#83aca557 }
+.ascentHero progress::-webkit-progress-bar { background:#83aca557 }
+.ascentHero progress::-webkit-progress-value { background:linear-gradient(90deg,#c89545,#ffe1a1) }
+.ascentHero div { font:14px/1.4 sans-serif; color:#a5ead4 }
+.ascentSums { display:flex; margin:10px auto }
+.ascentSums div { flex:1; min-width:0; font-size:14px }
+.ascentSums div+div { border-left:1px solid #b8996466 }
+.ascentSums b { display:block; color:#ffe0a2; font:600 19px/1.25 Georgia,serif; overflow-wrap:anywhere }
+#ascentPage ul { margin:0; padding:0; background:#102e39aa; border-block:1px solid #d7b67466 }
+#ascentPage li { display:grid; grid-template-columns:1.1fr 1fr 1fr; padding:7px 12px; align-items:center }
+#ascentPage li+li { border-top:1px solid #9bc3c633 }
+#ascentPage li span { text-align:left }
+#ascentPage li b { color:#ffdc96 }
+#ascentPage em { justify-self:end; font:14px/1.5 sans-serif; color:#afc8ce; background:none; border:none; padding:1px 6px }
+#ascentPage .earned em,.ascentSums.bill div:last-child b { color:#90e8c7 }
+#ascentPage .upcoming { background:#26505199 }
+#ascentPage .earned em { background:#1f4f45 }
+#ascentPage .upcoming em { color:#ffde9b; background:#554326 }
+#detail #ascentPage .hallNote { text-align:left; margin:8px auto }
+#detail #ascentPage button { margin:5px auto; min-height:44px }
+@media (max-height:730px) {
+ #ascentPage>small { font-size:13px; padding-inline:22px }
+ #ascentPage li { padding:4px 8px; font-size:14px }
+ #ascentPage .ascentSums { margin:7px auto }
+ #ascentPage .ascentHero { padding:5px }
+ #ascentPage .ascentHero strong { font-size:25px }
+}
 .rankInfo { padding:13px 5px; line-height:1.75; font-size:14px; margin:10px auto; background:linear-gradient(90deg,transparent,#103244aa,transparent); border-block:1px solid #c49e664a }
 .rankInfo strong { display:block; font:28px var(--brush); margin-bottom:4px }
 #sheet .rankRows button,.rankMoves>div { display:flex; width:100%; align-items:center; justify-content:space-between; gap:5px; min-height:40px; padding:8px; border:0; border-bottom:1px solid #b4ccd533; font:14px/1.45 sans-serif; color:#d8e7e7 }
@@ -2591,6 +2627,28 @@ function rankLeaders(rank,choices){
   });
   return '<div class="throne" aria-label="问道天榜前三">'+seats.join('')+'</div>';
 }
+function ascentPage(){
+  const {State:s,Ascent:a}=arenaCall();
+  const total=a.Base+a.Bonus, paid=growth.ladder?.cost??0;
+  const challenge=(growth.ladder?.income??0)-total, net=arenaNet(growth);
+  const next=a.Steps.find(x=>!x.Earned);
+  const goal=next?'下一档 · 前 '+next.Rank+' 名加发 '+next.Jade+' 仙玉':
+    s.Best===1?'已登顶 · 冲榜奖全部到账':'五档已齐 · 继续冲击第一名';
+  const row=(title,value,key)=>`<div><span>${title}</span><b data-climb="${key}">${value}</b></div>`;
+  const steps=a.Steps.map(x=>`<li class="${x.Earned?'earned':x===next?'upcoming':''}">
+    <span>前 ${x.Rank} 名</span><b>+${x.Jade}</b><em>${x.Earned?'已到账':x===next?'下一档':'未达成'}</em></li>`).join('');
+  show(`<section id="ascentPage"><small>问道天榜　·　历史最高第 ${s.Best} 名</small>
+    <h2 id="place">冲榜明细</h2>
+    <div class="ascentHero"><span>已获冲榜仙玉</span>
+    <strong>${total} <small>/ ${a.Limit}</small></strong>
+    <progress aria-label="冲榜奖励进度" max="${a.Limit}" value="${total}"></progress>
+    <div>${goal}</div></div>
+    <div class="ascentSums">${row('名次奖',a.Base,'base')}${row('首次进档',a.Bonus,'bonus')}</div>
+    <ul>${steps}</ul>
+    <div class="ascentSums bill">${row('挑战所得',challenge,'challenge')}${row('购次花费',paid,'cost')}${row('总净增',net,'net')}</div>
+    <p class="hallNote">冲榜奖按历史最高名次补差。掉榜后追回原名次不重发，每场挑战仍得 20 仙玉。</p>
+    <button data-hall="rank">返回斗法台</button></section>`,'thirdHall')
+}
 function rankHall(seat=0){
   if(!hallOpen())return;
   const v=arenaCall(seat),s=v.State,price=v.Price;
@@ -2601,7 +2659,8 @@ function rankHall(seat=0){
   const cost=price===0?'使用 1 次自然次数':price<0?'今日购买已满':'支付 '+price+' 仙玉并挑战';
   const target=seat?`<section class="rankCard"><h3>第 ${seat} 名 · 守榜傀儡</h3>
     <p>${layerText(v.Layer)}　主修空　法宝空<br>起手　${v.Opening.join(' → ')}</p>
-    <p>${price>0?'本次先付 '+price+' 仙玉，':''}胜负均得 20 仙玉。取胜占位。</p>
+    <p>胜负均得 20 仙玉。取胜占位。</p>
+    <div class="ascentQuote">获胜另得名次奖 <b>${v.Ascent.Gain}</b> 仙玉${v.Ascent.Extra?'，首次进档再得 <b>'+v.Ascent.Extra+'</b> 仙玉':''}</div>
     <button class="primary" data-hall="confirm" data-val="${seat}" data-price="${price}" ${price<0||price>crystals()?'disabled':''}>${price>crystals()?'仙玉不足':cost}</button></section>
     <button data-hall="rank">重选对手</button>`:
     first?`${rows?'<div class="rankRows rankPicks">'+rows+'</div>':''}
@@ -2613,9 +2672,10 @@ function rankHall(seat=0){
     <section class="rankInfo tier"><strong>第 ${s.Rank} 名</strong><div>历史最高 ${s.Best}　周积分 ${s.Points}</div>
     <div>自然次数 ${s.Natural} / 6　·　${time}</div>
     <div>仙玉 ${crystals()}　今日已购 ${s.Bought}　可买 ${50-s.Bought}</div></section>
+    ${seat?'':'<button data-hall="ascent" class="ascentLink">冲榜明细 <span>已获 '+(v.Ascent.Base+v.Ascent.Bonus)+' 仙玉　›</span></button>'}
     ${target}<p class="hallNote">前十可直接挑战前三。守榜傀儡不计周分，本机成绩不进入真人榜。</p>
     <details class="rankRules"><summary>次数与首次冲榜奖励</summary><p>每小时恢复 1 次，上限 6 次。用尽后每 10 次单价依次为 20、30、50、80、100 仙玉。每日零点重计购买次数。</p>
-    <p>第 10 名首次直升第一，补发 1,100 仙玉。首次提升累计可得 10,000 仙玉。首次进入前 500、200、100、50、10 名，加发 100、200、300、400、500 仙玉。掉榜追回不重复发放。</p></details>
+    <p>第一次超过历史最高名次，自动发放差额。跨过多个档位时一并发奖，可在冲榜明细查看。</p></details>
     ${recent?`<details class="rankRules"><summary>我的战报 · 最近 ${growth.ladder.history.length} 场</summary><div class="rankRows">${recent}</div></details>`:''}
     <button data-hall="sample">测试修士实录</button> <button data-act="close">返回山门</button>`,'thirdHall')
 }
@@ -2639,6 +2699,7 @@ async function hallAction(action,n=0,price=0){
     if(!hallOpen())return;
     if(action==='study')return bookHall();
     if(action==='rank')return rankHall();
+    if(action==='ascent')return ascentPage();
     if(action==='sample')return exhibition();
     if(action==='leaf'&&bookStage()===0&&n>=1&&n<=6){
       if(commitGrowth({...growth,firstBook:{card:n,pages:10,owned:0,star:0}}))bookHall()
@@ -6373,7 +6434,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "8c3040f9d6dfc263";
+  const release = "7b85f3e417e4ec53";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
