@@ -1,5 +1,5 @@
 // Replaced by tools/build_pwa.py. Never claim URLs or touch caches of sibling games.
-const release = "d049ea35ed6c79da";
+const release = "c092f2229030bed3";
 const files = {
   "OFL.txt": "sha256-VBB1OeQVzCHZd1K3sXOMPRUkUYY/ZeLE5RVW086rGrk=",
   "app.webmanifest": "sha256-B+ZqLM7wS4lAysaQECWzzWV7JrmzLpdw0QGZU1SpyK4=",
@@ -77,7 +77,7 @@ const files = {
   "upper.webp": "sha256-1Zr+1mS+CYLqEefh1mDsLzl+iHC+h6xBjO/lMrc7JWU=",
   "water.webp": "sha256-+98RAaLMcV+QkHs7Ruk+vY7BKaKW+gHzLGlNejWkFL4=",
   "zixiao.webp": "sha256-iSI5DoenRZViwtw7Rm5inSKuZ64WRtnOQsMzfjHFf6I=",
-  "index.html": "sha256-vVPRwhuAk3yG+QUSL7UWVAItA2xud1GHWCBQTWhFGB4="
+  "index.html": "sha256-RvfLDZD61axANlIDz3h2SCh1yXRHbXVTH6STErRmp2A="
 };
 const scopeURL = self.registration.scope;
 const family = "dadao-offline:" + scopeURL + ":";

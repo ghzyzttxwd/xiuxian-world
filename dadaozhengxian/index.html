@@ -980,7 +980,13 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #footprints .footSky span+span { border-left:1px solid #c4a26966 }
 #footprints strong { display:block; color:#ffe0a1; font:24px/1.3 serif }
 #detail #footprints p { color:#d4e7e5; margin:9px 0; font:14px/1.5 sans-serif }
-#footprints h3 { margin:10px 0 4px; color:#ffe0a1; font:21px/1.25 var(--brush) }
+#sheet #footprints .thirdLinks { margin:10px 0 6px }
+#sheet #footprints .thirdLinks button { min-height:44px; font-size:18px }
+#progressNotes { text-align:left; background:#16343e99 }
+#progressNotes>div { padding:8px; border-bottom:1px solid #b89d6866; font:15px/1.5 sans-serif; color:#ffe0a1 }
+#progressNotes b { font-weight:normal }
+#progressNotes span { float:right; color:#96e5cc }
+#progressNotes small { clear:both; margin-top:2px }
 #footprints ol { list-style:none; padding:0; margin:0 0 8px }
 #sheet #footprints li button { display:flex; width:100%; justify-content:space-between; align-items:center; margin:0; padding:6px 10px; min-height:52px; background:#16343e99; color:#f8e7c6; border:0; border-bottom:1px solid #b89d6866; text-align:left; font:17px/1.35 sans-serif }
 #footprints li b { color:#96e5cc; font:15px/1.5 sans-serif }
@@ -2293,9 +2299,54 @@ function breakthrough(){
   $('sheet').append(msg);
   setTimeout(()=>msg.remove(),2300)
 }
+// A free trial never changes either copy of the character save. Count a
+// deliberate launch once in this page, even when its result is watched again.
+const sessionTrials={total:0,changed:0,fielded:new Set()};
+function noteTrial(practice,changed){
+  if(practice){
+    sessionTrials.total++;
+    if(changed)sessionTrials.changed++
+  }
+  const v=vault();
+  v.slots.forEach((name,i)=>{
+    if(name&&(growth.gear&(1<<i))&&v.bag[name]?.tried)sessionTrials.fielded.add(name)
+  })
+}
+function progressNotes(){
+  const found=Object.values(vault().bag).filter(r=>typeof r.tried==='boolean');
+  const tried=found.filter(r=>r.tried).length;
+  const gear=growth.level<11?'筑基后开放寻宝':found.length?
+    `新获 ${found.length} 种 · 穿戴过 ${tried} 种`:'暂无新抽得的装备';
+  return `<div id="progressNotes">
+    <div id="footNeed"></div>
+    <div><b>赵虎试战</b><span id="practiceCount">本次 ${sessionTrials.total} 场 · 调序 ${sessionTrials.changed} 场</span>
+      <small>只计本页主动试战，回看不计。</small></div>
+    <div><b>法宝阁</b><span id="drawUsage">${gear}</span>
+      ${found.length?`<small id="fielded">本页主线和试战出场　${sessionTrials.fielded.size} / ${found.length} 种</small>`:''}
+      <small>只记更新后首次抽到的种类。</small></div>
+    </div>`
+}
+function renderNeed(){
+  const el=$('footNeed');
+  if(!el||!dialog.open)return;
+  const now=Date.now(),k=growth.level;
+  if(k===maxLayer){el.innerHTML='<b>境界</b><span>已达试玩上限</span><small>'+capNote+'</small>';return}
+  const have=spirit(),need=threshold(),a=accrual(now);
+  const pending=advanced?a.earned:0,missing=Math.max(0,need-have-pending);
+  const wait=Math.ceil((missing*hourMs-a.idle.qi)/hourly()/60000);
+  const time=wait>=60?Math.floor(wait/60)+' 小时'+(wait%60?' '+wait%60+' 分钟':''):wait+' 分钟';
+  const tip=cleared<3?'先过入门三战，首破后可收挂机灵气。':
+    have>=need?(k===10?'灵气已足，可前往尝试筑基。':'灵气已足，可回道身突破。'):
+    now<growth.since?'请校准本机时间。':
+    !missing?'回道身收取挂机灵气即可。':
+    now-growth.since+wait*60000>dayMS?'挂机最多暂存一天，请及时收取。':'只靠挂机还需约 '+time+'。';
+  el.innerHTML=`<b>${layerText(k+1)}</b><span id="qiGap">${missing?'还差 '+missing+' 灵气':'灵气已足'}</span>
+    <small>已有 ${have} · 待收 ${pending} · 需要 ${need}</small><small>${tip}</small>`;
+  if(advanced&&have<need)setTimeout(()=>{if(el.isConnected)renderNeed()},1000)
+}
 // A read-only index into the existing campaign. A replay still goes through
 // selectGroup, which owns preparation, battle selection and reward eligibility.
-function footprints(){
+function footprints(notes=false){
   if(savedRun)return;
   const day=Math.max(1,ageOn(localDay(Date.now())));
   const first=encounters.map(([place,name],i)=>{
@@ -2312,9 +2363,14 @@ function footprints(){
     <div><span>入宗第<strong id="footDay">${day}</strong>天</span>
     <span>累计签到<strong id="footSign">${purse().signs}</strong>天</span>
     <span>主线首通<strong id="footWins">${cleared}</strong>战</span></div></div>
-    <p>${note}</p><h3>入门三战</h3><ol>${first}</ol>
-    <small>回看不消耗资源，也不会重复发奖。</small>
+    <div class="thirdLinks"><button id="footStory" aria-pressed="${!notes}">入门三战</button>
+      <button id="footNotes" aria-pressed="${notes}">修行进度</button></div>
+    ${notes?progressNotes():`<p>${note}</p><ol>${first}</ol>
+    <small>回看不消耗资源，也不会重复发奖。</small>`}
     <button class="fine" id="footBack">返回道身</button></section>`,'thirdHall');
+  $('footStory').onclick=()=>footprints();
+  $('footNotes').onclick=()=>footprints(true);
+  if(notes)renderNeed();
   $('footBack').onclick=character;
   $('footprints').querySelectorAll('[data-foot-bout]').forEach(b=>{
     b.onclick=()=>phase==='ready'?path(1,Number(b.dataset.footBout)):road()
@@ -2339,7 +2395,7 @@ function character(){
     <p>${note}</p>`,k===10?'前往筑基':ready?'突破':hasCave()?'回洞府':advanced?'继续历练':'返回山门',k===10?'foundation':ready?'advance':hasCave()?'cave':advanced?'path':'close');
   if(!savedRun){
     $('sheet').insertAdjacentHTML('beforeend','<div class="thirdLinks"><button id="footGate">修行足迹</button><button id="archiveGate">本机存档</button></div>');
-    $('footGate').onclick=footprints;
+    $('footGate').onclick=()=>footprints();
     $('archiveGate').onclick=showArchive
   }
   if(!savedRun&&cleared>=3)$('sheet').insertAdjacentHTML('beforeend','<button data-honor="card">我的名片 · 排行大厅</button>');
@@ -2949,6 +3005,7 @@ function validateVault(g){
   for(const [n,r] of Object.entries(v.bag)){
     if(!relicPool.includes(n)||!r||!['star','draw','trade','scrap'].every(k=>count(r[k]))||
       r.star<1||r.star>20||spare(r)<0)bad();
+    if(r.tried!==undefined&&(typeof r.tried!=='boolean'||!r.draw))bad();
     total+=r.draw
   }
   if(total!==v.used+v.single+10*v.ten||essence(v,g)<0||(g.level<11&&total))bad();
@@ -2973,8 +3030,10 @@ function recordVault(v,mask=growth.gear){
   return commitGrowth(next)
 }
 function obtain(v,n,key){
-  const row=v.bag[n]??={star:1,draw:0,trade:0,scrap:0};
-  row[key]++
+  // Only mark an observed first acquisition. Historical draws and prior
+  // trades have no proven first-wear outcome and never enter this sample.
+  if(!v.bag[n])v.bag[n]={star:1,draw:0,trade:0,scrap:0,...(key==='draw'?{tried:false}:{})};
+  v.bag[n][key]++
 }
 function relicIcon(n){
   const a=relics[n];
@@ -3084,6 +3143,7 @@ function handleVault(b){
   if(act==='wear'&&(r||route.Items.includes(n))){
     const on=(growth.gear&(1<<i))&&(v.slots[i]||route.Items[i])===n;
     v.slots[i]=r?n:'';
+    if(!on&&r?.tried===false)r.tried=true;
     if(recordVault(v,on?growth.gear&~(1<<i):growth.gear|(1<<i)))pavilion(i,title+(on?'已卸下':'已穿戴'));
     return true
   }
@@ -3871,6 +3931,7 @@ function victory(i,record) {
 async function play(i,practice=false,quick=false,teaching=false){
   if(phase!=='ready'||placed!==3||!Number.isInteger(i)||i<0||i>=3+route.Stages.length||i>cleared||
     (i>=30&&(!abroad()||growth.level<challengeAt(i)?.Layer))||(i>=3&&(!advanced||!challengeAt(i)))||(practice&&(i!==2||cleared<3)))return;
+  const intentional=practice&&!savedRun&&dialog.matches('.setup');
   const key=checkpoint(i).key, past=!practice&&growth.history[key];
   const order=past?.order??(!teaching&&(practice||i>=3)?free:'023145');
   const deck=[...order].map(c=>queueNames[c]);
@@ -3890,7 +3951,10 @@ async function play(i,practice=false,quick=false,teaching=false){
       const base=normal.map(n=>queueNames.indexOf(n)).join('');
       record.reference=order===base?record.turns:battleRecord(i,normal,fight(base)).turns;
       record.layer=layer;
+      if(intentional)noteTrial(true,order!==base);
       if(quick)return simulation(record);
+    }else if(!savedRun&&!past&&i===cleared&&i>=3){
+      noteTrial(false,false)
     }
     animateBattle(i,record,practice);
   }catch(e){
@@ -6122,7 +6186,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "d049ea35ed6c79da";
+  const release = "c092f2229030bed3";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
