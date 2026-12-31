@@ -981,6 +981,15 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #detail #archivePage button { margin:6px auto; display:block; min-height:44px }
 #detail #archivePage .archiveMail { margin:9px 6px 0; padding-top:7px; border-top:1px solid #c4a26980; color:#d5e1df; font:14px/1.65 sans-serif; overflow-wrap:anywhere }
 #detail #archivePage .archiveMail b { color:#ffe0a1; font-weight:600 }
+
+#sheet .giftTotals button[data-gift="ledger"] { flex:1; color:#ffe0a1; padding:2px 0; margin:0; min-width:0; min-height:44px; background:#184448; border:1px solid #99c8bb85; border-radius:4px; font:14px/1.35 serif; letter-spacing:0 }
+#detail.jadeBook .giftTotals b, #jadeDetail b { font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+#detail.jadeBook .giftTotals span { min-width:0 }
+#jadeDetail .jadeRow { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:5px 3px; font:15px/1.5 sans-serif; border-bottom:1px solid #d4e5de21 }
+#jadeDetail .jadeIn b { color:#9be6d0 }
+#jadeDetail .jadeOut b { color:#ffda9b }
+#jadeDetail .jadeOut { margin:6px 0 10px; padding-top:6px; border-top:1px solid #cda96288 }
+#sheet #jadeDetail button { min-height:44px; margin:8px auto 0 }
 #detail.duel {
   width:min(100vw,580px); height:100dvh; max-height:100dvh; border:0; border-radius:0;
   background:#152632 url('summit.webp') center / 100% 100% no-repeat; overflow:hidden;
@@ -2585,7 +2594,17 @@ const boundary=opening.foundation;
 const validAmount=x=>Number.isSafeInteger(x)&&x>=0;
 const blankLedger=()=>({day:-1,signs:0,used:0,spent:0,gifts:0,dailyPosts:0,bought:0,taken:0,failed:0});
 const purse=()=>growth.purse??blankLedger();
-const crystals=(p=purse(),v=vault(),g=growth)=>p.gifts+arenaNet(g)-p.bought*boundary.cost-p.spent-jadeSpent(v)-shopSpent(g);
+// Only posted amounts. A voucher draw, pending gift or quoted purchase
+// must never appear in either the balance check or its breakdown.
+function jadeStatement(p=purse(),v=vault(),g=growth){
+  const earned={gifts:p.gifts,arena:g.ladder?.income??0};
+  const spent={speed:p.spent,pills:p.bought*boundary.cost,draw:jadeSpent(v),
+    shop:shopSpent(g),attempts:g.ladder?.cost??0};
+  const sum=items=>Object.values(items).reduce((a,b)=>a+b,0);
+  const income=sum(earned),expense=sum(spent);
+  return {earned,spent,income,expense,balance:income-expense}
+}
+const crystals=(p,v,g)=>jadeStatement(p,v,g).balance;
 const pills=p=>p.bought-p.taken;
 const vipLimit=(g=growth)=>opening.vipLimits[Math.min(g.vip??0,opening.vipLimits.length-1)];
 const signGift=(day=localDay(Date.now()))=>opening.benefits.base+subsidy(day);
@@ -3112,8 +3131,24 @@ function showGiftFlag(){
   $('wallet').setAttribute('aria-label','储物袋，灵石与仙玉'+(has?'，仙缘簿有礼可领':''))
 }
 function benefitsButton(){
-  if(!giftsOpen())return '';
-  return '<button data-gift="open" class="kit">仙缘簿 · '+(hasMail()?'有礼可领':'查看收支')+'</button>'
+  if(savedRun||growth.level<3)return '';
+  const gifts=giftsOpen()?'<button data-gift="open" class="kit">仙缘簿 · '+(hasMail()?'有礼可领':'查看赠礼')+'</button>':'';
+  return gifts+'<button data-gift="ledger" class="kit">仙玉收支</button>'
+}
+
+function jadePage(fromGifts){
+  const {earned,spent,income,expense,balance}=jadeStatement();
+  const row=(key,title,n,sign)=>`<div class="jadeRow"><span>${title}</span><b data-jade="${key}">${n?sign+n:'0'}</b></div>`;
+  show(`<section class="giftSky"><small>储物袋　·　本机累计</small>
+    <h2 id="place">仙玉收支</h2>
+    <div class="giftTotals"><span>累计收入<b data-jade="income">${income}</b></span><span>累计支出<b data-jade="expense">${expense}</b></span><span>当前余额<b data-jade="balance">${balance}</b></span></div></section>
+    <section class="giftBody" id="jadeDetail">
+      <div class="jadeIn">${row('gifts','签到与新服补贴',earned.gifts,'＋')}${row('arena','斗法奖励',earned.arena,'＋')}</div>
+      <div class="jadeOut">${row('attempts','斗法购次',spent.attempts,'−')}${row('speed','修炼加速',spent.speed,'−')}
+      ${row('pills','购买筑基丹',spent.pills,'−')}${row('shop','仙市与灵会',spent.shop,'−')}${row('draw','仙玉寻宝',spent.draw,'−')}</div>
+      <small>只统计已到账和已扣除的仙玉。寻宝令抽取不计入支出。</small>
+      ${fromGifts?'<button data-gift="open">返回仙缘簿</button>':'<button data-gift="bag">返回储物袋</button>'}
+    </section>`,'gifts jadeBook')
 }
 
 function benefitsPage(note='',choice=''){
@@ -3137,7 +3172,7 @@ function benefitsPage(note='',choice=''){
     <h2 id="place">仙缘簿</h2>
     <div class="giftDays" aria-label="本周每日赠玉">${dayCards}</div></section>
     <div class="giftBody" data-day="${m.day}">
-      <div class="giftTotals"><span>仙玉<b>${crystals()}</b></span><span>寻道帖<b>${postCount()}</b></span><span>寻宝令<b>${tokens()}</b></span></div>
+      <div class="giftTotals"><button type="button" data-gift="ledger" aria-label="查看仙玉收支">仙玉收支 ›<b>${crystals()}</b></button><span>寻道帖<b>${postCount()}</b></span><span>寻宝令<b>${tokens()}</b></span></div>
       <div class="giftLine" role="status">${m.blocked?'当前时间早于领取记录。':note||items||'今日赠礼已入储物袋'}</div>
       ${m.back&&!m.blocked?'<small>含往日补贴 '+m.back+' 仙玉</small>':''}
       <button class="primary" data-gift="daily" ${!m.ready||m.blocked?'disabled':''}>${action}</button>
@@ -3152,7 +3187,6 @@ function benefitsPage(note='',choice=''){
       <details><summary>查看收支与补领规则</summary>
       <div>当前${layerText(growth.level)}，已过 ${cleared} 战。灵气 ${spirit()}，待收 ${pendingQi()}，每小时 ${hourly()}。</div>
       <div>挂机已收灵石 ${growth.idle.stones}，玄铁 ${Math.floor(growth.idle.elapsed/(3*hourMs))}，悟道丹 ${Math.floor(growth.idle.elapsed/(6*hourMs))}。</div>
-      <div>赠玉共 ${p.gifts}，加速花费 ${p.spent}，购丹 ${p.bought*boundary.cost}，寻宝 ${jadeSpent()}，仙市 ${shopSpent(growth)}，斗法净得 ${arenaNet(growth)}。</div>
       <div>寻道帖来自挂机 ${growth.idle.posts}，签到 ${p.dailyPosts}，新服 ${toDay(offers.posts,w.through)}，周选 ${w.spell*offers.weekly}。</div>
       <div>寻宝令来自日常 ${vault().claimed*opening.tickets}，周选 ${w.treasure*offers.weekly}，已用 ${vault().used}。</div>
       <div>每日零点按北京时间换日。常驻寻道帖每天共 ${offers.permanent} 张，含挂机掉落。新服额外赠帖另计。请在 24 小时内收取挂机。</div>
@@ -3162,10 +3196,12 @@ function benefitsPage(note='',choice=''){
 }
 function handleBenefits(b){
   const kind=b.dataset.gift;
-  if(!kind||!giftsOpen())return false;
+  if(!kind||savedRun||growth.level<3)return false;
   if(!b.isConnected||b.disabled)return true;
-  if(kind==='open'||kind==='cancel'){benefitsPage();return true}
+  if(kind==='ledger'){jadePage(!!b.closest('.giftBody'));return true}
   if(kind==='bag'){$('wallet').click();return true}
+  if(!giftsOpen())return false;
+  if(kind==='open'||kind==='cancel'){benefitsPage();return true}
   const m=mail();
   if(m.blocked||Number(b.closest('.giftBody')?.dataset.day)!==m.day){
     benefitsPage('日期已更新，请重新核对。');return true
@@ -6046,7 +6082,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "1c5e849132a83a54";
+  const release = "b625e095be0ce5df";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
