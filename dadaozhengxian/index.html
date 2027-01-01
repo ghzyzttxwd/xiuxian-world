@@ -890,6 +890,21 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 #window.clean #dutyGate { visibility:hidden }
 #dutyGate.ready:after { position:absolute; top:-2px; right:0; content:""; background:#f56344; border:1px solid #ffeda1; width:9px; height:9px; border-radius:50% }
 @media (max-height:490px) and (orientation:landscape) { #dutyGate { top:calc(var(--edge) + 110px) } }
+#duty .mailPreview { margin:6px auto 9px; padding:9px 10px 10px; border:1px solid #d8b773a6; border-radius:5px; background:linear-gradient(125deg,#1c4845,#0b2b37); color:#fff0cc; letter-spacing:0 }
+.mailHeading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; font:18px/1.4 serif; color:#ffe2a4 }
+.mailHeading small { color:#c7dfd9; font:13px/1.5 sans-serif }
+.mailAmounts { margin:7px 0 9px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); font:14px/1.5 sans-serif; color:#c6dedd; border-top:1px solid #ddc5924d; padding-top:7px }
+.mailAmounts span+span { border-left:1px solid #ddc5924d }
+.mailAmounts b { display:block; margin-top:2px; color:#fff1cd; font:600 21px/1.25 Georgia,serif; overflow-wrap:anywhere }
+.mailAmounts span:nth-child(2) b { color:#97e7c9 }
+.mailAmounts span:last-child b { color:#ffda8d }
+#sheet #duty .mailPreview button { display:block; width:100%; min-height:44px; margin:0; padding:5px 2px; font:18px/1.35 serif; background:linear-gradient(105deg,#704527,#945d30,#714529); border:1px solid #dbb276; border-radius:4px; color:#ffefc3; letter-spacing:1px }
+#sheet #duty .mailPreview button:disabled { opacity:.6 }
+@media (max-width:355px) {
+ #duty .mailPreview { padding:7px }
+ .mailAmounts { font-size:13px }
+ .mailAmounts b { font-size:18px }
+}
 #sheet #duty [data-duty=once] { width:100%; display:flex; align-items:center; justify-content:space-between; min-height:42px; margin:0 auto 6px; background:linear-gradient(108deg,#285157,#103441); border:1px solid #e2bf7c80; border-radius:4px; color:#ffdf99; font:17px serif; padding:7px 10px; letter-spacing:1px }
 #sheet #duty [data-duty=once] span { font:14px sans-serif; color:#b6e3d8; letter-spacing:0 }
 #lifeLetters { font:15px/1.4 sans-serif; color:#f2ead3; font-variant-numeric:tabular-nums; letter-spacing:0 }
@@ -5392,6 +5407,21 @@ function letterClaimCard(x){
     '<div>'+r.date+'　·　共 '+r.rows.length+' 项</div><ul>'+lines+'</ul>'+
     '<small>已计入灵石余额，保留最近一笔。</small></details>'
 }
+// The preview uses the same pending snapshot as the individual buttons.
+// Only settlement below can change the wallet or record a receipt.
+function letterPreview(letters,d,button){
+  if(!letters.length)return '';
+  const total=letters.reduce((sum,[,m])=>sum+m.amount,0),balance=stoneCount();
+  const today=letters.filter(([,m])=>m.d===d).length;
+  return `<section class="mailPreview" aria-label="领取前核对灵石">
+    <div class="mailHeading"><span>待领 ${letters.length} 封</span><small>今日 ${today} 封　往日 ${letters.length-today} 封</small></div>
+    <div class="mailAmounts">
+      <span>现有灵石<b>${balance}</b></span><span>待领灵石<b>+${total}</b></span>
+      <span>领取后<b>${balance+total}</b></span>
+    </div>
+    ${button('all','全部领取 · '+total+' 灵石')}
+  </section>`
+}
 function dutyPage(tab='day',note='',ask=-1){
   if(!dutyOpen())return;
   const {x,d,letters,blocked}=currentDuty();
@@ -5437,12 +5467,12 @@ function dutyPage(tab='day',note='',ask=-1){
     body='<p class="dutyLine">本机预览 · 待七项玩法齐备后在本服开期</p>'+
       opening.duties.days.map((name,i)=>row('第 '+(i+1)+' 天',name,'<strong>'+([4,5].includes(i)?'参与达标':'22 时截榜')+'</strong>')).join('')
   }else if(tab==='mail'){
-    body='<button data-duty="once">一次性奖励 <span>查看领取记录　›</span></button>';
+    body=letterPreview(letters,d,button);
+    body+='<button data-duty="once">一次性奖励 <span>查看领取记录　›</span></button>';
     body+=letterClaimCard(x);
     body+=letters.map(([key,m],i)=>row(mailGoal(m).title,
       (d===m.d?'今日':(d-m.d)+' 天前')+' · 灵石 +'+m.amount,button('collect','领取',i))).join('')||
       '<p class="dutyLine">暂无待领取的传书</p>';
-    if(letters.length)body+=button('all','全部领取 · '+letters.reduce((n,[,m])=>n+m.amount,0)+' 灵石');
     body+='<p class="hallNote">达标奖励自动保留。已直接领取的奖励不会再次寄送。</p>'
   }else{
     if(tab==='day')body+=giftsOpen()?'<button data-gift="open">仙缘簿 · '+(purse().day===d?'已签到':'签到领礼')+'</button>':'<p class="dutyLine">炼气四层开启仙缘簿签到</p>';
@@ -6577,7 +6607,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "8d70ac772e86715f";
+  const release = "9e7a769313ecada6";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
