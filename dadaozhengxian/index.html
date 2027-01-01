@@ -764,6 +764,13 @@ dialog::backdrop { background:#0415278c; backdrop-filter:blur(3px) }
 .bookReveal { display:grid; grid-template-columns:36% auto; align-items:center; gap:12px; margin:22px auto; max-width:305px; padding:12px; background:#09242e69; border-block:1px solid #b4945452 }
 .bookReveal h3,.rankCard h3 { font:26px var(--brush); color:#ffe4ac; margin:0 0 6px }
 .bookReveal span { display:block; line-height:1.7; color:#a6e3cf }
+#detail.thirdHall .rankStudy,#detail.thirdHall .nextSeat {
+  display:block; width:100%; margin:10px auto; padding:9px 4px; min-height:44px;
+  background:linear-gradient(105deg,#234f51,#113640); border:1px solid #c9aa72;
+  color:#ffe3a7; font:16px/1.5 serif; letter-spacing:1px
+}
+.rankStudy b { margin-right:9px }
+.rankStudy span { display:block; font:13px/1.6 sans-serif; color:#afe6da; letter-spacing:0 }
 #detail.thirdHall .ascentLink { display:flex; width:100%; min-height:40px; margin:5px auto 10px; padding:7px 11px; justify-content:space-between; align-items:center; border:1px solid #ba955b8a; background:linear-gradient(100deg,#224649,#0b2e39); color:#ffe8b4; font:17px var(--song,serif); letter-spacing:1px }
 .ascentLink span,.ascentQuote { font:14px/1.6 sans-serif; color:#a6e1d2; letter-spacing:0 }
 .ascentQuote b { color:#ffe2a3 }
@@ -2669,7 +2676,8 @@ function bookHall(){
     <button class="primary" data-hall="book" data-val="${step}">${action}</button>`;
   show(`<small>清玄宗 · 首本功法</small><h2 id="place">功法阁</h2>${hallTabs('study')}
     <div class="bookPath">${['翻牌','兑换','学习'].map((n,i)=>`<span class="${step>i?'done':step===i?'now':''}">${step>i?'✓ ':''}${n}</span>`).join('<i>—</i>')}</div>
-    ${body}<p class="hallNote">斗法台已开放，可随时切换。</p><button data-act="close">返回山门</button>`,'thirdHall')
+    ${body}
+    ${step===3&&!growth.ladder?'<button data-hall="firstDuel" class="nextSeat">首战 · 查看对手 ›</button>':'<p class="hallNote">斗法台已开放，可随时切换。</p>'}<button data-act="close">返回山门</button>`,'thirdHall')
 }
 function arenaCall(seat=0,confirm=false,price=0){
   const gear=growth.gear,[roots,kit]=loadoutArgs(gear);
@@ -2731,6 +2739,7 @@ function rankHall(seat=0){
     '<p>已登顶。真人积分对战需连接本服。</p>';
   const recent=(growth.ladder?.history??[]).map((r,i)=>`<button data-hall="past" data-val="${i}"><span>第 ${r.seat} 名 · ${['胜','负','平'][r.winner]}</span><span>战报 ›</span></button>`).join('');
   show(`<small>斗法台 · 本机试炼</small><h2 id="place">问道天榜</h2>${hallTabs('rank')}
+    ${!seat&&bookStage()<3?`<button class="rankStudy" data-hall="prepare"><b>引气诀</b> ${['免费翻牌','兑换首本','学习功法'][bookStage()]} ›<span>攻击 +347　聚气 +516</span></button>`:''}
     ${seat?'':rankLeaders(s.Rank,choices)+'<button class="summitLink" data-summit="open">诸仙论道　›</button><button class="summitLink" data-frontier="open">跨服争锋　›</button>'}
     <section class="rankInfo tier"><strong>第 ${s.Rank} 名</strong><div>历史最高 ${s.Best}　周积分 ${s.Points}</div>
     <div>自然次数 ${s.Natural} / 6　·　${time}</div>
@@ -2744,11 +2753,13 @@ function rankHall(seat=0){
 }
 function rankResult(rec){
   const r=rec.receipt;
+  const next=growth.ladder.history[0]===rec?(rec.winner===0?arenaCall().Choices?.[0]:rec.seat):0;
   const moves=rec.moves.map(t=>`<div><span>第${t.Round}回 · ${t.Side?'守':'攻'}　${t.Spell.replace(/[&<>]/g,'')}</span><span>${t.HP[0]} / ${t.HP[1]}</span></div>`).join('');
   show(`<small>斗法台 · 第 ${rec.seat} 名守榜傀儡</small><h2 id="place">${['斗法获胜','斗法落败','平局'][rec.winner]}</h2>
     <section class="rankInfo"><strong>${r.From} → ${r.To} 名</strong>
     <div>挑战 +${r.Participation}　名次 +${r.Base}　首次 +${r.Bonus}</div>
     <div>购次 −${r.Price}　仙玉 ${r.Before} → ${r.Balance}</div></section>
+    ${next?`<button class="nextSeat" data-hall="pick" data-val="${next}">${rec.winner===0?'继续冲榜':'再次挑战'} · 查看第 ${next} 名 ›</button>`:''}
     <p>逐招战报　·　己方 / 守方余血</p><div class="rankMoves">${moves}</div>
     <button data-share-bout="${growth.ladder.history.indexOf(rec)}">分享战报</button>
     <button class="primary" data-hall="rank">返回斗法台</button>`,'thirdHall')
@@ -2760,7 +2771,8 @@ async function hallAction(action,n=0,price=0){
   try{
     await loadGate();
     if(!hallOpen())return;
-    if(action==='study')return bookHall();
+    if(action==='study'||action==='prepare')return bookHall();
+    if(action==='firstDuel')return rankHall(arenaCall().Choices?.[0]??0);
     if(action==='rank')return rankHall();
     if(action==='ascent')return ascentPage();
     if(action==='sample')return exhibition();
@@ -6607,7 +6619,7 @@ async function enterMountain(){
 enterMountain()
 </script>
 <script>(() => {
-  const release = "9e7a769313ecada6";
+  const release = "2307df535bdb2bd1";
   const hint = document.getElementById("appHint");
   const install = document.getElementById("appInstall");
   let prompted;
